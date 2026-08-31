@@ -1,7 +1,6 @@
 package groups
 
 // Group mirrors the groups table
-// (pkg/db/migrations/sqlite/000004_create_groups.up.sql).
 type Group struct {
 	ID          string `json:"id"`
 	CreatorID   string `json:"creatorId"`

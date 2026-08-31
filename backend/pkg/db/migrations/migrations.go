@@ -1,5 +1,3 @@
-// Package migrations embeds the SQL migration files and applies them to the
-// database at startup.
 package migrations
 
 import (
@@ -12,6 +10,9 @@ import (
 	"github.com/golang-migrate/migrate/v4/database/sqlite"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
 )
+
+
+//this commeeent ↓↓ is importaaant !!!!! 
 
 //go:embed sqlite/*.sql
 var files embed.FS
