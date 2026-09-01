@@ -6,12 +6,13 @@ import (
 	"os"
 	"time"
 
-	"social/backend/pkg/db/migrations"
-	"social/backend/pkg/db/sqlite"
+	"social/pkg/db/migrations"
+	"social/pkg/db/sqlite"
+	"social/server"
 )
 
 func main() {
-	dbPath := envOr("DB_PATH", "social.db")
+	dbPath := envOr("DB_PATH", "./pkg/db/social.db")
 	addr := ":" + envOr("PORT", "8080")
 
 	db, err := sqlite.Connect(dbPath)
@@ -25,7 +26,7 @@ func main() {
 	}
 
 	srv := &http.Server{
-		Handler:           NewServer(db),
+		Handler:           server.NewServer(db),
 		Addr:              addr,
 		ReadHeaderTimeout: 5 * time.Second,
 	}

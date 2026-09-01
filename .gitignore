@@ -1,2 +1,2 @@
 # SQLite database files
-*.db
+backend/pkg/db/social.db

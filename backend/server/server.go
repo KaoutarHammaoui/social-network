@@ -1,16 +1,16 @@
-package main
+package server
 
 import (
 	"database/sql"
 	"net/http"
 
-	"social/backend/internal/auth"
-	"social/backend/internal/chat"
-	"social/backend/internal/groups"
-	"social/backend/internal/notifications"
-	"social/backend/internal/posts"
-	"social/backend/internal/users"
-	"social/backend/pkg/httputil"
+	"social/internal/auth"
+	"social/internal/chat"
+	"social/internal/groups"
+	"social/internal/notifications"
+	"social/internal/posts"
+	"social/internal/users"
+	"social/pkg/httputil"
 )
 
 func NewServer(db *sql.DB) *http.ServeMux {
