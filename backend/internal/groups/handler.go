@@ -3,7 +3,7 @@ package groups
 import (
 	"net/http"
 
-	"social/backend/pkg/httputil"
+	"social/pkg/httputil"
 )
 
 // Handler translates HTTP requests into service calls and writes responses.
