@@ -4,4 +4,5 @@ CREATE TABLE IF NOT EXISTS groups (
     title TEXT NOT NULL, 
     description TEXT NOT NULL,
     created_at INTEGER NOT NULL
+    FOREIGN KEY (creator_id) REFERENCES users (id)
 )
