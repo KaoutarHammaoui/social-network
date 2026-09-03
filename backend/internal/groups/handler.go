@@ -47,7 +47,7 @@ func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 // List handles GET /api/groups.
 func (h *Handler) ListGroups(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	groups, err := h.svc.ListGroups(ctx) 
+	groups, err := h.svc.ListGroups(ctx)
 	if err != nil {
 		log.Println("Error:", err)
 		httputil.Error(w, http.StatusInternalServerError, "internal server error")
@@ -57,7 +57,19 @@ func (h *Handler) ListGroups(w http.ResponseWriter, r *http.Request) {
 }
 
 // Get handles GET /api/groups/{id}.
-func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
-	// TODO(groups): read id := r.PathValue("id"), call Service.Get.
-	httputil.Error(w, http.StatusNotImplemented, "groups: get not implemented")
+func (h *Handler) GetGroupDetails(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	ctx := r.Context()
+	group, err := h.svc.GetGroupDetails(ctx, id)
+	if err != nil {
+		if errors.Is(err, ErrNotFound) {
+			httputil.Error(w, http.StatusNotFound, err.Error())
+			return
+		}
+		log.Println("Error:", err)
+		httputil.Error(w, http.StatusInternalServerError, "internal server error")
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK,group)
 }

@@ -15,5 +15,5 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
 
 	mux.HandleFunc("POST /api/groups", h.CreateGroup)
 	mux.HandleFunc("GET /api/groups", h.ListGroups)
-	mux.HandleFunc("GET /api/groups/{id}", h.Get)
+	mux.HandleFunc("GET /api/groups/{id}", h.GetGroupDetails)
 }
