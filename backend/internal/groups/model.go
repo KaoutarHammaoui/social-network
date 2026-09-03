@@ -10,7 +10,7 @@ type Group struct {
 }
 
 // CreateGroupInput is the request body for creating a group.
-type CreateGroupInput struct {
+type CreateGroupRequest struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 }

@@ -1,7 +1,9 @@
 package groups
 
 import (
+	"context"
 	"database/sql"
+	"fmt"
 )
 
 // Repository is the only layer allowed to touch the database.
@@ -14,9 +16,33 @@ func NewRepository(db *sql.DB) *Repository {
 	return &Repository{db: db}
 }
 
-// TODO(groups): implement persistence, e.g.
-//
-//	func (r *Repository) Create(ctx context.Context, g *Group) error
+func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
+	const query = `
+		INSERT INTO groups (
+			id,
+			creator_id,
+			title,
+			description,
+			created_at
+		) VALUES (?, ?, ?, ?, ?)
+	`
+
+	_, err := r.db.ExecContext(
+		ctx,
+		query,
+		group.ID,
+		group.CreatorID,
+		group.Title,
+		group.Description,
+		group.CreatedAt,
+	)
+	if err != nil {
+		return fmt.Errorf("groups: create group: %w", err)
+	}
+
+	return nil
+}
+
 //	func (r *Repository) GetByID(ctx context.Context, id string) (*Group, error)
 //	func (r *Repository) List(ctx context.Context) ([]Group, error)
 //	func (r *Repository) Update(ctx context.Context, g *Group) error

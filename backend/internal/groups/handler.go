@@ -1,6 +1,8 @@
 package groups
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"social/pkg/httputil"
@@ -17,9 +19,25 @@ func NewHandler(svc *Service) *Handler {
 }
 
 // Create handles POST /api/groups.
-func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
-	// TODO(groups): decode CreateGroupInput, call Service.Create.
-	httputil.Error(w, http.StatusNotImplemented, "groups: create not implemented")
+func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("create group handler called ")
+	ctx := r.Context()
+
+	var req CreateGroupRequest
+	decoder := json.NewDecoder(r.Body)
+	if err := decoder.Decode(&req); err != nil {
+		httputil.Error(w, http.StatusBadRequest, "groups: invalid json")
+		return
+	}
+
+	group, err := h.svc.CreateGroup(ctx, req)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest,err.Error())
+		return 
+	}
+	
+	httputil.JSON(w,http.StatusCreated,group)
+
 }
 
 // List handles GET /api/groups.

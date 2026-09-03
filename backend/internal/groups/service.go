@@ -1,5 +1,11 @@
 package groups
 
+import (
+	"context"
+	"fmt"
+	"time"
+)
+
 // Service holds the business logic (validation, permissions, events).
 // It depends only on the repository, never on the database directly.
 type Service struct {
@@ -10,8 +16,36 @@ func NewService(repo *Repository) *Service {
 	return &Service{repo: repo}
 }
 
-// TODO(groups): implement business logic, e.g.
-//
-//	func (s *Service) Create(ctx context.Context, in CreateGroupInput) (*Group, error)
+func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) (*Group, error) {
+	if !IsValidTitle(groupReq.Title) {
+		return nil, fmt.Errorf("groups: invalid title")
+	}
+
+	if !IsValidDesc(groupReq.Description) {
+		return nil, fmt.Errorf("groups: invalid desc")
+	}
+
+	creatorID := "user-1"
+	groupID,err := GenerateId() ;
+	if  err != nil {
+		return nil,fmt.Errorf("groups: error while group id generation %w",err)
+	}
+
+	group := &Group{
+		ID: groupID,
+		CreatorID: creatorID,
+		Title: groupReq.Title,
+		Description: groupReq.Description,
+		CreatedAt: time.Now().Unix(),
+	}
+
+	err = s.repo.CreateGroup(ctx,group)
+	if err != nil {
+		return nil,err
+	}
+
+	return group, nil
+}
+
 //	func (s *Service) Get(ctx context.Context, id string) (*Group, error)
 //	func (s *Service) List(ctx context.Context) ([]Group, error)
