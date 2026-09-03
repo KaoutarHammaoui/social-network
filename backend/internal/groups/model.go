@@ -2,7 +2,7 @@ package groups
 
 // Group mirrors the groups table
 type Group struct {
-	ID          string `json:"id"`
+	ID          int64 `json:"id"`
 	CreatorID   string `json:"creatorId"`
 	Title       string `json:"title"`
 	Description string `json:"description"`

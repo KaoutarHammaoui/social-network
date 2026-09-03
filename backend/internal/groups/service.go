@@ -38,13 +38,8 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 	}
 
 	creatorID := "user-1"
-	groupID, err := GenerateId()
-	if err != nil {
-		return nil, fmt.Errorf("groups: error while group id generation %w", err)
-	}
 
 	group := &Group{
-		ID:          groupID,
 		CreatorID:   creatorID,
 		Title:       groupReq.Title,
 		Description: groupReq.Description,

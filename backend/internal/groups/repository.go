@@ -19,18 +19,16 @@ func NewRepository(db *sql.DB) *Repository {
 func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
 	const query = `
 		INSERT INTO groups (
-			id,
 			creator_id,
 			title,
 			description,
 			created_at
-		) VALUES (?, ?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?)
 	`
 
-	_, err := r.db.ExecContext(
+	result, err := r.db.ExecContext(
 		ctx,
 		query,
-		group.ID,
 		group.CreatorID,
 		group.Title,
 		group.Description,
@@ -39,6 +37,13 @@ func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
 	if err != nil {
 		return fmt.Errorf("groups: create group: %w", err)
 	}
+
+	id,err := result.LastInsertId()
+	if err != nil {
+		return err
+	}
+
+	group.ID = id
 
 	return nil
 }
