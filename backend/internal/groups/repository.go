@@ -38,7 +38,7 @@ func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
 		return fmt.Errorf("groups: create group: %w", err)
 	}
 
-	id,err := result.LastInsertId()
+	id, err := result.LastInsertId()
 	if err != nil {
 		return err
 	}
@@ -48,17 +48,51 @@ func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
 	return nil
 }
 
-func (r *Repository) GroupExists(title string) (bool,error) {
+func (r *Repository) GroupExists(title string) (bool, error) {
 	query := `SELECT EXISTS(SELECT 1 FROM groups WHERE title = ? )`
-	var existing bool 
-	err := r.db.QueryRow(query,title).Scan(&existing)
+	var existing bool
+	err := r.db.QueryRow(query, title).Scan(&existing)
 	if err != nil {
-		return false,err
+		return false, err
 	}
-	return existing,nil
+	return existing, nil
+}
+
+func (r *Repository) ListGroups(ctx context.Context) ([]Group, error) {
+	query := `SELECT id, creator_id, title, description, created_at 
+			FROM groups
+			ORDER BY created_at DESC`
+
+	rows, err := r.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, fmt.Errorf("groups: list groups: %w", err)
+	}
+	defer rows.Close()
+
+	var groups []Group
+
+	for rows.Next() {
+		var group Group
+		err := rows.Scan(
+			&group.ID,
+			&group.CreatorID,
+			&group.Title,
+			&group.Description,
+			&group.CreatedAt,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("groups: scan group: %w", err)
+		}
+		groups = append(groups, group)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("groups: iterate groups: %w", err)
+	}
+
+	return groups, nil
 }
 
 //	func (r *Repository) GetByID(ctx context.Context, id string) (*Group, error)
-//	func (r *Repository) List(ctx context.Context) ([]Group, error)
 //	func (r *Repository) Update(ctx context.Context, g *Group) error
 //	func (r *Repository) Delete(ctx context.Context, id string) error

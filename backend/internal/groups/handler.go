@@ -45,9 +45,15 @@ func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 }
 
 // List handles GET /api/groups.
-func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
-	// TODO(groups): call Service.List.
-	httputil.Error(w, http.StatusNotImplemented, "groups: list not implemented")
+func (h *Handler) ListGroups(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	groups, err := h.svc.ListGroups(ctx) 
+	if err != nil {
+		log.Println("Error:", err)
+		httputil.Error(w, http.StatusInternalServerError, "internal server error")
+		return
+	}
+	httputil.JSON(w, http.StatusOK, groups)
 }
 
 // Get handles GET /api/groups/{id}.

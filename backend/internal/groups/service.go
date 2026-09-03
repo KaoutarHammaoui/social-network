@@ -54,5 +54,12 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 	return group, nil
 }
 
+func (s *Service) ListGroups(ctx context.Context) ([]Group, error) {
+	groups, err := s.repo.ListGroups(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return groups, nil
+}
+
 //	func (s *Service) Get(ctx context.Context, id string) (*Group, error)
-//	func (s *Service) List(ctx context.Context) ([]Group, error)
