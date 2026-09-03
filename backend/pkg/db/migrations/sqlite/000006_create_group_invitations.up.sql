@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS group_invitations (
-    id TEXT PRIMARY KEY,
-    group_id TEXT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    group_id INTEGER NOT NULL,
     inviter_id TEXT NOT NULL,
     invited_user_id TEXT NOT NULL,
     status TEXT NOT NULL

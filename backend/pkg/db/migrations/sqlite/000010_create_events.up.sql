@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS events (
-    id TEXT PRIMARY KEY,
-    group_id TEXT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    group_id INTEGER NOT NULL,
     creator_id TEXT NOT NULL,
     title TEXT NOT NULL,
     description TEXT NOT NULL,
