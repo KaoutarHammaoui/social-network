@@ -24,7 +24,7 @@ func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
 			title,
 			description,
 			created_at
-		) VALUES (?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?)
 	`
 
 	_, err := r.db.ExecContext(
@@ -41,6 +41,16 @@ func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
 	}
 
 	return nil
+}
+
+func (r *Repository) GroupExists(title string) (bool,error) {
+	query := `SELECT EXISTS(SELECT 1 FROM groups WHERE title = ? )`
+	var existing bool 
+	err := r.db.QueryRow(query,title).Scan(&existing)
+	if err != nil {
+		return false,err
+	}
+	return existing,nil
 }
 
 //	func (r *Repository) GetByID(ctx context.Context, id string) (*Group, error)

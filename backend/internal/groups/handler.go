@@ -3,7 +3,7 @@ package groups
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
+	"log"
 	"net/http"
 
 	"social/pkg/httputil"
@@ -36,7 +36,7 @@ func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 			httputil.Error(w, http.StatusBadRequest, err.Error())
 			return
 		}
-
+		log.Println("Error:", err)
 		httputil.Error(w, http.StatusInternalServerError, "internal server error")
 		return
 	}

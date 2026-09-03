@@ -10,6 +10,7 @@ import (
 // Service holds the business logic (validation, permissions, events).
 // It depends only on the repository, never on the database directly.
 var ErrInvalidInput = errors.New("invalid input")
+
 type Service struct {
 	repo *Repository
 }
@@ -25,6 +26,15 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 
 	if !IsValidDesc(groupReq.Description) {
 		return nil, fmt.Errorf("%w: invalid description", ErrInvalidInput)
+	}
+
+	GroupExist, err := s.repo.GroupExists(groupReq.Title)
+	if err != nil {
+		return nil, fmt.Errorf("groups: error while check group existing %w", err)
+	}
+
+	if GroupExist {
+		return nil, fmt.Errorf("%w: group already exists", ErrInvalidInput)
 	}
 
 	creatorID := "user-1"
