@@ -2,6 +2,7 @@ package groups
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -20,7 +21,6 @@ func NewHandler(svc *Service) *Handler {
 
 // Create handles POST /api/groups.
 func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("create group handler called ")
 	ctx := r.Context()
 
 	var req CreateGroupRequest
@@ -32,12 +32,16 @@ func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 
 	group, err := h.svc.CreateGroup(ctx, req)
 	if err != nil {
-		httputil.Error(w, http.StatusBadRequest,err.Error())
-		return 
-	}
-	
-	httputil.JSON(w,http.StatusCreated,group)
+		if errors.Is(err, ErrInvalidInput) {
+			httputil.Error(w, http.StatusBadRequest, err.Error())
+			return
+		}
 
+		httputil.Error(w, http.StatusInternalServerError, "internal server error")
+		return
+	}
+
+	httputil.JSON(w, http.StatusCreated, group)
 }
 
 // List handles GET /api/groups.

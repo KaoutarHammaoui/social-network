@@ -24,7 +24,7 @@ func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
 			title,
 			description,
 			created_at
-		) VALUES (?, ?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?)
 	`
 
 	_, err := r.db.ExecContext(
