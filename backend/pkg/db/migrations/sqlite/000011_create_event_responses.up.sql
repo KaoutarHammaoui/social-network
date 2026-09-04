@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS event_responses (
-    event_id TEXT NOT NULL,
+    event_id INTEGER NOT NULL,
     user_id TEXT NOT NULL,
     response TEXT NOT NULL
         CHECK (response IN ('going', 'not_going')),

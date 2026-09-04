@@ -1,7 +1,8 @@
 CREATE TABLE IF NOT EXISTS groups (
-    id TEXT PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     creator_id  TEXT NOT NULL,
     title TEXT NOT NULL, 
     description TEXT NOT NULL,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (creator_id) REFERENCES users (id)
 )

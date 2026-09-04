@@ -21,7 +21,7 @@ func main() {
 	}
 	defer db.Close()
 
-	if err := migrations.Run(db); err != nil {
+	if err := migrations.RunMigrations(db); err != nil {
 		log.Fatalf("migrations: %v", err)
 	}
 
