@@ -3,13 +3,15 @@ package users
 type User struct {
 	ID       int64  `json:"id"`
 	Email    string `json:"email"`
+	PasswordHash string `json:"password_hash"`
 
-	Firstname string `json:"first_name"`
-	Lastname  string `json:"last_name"`
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
 	DateOfBirth string `json:"date_of_birth"`
 
 	AvatarURL string `json:"avatar_url"`
 	Nickname  string `json:"nickname"`
+	Gender    string `json:"gender"`
 	AboutMe  string `json:"about_me"`
 	IsPublic  bool   `json:"is_public"`
 	CreatedAt string `json:"created_at"`
