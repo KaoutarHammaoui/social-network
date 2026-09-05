@@ -6,7 +6,7 @@ CREATE TABLE users (
 
     first_name TEXT NOT NULL,
     last_name TEXT NOT NULL,
-    date_of_birth DATE NOT NULL CHECK (date_of_birth <= date('now', '-13 years') AND date_of_birth >= date('now', '-120 years')),
+    date_of_birth DATE NOT NULL,
 
     nickname TEXT UNIQUE,
     gender TEXT CHECK (gender IN ('male','female')),

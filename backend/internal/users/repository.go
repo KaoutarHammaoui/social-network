@@ -13,6 +13,35 @@ func NewUserRepository(db *sql.DB) *UserRepository {
 }
 
 func (r *UserRepository) CreateUser(user *User) error {
+	_,err := r.db.Exec(`INSERT INTO users (
+				email, 
+				password_hash, 
+				last_name, 
+				first_name, 
+				last_name, 
+				date_of_birth, 
+				gender,
+				nickname,
+				avatar_path,
+				about_me,
+				is_public,
+				created_at
+			) 
+			VALUES (?, ?, ?, ?, ?, ?, ?,?, ?, ?, ?, ?)`,
+		user.Email,
+		user.PasswordHash,
+		user.LastName,
+		user.FirstName,
+		user.LastName,
+		user.DateOfBirth,
+		user.Gender,
+		user.Nickname,
+		user.AvatarURL,
+		user.AboutMe,
+		user.IsPublic,
+		user.CreatedAt)	
+		
+		_= err
 	// Implement the logic to insert a new user into the database.
 	// Use r.db to execute the SQL query.
 	return nil
@@ -86,10 +115,16 @@ func (r *UserRepository) DeleteFollow(followerId, followingId int) error {
 	return nil
 }
 
-func (r *UserRepository) isFollowing(followerId, followingId int) error {
+func (r *UserRepository) HasFollowRequest(senderId, receiverId int) (*FollowRequest, error) {
+	// Implement the logic to retrieve a follow request from the database.
+	// Use r.db to execute the SQL query.
+	return nil, nil
+}
+
+func (r *UserRepository) IsFollowing(followerId, followingId int) (bool, error) {
 	// Implement the logic to check if a user is following another user.
 	// Use r.db to execute the SQL query.
-	return nil
+	return false, nil
 }
 
 func (r *UserRepository) GetFollowers(userId int) ([]*User, error) {
