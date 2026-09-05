@@ -19,10 +19,10 @@ func IsValidDesc(desc string) bool {
 	return descRegex.MatchString(desc)
 }
 
-func GenerateId() (string,error) {
+func GenerateId() (string, error) {
 	id, err := uuid.NewV4()
 	if err != nil {
 		return "", err
 	}
-	return id.String(),nil
+	return id.String(), nil
 }

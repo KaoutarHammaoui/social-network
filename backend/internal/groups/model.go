@@ -2,8 +2,8 @@ package groups
 
 // Group mirrors the groups table
 type Group struct {
-	ID          int64 `json:"id"`
-	CreatorID   string `json:"creatorId"`
+	ID          int64  `json:"id"`
+	CreatorID   int    `json:"creatorId"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	CreatedAt   int64  `json:"createdAt"`
@@ -17,12 +17,12 @@ type CreateGroupRequest struct {
 
 // Invitation mirrors the group_invitations table.
 type Invitation struct {
-	ID         int64  `json:"id"`
-	GroupID    int64  `json:"groupId"`
-	InviterID  string `json:"inviterId"`
-	InviteeID  string `json:"inviteeId"`
-	Status     string `json:"status"`
-	CreatedAt  int64  `json:"createdAt"`
+	ID        int64  `json:"id"`
+	GroupID   int64  `json:"groupId"`
+	InviterID string `json:"inviterId"`
+	InviteeID string `json:"inviteeId"`
+	Status    string `json:"status"`
+	CreatedAt int64  `json:"createdAt"`
 }
 
 // InviteUserRequest is the request body for inviting a user.
@@ -96,7 +96,7 @@ type CreateEventRequest struct {
 type EventResponse struct {
 	EventID  int64  `json:"eventId"`
 	UserID   string `json:"userId"`
-	Response string `json:"response"` 
+	Response string `json:"response"`
 }
 
 // RespondEventRequest is the request body for responding to an event.

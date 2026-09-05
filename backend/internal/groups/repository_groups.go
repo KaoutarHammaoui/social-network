@@ -1,0 +1,122 @@
+package groups
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+)
+
+var ErrNotFound = errors.New("group not found")
+
+// Repository is the only layer allowed to touch the database.
+// Keep SQL here; nothing above this layer should import database/sql.
+type Repository struct {
+	db *sql.DB
+}
+
+func NewRepository(db *sql.DB) *Repository {
+	return &Repository{db: db}
+}
+
+func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
+	const query = `
+		INSERT INTO groups (
+			creator_id,
+			title,
+			description,
+			created_at
+		) VALUES (?, ?, ?, ?)
+	`
+
+	result, err := r.db.ExecContext(
+		ctx,
+		query,
+		group.CreatorID,
+		group.Title,
+		group.Description,
+		group.CreatedAt,
+	)
+	if err != nil {
+		return fmt.Errorf("groups: create group: %w", err)
+	}
+
+	id, err := result.LastInsertId()
+	if err != nil {
+		return err
+	}
+
+	group.ID = id
+
+	return nil
+}
+
+func (r *Repository) GroupExists(title string) (bool, error) {
+	query := `SELECT EXISTS(SELECT 1 FROM groups WHERE title = ? )`
+	var existing bool
+	err := r.db.QueryRow(query, title).Scan(&existing)
+	if err != nil {
+		return false, err
+	}
+	return existing, nil
+}
+
+func (r *Repository) ListGroups(ctx context.Context) ([]Group, error) {
+	query := `SELECT id, creator_id, title, description, created_at
+			FROM groups
+			ORDER BY created_at DESC`
+
+	rows, err := r.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, fmt.Errorf("groups: list groups: %w", err)
+	}
+	defer rows.Close()
+
+	var groups []Group
+
+	for rows.Next() {
+		var group Group
+		err := rows.Scan(
+			&group.ID,
+			&group.CreatorID,
+			&group.Title,
+			&group.Description,
+			&group.CreatedAt,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("groups: scan group: %w", err)
+		}
+		groups = append(groups, group)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("groups: iterate groups: %w", err)
+	}
+
+	return groups, nil
+}
+
+func (r *Repository) GetGroupByID(ctx context.Context, id string) (*Group, error) {
+	query := `SELECT id, creator_id, title, description, created_at
+			FROM groups
+			WHERE id = ?`
+
+	var group Group
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
+		&group.ID,
+		&group.CreatorID,
+		&group.Title,
+		&group.Description,
+		&group.CreatedAt,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("groups: %w", ErrNotFound)
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("groups: get group: %w", err)
+	}
+
+	return &group, nil
+}
