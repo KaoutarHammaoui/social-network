@@ -1,6 +1,7 @@
 package users
 
 import (
+	"context"
 	"database/sql"
 )
 
@@ -87,10 +88,64 @@ func (r *UserRepository) GetUserById(id string) (*User, error) {
 	return &user, nil
 }
 
-func (r *UserRepository) GetUserByEmail(email string) (*User, error) {
-	// Implement the logic to retrieve a user by email from the database.
-	// Use r.db to execute the SQL query.
-	return nil, nil
+func (r *UserRepository) GetUserByIdentifier(ctx context.Context, identifier string) (*User, error) {
+	row := r.db.QueryRowContext(ctx,`
+		SELECT 
+			id, 
+			email, 
+			nickname, 
+			password_hash 
+		FROM users 
+		WHERE 
+			email = ? 
+			OR 
+			nickname = ?`, identifier, identifier)
+		
+	var user User
+	err:= row.Scan(
+		&user.ID,
+		&user.Email,
+		&user.Nickname,
+		&user.PasswordHash,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+	
+	return &user, nil
+}
+
+func (r *UserRepository) EmailExists(ctx context.Context, email string) (bool, error) {
+	var exists bool
+	err := r.db.QueryRowContext(ctx, `
+		SELECT EXISTS(
+			SELECT 1 
+			FROM users 
+			WHERE email = ?)`, email).Scan(&exists)
+
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
+}
+
+func (r *UserRepository) NicknameExists(ctx context.Context, nickname string) (bool, error) {
+	var exists bool
+	err := r.db.QueryRowContext(ctx, `
+		SELECT EXISTS(
+			SELECT 1 
+			FROM users 
+			WHERE nickname = ?)`, nickname).Scan(&exists)
+
+	if err != nil {
+		return false, err
+	}
+	
+	return exists, nil
 }
 
 func (r *UserRepository) UpdateUserProfile(userId int) error {
@@ -99,19 +154,25 @@ func (r *UserRepository) UpdateUserProfile(userId int) error {
 }
 
 // SESSION MANAGEMENT
-func (r *UserRepository) CreateSession(userId int) error {
-	_, err := r.db.Exec(`
-		INSERT INTO sessions (user_id, expires_at) 
-		VALUES (?, datetime('now', '+7 days'))`, userId)
+func (r *UserRepository) CreateSession(ctx context.Context, session *Session) error {
+	_, err := r.db.ExecContext(ctx, `
+		INSERT INTO sessions (id, user_id, expires_at) 
+		VALUES (?, ?, ?)`, 
+		session.ID, 
+		session.UserID, 
+		session.ExpiresAt)
+
 	return err
 }
 
-func (r *UserRepository) GetSessionById(sessionId int) (*Session, error) {
-	row := r.db.QueryRow(`
+func (r *UserRepository) GetSessionById(ctx context.Context, sessionId string) (*Session, error) {
+	row := r.db.QueryRowContext(ctx, `
 		SELECT id, user_id, expires_at 
 		FROM sessions 
 		WHERE id = ?`, sessionId)
+
 	var session Session
+
 	err := row.Scan(
 		&session.ID,
 		&session.UserID,
@@ -123,11 +184,12 @@ func (r *UserRepository) GetSessionById(sessionId int) (*Session, error) {
 		}
 		return nil, err
 	}
+
 	return &session, nil
 }
 
-func (r *UserRepository) DeleteSession(sessionId int) error {
-	_, err := r.db.Exec(`DELETE FROM sessions WHERE id = ?`, sessionId)
+func (r *UserRepository) DeleteSession(ctx context.Context, sessionId string) error {
+	_, err := r.db.ExecContext(ctx, `DELETE FROM sessions WHERE id = ?`, sessionId)
 	return err
 }
 
@@ -230,7 +292,6 @@ func (r *UserRepository) GetFollowers(userId int) ([]*User, error) {
 		FROM users u
 		INNER JOIN follows f ON u.id = f.follower_id
 		WHERE f.following_id = ?`, userId)
-
 	if err != nil {
 		return nil, err
 	}
@@ -269,7 +330,6 @@ func (r *UserRepository) GetFollowing(userId int) ([]*User, error) {
 		FROM users u
 		INNER JOIN follows f ON u.id = f.following_id
 		WHERE f.follower_id = ?`, userId)
-
 	if err != nil {
 		return nil, err
 	}
@@ -297,5 +357,5 @@ func (r *UserRepository) GetFollowing(userId int) ([]*User, error) {
 		}
 		following = append(following, &user)
 	}
-	return following, nil	
+	return following, nil
 }
