@@ -18,8 +18,7 @@ func NewService(repo *UserRepository) *Service {
 }
 
 func (s *Service) RegisterUser(user *User) error {
-	// Implement the logic to register a new user.
-	// Use s.repo to interact with the database.
+	
 	return nil
 }
 

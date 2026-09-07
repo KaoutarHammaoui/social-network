@@ -1,8 +1,16 @@
 package users
 
 import (
+	"regexp"
+
 	"github.com/gofrs/uuid"
 	"golang.org/x/crypto/bcrypt"
+)
+
+var (
+	emailRegex = regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
+	nameRegex  = regexp.MustCompile(`^[a-zA-Z]{3,20}$`)
+	
 )
 
 func GenerateSessionId() (string, error) {
@@ -15,9 +23,8 @@ func GenerateSessionId() (string, error) {
 
 func HashPassword(password string) (string, error) {
 	hashedPassword, err := bcrypt.GenerateFromPassword(
-		[]byte(password), 
+		[]byte(password),
 		bcrypt.DefaultCost)
-	
 	if err != nil {
 		return "", err
 	}
@@ -26,10 +33,9 @@ func HashPassword(password string) (string, error) {
 
 func CheckPasswordHash(password, hash string) bool {
 	err := bcrypt.CompareHashAndPassword(
-		[]byte(hash), 
+		[]byte(hash),
 		[]byte(password),
 	)
 
 	return err == nil
 }
-
