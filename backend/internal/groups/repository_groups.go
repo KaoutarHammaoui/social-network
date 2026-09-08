@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-var ErrNotFound = errors.New("group not found")
+var ErrNotFound = errors.New("not found")
 
 // Repository is the only layer allowed to touch the database.
 // Keep SQL here; nothing above this layer should import database/sql.
@@ -96,7 +96,7 @@ func (r *Repository) ListGroups(ctx context.Context) ([]Group, error) {
 	return groups, nil
 }
 
-func (r *Repository) GetGroupByID(ctx context.Context, id string) (*Group, error) {
+func (r *Repository) GetGroupByID(ctx context.Context, id int64) (*Group, error) {
 	query := `SELECT id, creator_id, title, description, created_at
 			FROM groups
 			WHERE id = ?`
@@ -111,7 +111,7 @@ func (r *Repository) GetGroupByID(ctx context.Context, id string) (*Group, error
 	)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, fmt.Errorf("groups: %w", ErrNotFound)
+		return nil, fmt.Errorf("%w: group not found", ErrNotFound)
 	}
 
 	if err != nil {

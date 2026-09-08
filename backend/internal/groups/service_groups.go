@@ -9,8 +9,14 @@ import (
 
 // Service holds the business logic (validation, permissions, events).
 // It depends only on the repository, never on the database directly.
-var ErrInvalidInput = errors.New("invalid input")
-var ErrNotImplemented = errors.New("not implemented")
+var (
+	ErrInvalidInput = errors.New("invalid input")
+	ErrForbidden    = errors.New("forbidden")
+)
+
+func currentUserID() int64 {
+	return 3
+}
 
 type Service struct {
 	repo *Repository
@@ -29,19 +35,17 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 		return nil, fmt.Errorf("%w: invalid description", ErrInvalidInput)
 	}
 
-	GroupExist, err := s.repo.GroupExists(groupReq.Title)
+	groupExists, err := s.repo.GroupExists(groupReq.Title)
 	if err != nil {
 		return nil, fmt.Errorf("groups: error while check group existing %w", err)
 	}
 
-	if GroupExist {
+	if groupExists {
 		return nil, fmt.Errorf("%w: group already exists", ErrInvalidInput)
 	}
 
-	creatorID := 3
-
 	group := &Group{
-		CreatorID:   creatorID,
+		CreatorID:   currentUserID(),
 		Title:       groupReq.Title,
 		Description: groupReq.Description,
 		CreatedAt:   time.Now().Unix(),
@@ -52,21 +56,50 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 		return nil, err
 	}
 
+	if err := s.repo.AddMember(ctx, &Member{GroupID: group.ID, UserID: group.CreatorID}); err != nil {
+		return nil, err
+	}
+
 	return group, nil
 }
 
 func (s *Service) ListGroups(ctx context.Context) ([]Group, error) {
-	groups, err := s.repo.ListGroups(ctx)
+	return s.repo.ListGroups(ctx)
+}
+
+func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error) {
+	return s.repo.GetGroupByID(ctx, id)
+}
+
+func (s *Service) requireMember(ctx context.Context, groupID int64) (*Group, error) {
+	group, err := s.repo.GetGroupByID(ctx, groupID)
 	if err != nil {
 		return nil, err
 	}
-	return groups, nil
-}
 
-func (s *Service) GetGroupDetails(ctx context.Context, id string) (*Group, error) {
-	group, err := s.repo.GetGroupByID(ctx, id)
+	userID := currentUserID()
+	if group.CreatorID == userID {
+		return group, nil
+	}
+
+	member, err := s.repo.IsMember(ctx, group.ID, userID)
 	if err != nil {
 		return nil, err
+	}
+	if !member {
+		return nil, fmt.Errorf("%w: only members can do that", ErrForbidden)
+	}
+	return group, nil
+}
+
+func (s *Service) requireCreator(ctx context.Context, groupID int64) (*Group, error) {
+	group, err := s.repo.GetGroupByID(ctx, groupID)
+	if err != nil {
+		return nil, err
+	}
+
+	if group.CreatorID != currentUserID() {
+		return nil, fmt.Errorf("%w: only the group creator can do that", ErrForbidden)
 	}
 	return group, nil
 }

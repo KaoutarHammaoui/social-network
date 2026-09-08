@@ -1,9 +1,6 @@
 package groups
 
 import (
-	"encoding/json"
-	"errors"
-	"log"
 	"net/http"
 
 	"social/pkg/httputil"
@@ -19,57 +16,42 @@ func NewHandler(svc *Service) *Handler {
 	return &Handler{svc: svc}
 }
 
-// Create handles POST /api/groups.
+// CreateGroup handles POST /api/groups.
 func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-
 	var req CreateGroupRequest
-	decoder := json.NewDecoder(r.Body)
-	if err := decoder.Decode(&req); err != nil {
-		httputil.Error(w, http.StatusBadRequest, "groups: invalid json")
+	if !decodeJSON(w, r, &req) {
 		return
 	}
 
-	group, err := h.svc.CreateGroup(ctx, req)
+	group, err := h.svc.CreateGroup(r.Context(), req)
 	if err != nil {
-		if errors.Is(err, ErrInvalidInput) {
-			httputil.Error(w, http.StatusBadRequest, err.Error())
-			return
-		}
-		log.Println("Error:", err)
-		httputil.Error(w, http.StatusInternalServerError, "internal server error")
+		writeServiceError(w, err)
 		return
 	}
-
 	httputil.JSON(w, http.StatusCreated, group)
 }
 
-// List handles GET /api/groups.
+// ListGroups handles GET /api/groups.
 func (h *Handler) ListGroups(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	groups, err := h.svc.ListGroups(ctx)
+	groups, err := h.svc.ListGroups(r.Context())
 	if err != nil {
-		log.Println("Error:", err)
-		httputil.Error(w, http.StatusInternalServerError, "internal server error")
+		writeServiceError(w, err)
 		return
 	}
 	httputil.JSON(w, http.StatusOK, groups)
 }
 
-// Get handles GET /api/groups/{id}.
+// GetGroupDetails handles GET /api/groups/{id}.
 func (h *Handler) GetGroupDetails(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	ctx := r.Context()
-	group, err := h.svc.GetGroupDetails(ctx, id)
-	if err != nil {
-		if errors.Is(err, ErrNotFound) {
-			httputil.Error(w, http.StatusNotFound, err.Error())
-			return
-		}
-		log.Println("Error:", err)
-		httputil.Error(w, http.StatusInternalServerError, "internal server error")
+	groupID, ok := pathID(w, r, "id")
+	if !ok {
 		return
 	}
 
+	group, err := h.svc.GetGroupDetails(r.Context(), groupID)
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
 	httputil.JSON(w, http.StatusOK, group)
 }

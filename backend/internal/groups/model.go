@@ -3,7 +3,7 @@ package groups
 // Group mirrors the groups table
 type Group struct {
 	ID          int64  `json:"id"`
-	CreatorID   int    `json:"creatorId"`
+	CreatorID   int64  `json:"creatorId"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	CreatedAt   int64  `json:"createdAt"`
@@ -19,38 +19,37 @@ type CreateGroupRequest struct {
 type Invitation struct {
 	ID        int64  `json:"id"`
 	GroupID   int64  `json:"groupId"`
-	InviterID string `json:"inviterId"`
-	InviteeID string `json:"inviteeId"`
+	InviterID int64  `json:"inviterId"`
+	InviteeID int64  `json:"inviteeId"`
 	Status    string `json:"status"`
 	CreatedAt int64  `json:"createdAt"`
 }
 
 // InviteUserRequest is the request body for inviting a user.
 type InviteUserRequest struct {
-	UserID string `json:"userId"`
+	UserID int64 `json:"userId"`
 }
 
 // JoinRequest mirrors the group_join_requests table.
 type JoinRequest struct {
 	ID        int64  `json:"id"`
 	GroupID   int64  `json:"groupId"`
-	UserID    string `json:"userId"`
+	UserID    int64  `json:"userId"`
 	Status    string `json:"status"` // pending / accepted / refused
 	CreatedAt int64  `json:"createdAt"`
 }
 
 // Member mirrors the group_members table.
 type Member struct {
-	GroupID  int64  `json:"groupId"`
-	UserID   string `json:"userId"`
-	JoinedAt int64  `json:"joinedAt"`
+	GroupID int64 `json:"groupId"`
+	UserID  int64 `json:"userId"`
 }
 
 // GroupPost mirrors the group_posts table.
 type GroupPost struct {
 	ID        int64  `json:"id"`
 	GroupID   int64  `json:"groupId"`
-	AuthorID  string `json:"authorId"`
+	AuthorID  int64  `json:"authorId"`
 	Content   string `json:"content"`
 	CreatedAt int64  `json:"createdAt"`
 }
@@ -64,7 +63,7 @@ type CreateGroupPostRequest struct {
 type Comment struct {
 	ID        int64  `json:"id"`
 	PostID    int64  `json:"postId"`
-	AuthorID  string `json:"authorId"`
+	AuthorID  int64  `json:"authorId"`
 	Content   string `json:"content"`
 	CreatedAt int64  `json:"createdAt"`
 }
@@ -78,7 +77,7 @@ type CreateCommentRequest struct {
 type Event struct {
 	ID          int64  `json:"id"`
 	GroupID     int64  `json:"groupId"`
-	CreatorID   string `json:"creatorId"`
+	CreatorID   int64  `json:"creatorId"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	EventAt     int64  `json:"eventAt"` // unix seconds
@@ -95,7 +94,7 @@ type CreateEventRequest struct {
 // EventResponse mirrors the group_event_responses table.
 type EventResponse struct {
 	EventID  int64  `json:"eventId"`
-	UserID   string `json:"userId"`
+	UserID   int64  `json:"userId"`
 	Response string `json:"response"`
 }
 

@@ -2,59 +2,28 @@ package groups
 
 import (
 	"context"
+	"fmt"
 )
 
-// CreateInvitation inserts a pending invitation. TODO: SQL + tables.
-func (r *Repository) CreateInvitation(ctx context.Context, inv *Invitation) error {
-	return ErrNotImplemented
+const (
+	statusPending  = "pending"
+	statusAccepted = "accepted"
+	statusRefused  = "refused"
+)
+
+func (r *Repository) IsMember(ctx context.Context, groupID, userID int64) (bool, error) {
+	query := `SELECT EXISTS(SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?)`
+	var exists bool
+	if err := r.db.QueryRowContext(ctx, query, groupID, userID).Scan(&exists); err != nil {
+		return false, fmt.Errorf("groups: check member: %w", err)
+	}
+	return exists, nil
 }
 
-// GetInvitationByID fetches one invitation. TODO: SQL + tables.
-func (r *Repository) GetInvitationByID(ctx context.Context, id string) (*Invitation, error) {
-	return nil, ErrNotImplemented
-}
-
-// ListInvitationsForUser fetches a user's invitations. TODO: SQL + tables.
-func (r *Repository) ListInvitationsForUser(ctx context.Context, userID string) ([]Invitation, error) {
-	return nil, ErrNotImplemented
-}
-
-// UpdateInvitationStatus sets accepted/refused. TODO: SQL + tables.
-func (r *Repository) UpdateInvitationStatus(ctx context.Context, id, status string) error {
-	return ErrNotImplemented
-}
-
-// CreateJoinRequest inserts a pending join request. TODO: SQL + tables.
-func (r *Repository) CreateJoinRequest(ctx context.Context, req *JoinRequest) error {
-	return ErrNotImplemented
-}
-
-// ListJoinRequestsForGroup fetches pending requests for a group. TODO: SQL + tables.
-func (r *Repository) ListJoinRequestsForGroup(ctx context.Context, groupID string) ([]JoinRequest, error) {
-	return nil, ErrNotImplemented
-}
-
-// GetJoinRequestByID fetches one join request. TODO: SQL + tables.
-func (r *Repository) GetJoinRequestByID(ctx context.Context, id string) (*JoinRequest, error) {
-	return nil, ErrNotImplemented
-}
-
-// UpdateJoinRequestStatus sets accepted/refused. TODO: SQL + tables.
-func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, id, status string) error {
-	return ErrNotImplemented
-}
-
-// AddMember inserts a group membership. TODO: SQL + tables.
 func (r *Repository) AddMember(ctx context.Context, member *Member) error {
-	return ErrNotImplemented
-}
-
-// ListMembersForGroup fetches a group's members. TODO: SQL + tables.
-func (r *Repository) ListMembersForGroup(ctx context.Context, groupID string) ([]Member, error) {
-	return nil, ErrNotImplemented
-}
-
-// GetMember fetches one membership. TODO: SQL + tables.
-func (r *Repository) GetMember(ctx context.Context, groupID, userID string) (*Member, error) {
-	return nil, ErrNotImplemented
+	query := `INSERT OR IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)`
+	if _, err := r.db.ExecContext(ctx, query, member.GroupID, member.UserID); err != nil {
+		return fmt.Errorf("groups: add member: %w", err)
+	}
+	return nil
 }
