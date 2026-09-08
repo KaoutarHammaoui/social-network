@@ -17,7 +17,6 @@ func (r *UserRepository) CreateUser(user *User) error {
 	_, err := r.db.Exec(`INSERT INTO users (
 				email, 
 				password_hash, 
-				last_name, 
 				first_name, 
 				last_name, 
 				date_of_birth, 
@@ -31,7 +30,6 @@ func (r *UserRepository) CreateUser(user *User) error {
 			VALUES (?, ?, ?, ?, ?, ?, ?,?, ?, ?, ?, ?)`,
 		user.Email,
 		user.PasswordHash,
-		user.LastName,
 		user.FirstName,
 		user.LastName,
 		user.DateOfBirth,

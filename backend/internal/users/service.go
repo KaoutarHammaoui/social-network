@@ -17,13 +17,51 @@ func NewService(repo *UserRepository) *Service {
 	return &Service{repo: repo}
 }
 
-func (s *Service) RegisterUser(user *User) error {
-	
-	return nil
+func (s *Service) RegisterUser(ctx context.Context, reg *RegisterRequest) (ValidationErrors, error) {
+	errors := make(ValidationErrors)
+
+	if !IsValidEmail(reg.Email) {
+		errors["email"] = "invalid email format"
+	}
+	if !IsValidName(reg.FirstName) {
+		errors["first_name"] = "invalid first name format"
+	}
+	if !IsValidName(reg.LastName) {
+		errors["last_name"] = "invalid last name format"
+	}
+	if !IsValidPassword(reg.Password) {
+		errors["password"] = "password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, and one digit"
+	}
+	if reg.Gender != "" && !IsValidGender(reg.Gender) {
+		errors["gender"] = "invalid gender format"
+	}
+	if reg.Nickname != "" && !IsValidNickname(reg.Nickname) {
+		errors["nickname"] = "invalid nickname format"
+	}
+
+	dob, err := time.Parse("2006-01-02", reg.DateOfBirth)
+	if err != nil {
+		errors["date_of_birth"] = "invalid date of birth format"
+	} else if !IsValidAge(dob) {
+		errors["date_of_birth"] = "invalid date of birth format"
+	}
+
+	exist, err := s.repo.EmailExists(ctx, reg.Email)
+	if err != nil {
+		return nil, err
+	}
+	if exist {
+		errors["email"] = "email already exists"
+	}
+
+	if len(errors) > 0 {
+		return errors, nil
+	}
+
+	return nil, nil
 }
 
 func (s *Service) Login(ctx context.Context, identifier, password string) (*Session, error) {
-	
 	user, err := s.repo.GetUserByIdentifier(ctx, identifier)
 	if err != nil {
 		return nil, err
@@ -41,7 +79,7 @@ func (s *Service) Login(ctx context.Context, identifier, password string) (*Sess
 }
 
 func (s *Service) Logout(ctx context.Context, sessionId string) error {
-	err:= s.repo.DeleteSession(ctx, sessionId)
+	err := s.repo.DeleteSession(ctx, sessionId)
 	if err != nil {
 		return err
 	}
@@ -85,7 +123,7 @@ func (s *Service) RejectFollowRequest(senderId, receiverId int) error {
 }
 
 func (s *Service) CreateSession(ctx context.Context, userId int) (*Session, error) {
-	sessionId, err := GenerateSessionId()
+	sessionId, err := GenerateRandomId()
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +134,7 @@ func (s *Service) CreateSession(ctx context.Context, userId int) (*Session, erro
 		ExpiresAt: time.Now().Add(7 * 24 * time.Hour), // Session expires in 7 days
 	}
 
-	err = s.repo.CreateSession(ctx,session)
+	err = s.repo.CreateSession(ctx, session)
 	if err != nil {
 		return nil, err
 	}
@@ -109,7 +147,7 @@ func (s *Service) ValidateSession(ctx context.Context, sessionId string) (*Sessi
 		return nil, ErrInvalidSession
 	}
 
-	session, err := s.repo.GetSessionById(ctx,sessionId)
+	session, err := s.repo.GetSessionById(ctx, sessionId)
 	if err != nil {
 		return nil, ErrInvalidSession
 	}

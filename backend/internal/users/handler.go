@@ -20,7 +20,7 @@ func NewHandler(svc *Service) *Handler {
 
 // Register handles POST /api/auth/register.
 func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
-	// TODO(users): decode CreateUserInput, call Service.Create.
+
 	if r.Method != http.MethodPost {
 		httputil.Error(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
@@ -28,13 +28,33 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 	var req RegisterRequest
 
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		httputil.Error(w, http.StatusBadRequest, "invalid request body")
+	// if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	// 	httputil.Error(w, http.StatusBadRequest, "invalid request body")
+	// 	return
+	// }
+
+	req.Email = r.FormValue("email")
+	req.Password = r.FormValue("password")
+	req.FirstName = r.FormValue("first_name")
+	req.LastName = r.FormValue("last_name")
+	req.DateOfBirth = r.FormValue("date_of_birth")
+	req.Gender = r.FormValue("gender")
+	req.Nickname = r.FormValue("nickname")
+	req.AboutMe = r.FormValue("about_me")
+	req.IsPublic = r.FormValue("is_public") == "true"
+
+	avatar, avatarHeader, err := r.FormFile("myImage")
+	
+	if err != nil && err != http.ErrMissingFile {
+		httputil.Error(w, http.StatusBadRequest, "failed to read avatar file")
 		return
+	}
+	if avatar != nil {
+		defer avatar.Close()
 	}
 
 	errors := make(ValidationErrors)
-	
+
 	if strings.TrimSpace(req.Email) == "" {
 		errors["email"] = "email is required"
 	}
@@ -44,12 +64,11 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if strings.TrimSpace(req.LastName) == "" {
-		errors["last_name"] = "last name is required"
+		errors["last_name"] = "last name is required"	
 	}
 
 	if req.Password == "" {
 		errors["password"] = "password is required"
-		return
 	}
 
 	if req.DateOfBirth == "" {
@@ -63,27 +82,25 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.svc.RegisterUser(&User{
-		Email:       req.Email,
-		PasswordHash: req.Password, // In a real application, hash the password before storing it.
-		FirstName:   req.FirstName,
-		LastName:    req.LastName,
-		DateOfBirth: req.DateOfBirth,
-		Gender:      req.Gender,
-		AvatarURL:   req.AvatarURL,
-		Nickname:    req.Nickname,
-		AboutMe:     req.AboutMe,
-		IsPublic:    req.IsPublic,
-	})
-	
+	req.Avatar = avatar
+	req.AvatarHeader = avatarHeader
+
+	validationErrors, err := h.svc.RegisterUser(r.Context(), &req)
+
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "failed to register user")
 		return
 	}
-	
+
+	if len(validationErrors) > 0 {
+		httputil.JSON(w, http.StatusBadRequest, map[string]any{
+			"errors": validationErrors,
+		})
+		return
+	}
+
 	httputil.JSON(w, http.StatusCreated, map[string]string{"message": "user registered successfully"})
 }
-
 
 // Login handles GET /api/auth/login.
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
