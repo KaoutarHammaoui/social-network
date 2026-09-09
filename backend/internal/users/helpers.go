@@ -5,10 +5,12 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
-	"github.com/gofrs/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
+
+const MaxAboutMeLength = 150
 
 var (
 	emailRegex      = regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
@@ -17,22 +19,6 @@ var (
 	nicknameRegex   = regexp.MustCompile(`^[!-?A-~]{3,15}$`)
 	passwordRegex   = regexp.MustCompile(`^[!-~ ]{8,64}$`)
 )
-
-func GenerateRandomId() (string, error) {
-	id, err := uuid.NewV4()
-	if err != nil {
-		return "", err
-	}
-	return id.String(), nil
-}
-
-func GenerateFileName(extension string) (string, error) {
-	id, err := GenerateRandomId()
-	if err != nil {
-		return "", err
-	}
-	return id + extension, nil
-}
 
 func HashPassword(password string) (string, error) {
 	hashedPassword, err := bcrypt.GenerateFromPassword(
@@ -112,7 +98,7 @@ func IsValidPassword(password string) bool {
 
 func IsValidGender(gender string) bool {
 	switch gender {
-	case "male", "female", "":
+	case "male", "female":
 		return true
 	default:
 		return false
@@ -120,9 +106,13 @@ func IsValidGender(gender string) bool {
 }
 
 func IsValidAge(dob time.Time) bool {
-	if dob.After(time.Now())  {
+	if dob.After(time.Now()) {
 		return false
 	}
 	age := time.Since(dob).Hours() / 24 / 365
 	return age >= 13 && age <= 150
+}
+
+func IsValidAboutMe(aboutMe string) bool {
+	return utf8.RuneCountInString(aboutMe) > MaxAboutMeLength
 }

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"social/pkg/httputil"
+	"social/pkg/utils"
 )
 
 type Handler struct {
@@ -28,19 +29,15 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 	var req RegisterRequest
 
-	// if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-	// 	httputil.Error(w, http.StatusBadRequest, "invalid request body")
-	// 	return
-	// }
-
-	req.Email = r.FormValue("email")
+	req.Email = strings.TrimSpace(r.FormValue("email"))
+	req.FirstName = strings.TrimSpace(r.FormValue("first_name"))
+	req.LastName = strings.TrimSpace(r.FormValue("last_name"))
+	req.DateOfBirth = strings.TrimSpace(r.FormValue("date_of_birth"))
+	req.Gender = strings.TrimSpace(r.FormValue("gender"))
+	req.Nickname = strings.TrimSpace(r.FormValue("nickname"))
+	req.AboutMe = strings.TrimSpace(r.FormValue("about_me"))
+	
 	req.Password = r.FormValue("password")
-	req.FirstName = r.FormValue("first_name")
-	req.LastName = r.FormValue("last_name")
-	req.DateOfBirth = r.FormValue("date_of_birth")
-	req.Gender = r.FormValue("gender")
-	req.Nickname = r.FormValue("nickname")
-	req.AboutMe = r.FormValue("about_me")
 	req.IsPublic = r.FormValue("is_public") == "true"
 
 	avatar, avatarHeader, err := r.FormFile("myImage")
@@ -55,15 +52,15 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 	errors := make(ValidationErrors)
 
-	if strings.TrimSpace(req.Email) == "" {
+	if req.Email == "" {
 		errors["email"] = "email is required"
 	}
 
-	if strings.TrimSpace(req.FirstName) == "" {
+	if req.FirstName == "" {
 		errors["first_name"] = "first name is required"
 	}
 
-	if strings.TrimSpace(req.LastName) == "" {
+	if req.LastName == "" {
 		errors["last_name"] = "last name is required"	
 	}
 
@@ -152,9 +149,9 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	sessionCookie := r.Context().Value(SessionContextKey).(*Session)
+	userId := r.Context().Value(utils.UserIdContextKey).(int)
 
-	err := h.svc.Logout(r.Context(), sessionCookie.ID)
+	err := h.svc.Logout(r.Context(), userId)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "failed to logout")
 		return

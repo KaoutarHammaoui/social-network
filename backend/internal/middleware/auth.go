@@ -4,11 +4,18 @@ import (
 	"context"
 	"net/http"
 
-	"social/internal/users"
 	"social/pkg/httputil"
+	"social/pkg/utils"
 )
 
-func AuthMiddleware(service *users.Service, next http.Handler) http.Handler {
+type SessionValidator interface {
+	ValidateSession(
+		context.Context,
+		string,
+	) (int, error)
+}
+
+func AuthMiddleware(service SessionValidator, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Check Session
 		sessionCookie, err := r.Cookie("session_id")
@@ -20,14 +27,14 @@ func AuthMiddleware(service *users.Service, next http.Handler) http.Handler {
 		ctx := r.Context()
 
 		// TODO: Session validation logic
-		session, err := service.ValidateSession(ctx, sessionCookie.Value)
+		userId, err := service.ValidateSession(ctx, sessionCookie.Value)
 		if err != nil {
 			httputil.JSON(w, http.StatusUnauthorized, map[string]string{"error": "Invalid session"})
 			return
 		}
 
 		// Added context to the request
-		ctx = context.WithValue(ctx, users.SessionContextKey, session)
+		ctx = context.WithValue(ctx, utils.UserIdContextKey, userId)
 		r = r.WithContext(ctx)
 
 		next.ServeHTTP(w, r)

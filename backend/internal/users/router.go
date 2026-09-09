@@ -3,6 +3,8 @@ package users
 import (
 	"database/sql"
 	"net/http"
+
+	mid "social/internal/middleware"
 )
 
 func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
@@ -11,13 +13,13 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
 	h := NewHandler(svc)
 
 	// Authentication routes
-	mux.HandleFunc("/api/auth/register", h.Register)
+	mux.Handle("/api/auth/register", mid.UploadsMiddleware(http.HandlerFunc(h.Register)))// Upload middleware
 	mux.HandleFunc("/api/auth/login", h.Login)
-	mux.HandleFunc("/api/auth/logout", h.Logout)
-	mux.HandleFunc("/api/auth/me", h.Me)
+	mux.Handle("/api/auth/logout", mid.AuthMiddleware(svc,http.HandlerFunc(h.Logout)))// Auth middleware
+	mux.Handle("/api/auth/me", mid.AuthMiddleware(svc,http.HandlerFunc(h.Me)))// Auth middleware
 
 	// User routes
-	mux.HandleFunc("POST /api/users", h.Create)
-	mux.HandleFunc("GET /api/users", h.List)
-	mux.HandleFunc("GET /api/users/{id}", h.Get)
+	mux.Handle("POST /api/users", mid.AuthMiddleware(svc,http.HandlerFunc(h.Create)))// Auth middleware
+	mux.Handle("GET /api/users", mid.AuthMiddleware(svc,http.HandlerFunc(h.List)))// Auth middleware
+	mux.Handle("GET /api/users/{id}", mid.AuthMiddleware(svc,http.HandlerFunc(h.Get)))// Auth middleware
 }

@@ -3,6 +3,7 @@ package users
 import (
 	"context"
 	"database/sql"
+	"log"
 )
 
 type UserRepository struct {
@@ -24,10 +25,9 @@ func (r *UserRepository) CreateUser(user *User) error {
 				nickname,
 				avatar_path,
 				about_me,
-				is_public,
-				created_at
+				is_public
 			) 
-			VALUES (?, ?, ?, ?, ?, ?, ?,?, ?, ?, ?, ?)`,
+			VALUES (?, ?, ?, ?, ?, ?, ?,?, ?, ?, ?)`,
 		user.Email,
 		user.PasswordHash,
 		user.FirstName,
@@ -37,8 +37,7 @@ func (r *UserRepository) CreateUser(user *User) error {
 		user.Nickname,
 		user.AvatarURL,
 		user.AboutMe,
-		user.IsPublic,
-		user.CreatedAt)
+		user.IsPublic)
 
 	return err
 }
@@ -87,7 +86,7 @@ func (r *UserRepository) GetUserById(id string) (*User, error) {
 }
 
 func (r *UserRepository) GetUserByIdentifier(ctx context.Context, identifier string) (*User, error) {
-	row := r.db.QueryRowContext(ctx,`
+	row := r.db.QueryRowContext(ctx, `
 		SELECT 
 			id, 
 			email, 
@@ -98,9 +97,9 @@ func (r *UserRepository) GetUserByIdentifier(ctx context.Context, identifier str
 			email = ? 
 			OR 
 			nickname = ?`, identifier, identifier)
-		
+
 	var user User
-	err:= row.Scan(
+	err := row.Scan(
 		&user.ID,
 		&user.Email,
 		&user.Nickname,
@@ -112,7 +111,7 @@ func (r *UserRepository) GetUserByIdentifier(ctx context.Context, identifier str
 		}
 		return nil, err
 	}
-	
+
 	return &user, nil
 }
 
@@ -123,8 +122,8 @@ func (r *UserRepository) EmailExists(ctx context.Context, email string) (bool, e
 			SELECT 1 
 			FROM users 
 			WHERE email = ?)`, email).Scan(&exists)
-
 	if err != nil {
+		log.Println("DB ERR ===== ", err)
 		return false, err
 	}
 
@@ -138,11 +137,10 @@ func (r *UserRepository) NicknameExists(ctx context.Context, nickname string) (b
 			SELECT 1 
 			FROM users 
 			WHERE nickname = ?)`, nickname).Scan(&exists)
-
 	if err != nil {
 		return false, err
 	}
-	
+
 	return exists, nil
 }
 
@@ -155,9 +153,9 @@ func (r *UserRepository) UpdateUserProfile(userId int) error {
 func (r *UserRepository) CreateSession(ctx context.Context, session *Session) error {
 	_, err := r.db.ExecContext(ctx, `
 		INSERT INTO sessions (id, user_id, expires_at) 
-		VALUES (?, ?, ?)`, 
-		session.ID, 
-		session.UserID, 
+		VALUES (?, ?, ?)`,
+		session.ID,
+		session.UserID,
 		session.ExpiresAt)
 
 	return err
@@ -186,8 +184,8 @@ func (r *UserRepository) GetSessionById(ctx context.Context, sessionId string) (
 	return &session, nil
 }
 
-func (r *UserRepository) DeleteSession(ctx context.Context, sessionId string) error {
-	_, err := r.db.ExecContext(ctx, `DELETE FROM sessions WHERE id = ?`, sessionId)
+func (r *UserRepository) DeleteSession(ctx context.Context, userId int) error {
+	_, err := r.db.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userId)
 	return err
 }
 

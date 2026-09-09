@@ -22,10 +22,6 @@ type User struct {
 	CreatedAt string `json:"created_at"`
 }
 
-type contextKey string
-
-const SessionContextKey contextKey = "session"
-
 type Session struct {
 	ID        string    `json:"id"`
 	UserID    int       `json:"user_id"`

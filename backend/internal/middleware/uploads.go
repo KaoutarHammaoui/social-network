@@ -1,14 +1,18 @@
 package middleware
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
 
 	"social/pkg/httputil"
+	"social/pkg/utils"
 )
 
-const MaxUploadSize = 5 << 20 // 5MB
+const (
+	MaxUploadSize = 5 << 20 // 5MB
+)
 
 func UploadsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -76,18 +80,21 @@ func UploadsMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		//Reset file cursor
+		// Reset file cursor
 		if _, err := file.Seek(0, io.SeekStart); err != nil {
 			httputil.Error(
-				w, 
-				http.StatusInternalServerError, 
+				w,
+				http.StatusInternalServerError,
 				"Could not reset file cursor",
 			)
 			return
 		}
+		ctx := context.WithValue(
+			r.Context(),
+			utils.UploadContextKey,
+			contentType,
+		)
 
-		
-
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
