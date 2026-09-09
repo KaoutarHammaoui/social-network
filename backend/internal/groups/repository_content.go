@@ -2,7 +2,10 @@ package groups
 
 import (
 	"context"
+	"errors"
 )
+
+var ErrNotImplemented = errors.New("not implemented")
 
 // CreateGroupPost inserts a group post. TODO: SQL + tables.
 func (r *Repository) CreateGroupPost(ctx context.Context, post *GroupPost) error {
