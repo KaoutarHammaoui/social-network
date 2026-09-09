@@ -2,54 +2,191 @@ package groups
 
 import (
 	"context"
+	"fmt"
+	"time"
 )
 
-// InviteUser covers POST /api/groups/{id}/invite.
-func (s *Service) InviteUser(ctx context.Context, groupID string, req InviteUserRequest) error {
-	return ErrNotImplemented
+func (s *Service) InviteUser(ctx context.Context, groupID int64, req InviteUserRequest) error {
+	group, err := s.repo.GetGroupByID(ctx, groupID)
+	if err != nil {
+		return err
+	}
+
+	userID := currentUserID()
+	if group.CreatorID != userID {
+		member, err := s.repo.IsMember(ctx, groupID, userID)
+		if err != nil {
+			return err
+		}
+		if !member {
+			return fmt.Errorf("%w: only members can invite users", ErrForbidden)
+		}
+	}
+
+	if req.UserID == userID {
+		return fmt.Errorf("%w: you cannot invite yourself", ErrInvalidInput)
+	}
+
+	member, err := s.repo.IsMember(ctx, groupID, req.UserID)
+	if err != nil {
+		return err
+	}
+	if member {
+		return fmt.Errorf("%w: user is already a member", ErrInvalidInput)
+	}
+
+	pending, err := s.repo.HasPendingInvitation(ctx, groupID, req.UserID)
+	if err != nil {
+		return err
+	}
+	if pending {
+		return fmt.Errorf("%w: invitation already sent", ErrInvalidInput)
+	}
+
+	inv := &Invitation{
+		GroupID:   groupID,
+		InviterID: userID,
+		InviteeID: req.UserID,
+		Status:    statusPending,
+		CreatedAt: time.Now().Unix(),
+	}
+	return s.repo.CreateInvitation(ctx, inv)
 }
 
-// ListMyInvitations covers GET /api/groups/invitations.
-func (s *Service) ListMyInvitations(ctx context.Context, userID string) ([]Invitation, error) {
-	return nil, ErrNotImplemented
+func (s *Service) ListMyInvitations(ctx context.Context) ([]Invitation, error) {
+	return s.repo.ListInvitationsForUser(ctx, currentUserID())
 }
 
-// AcceptInvitation covers POST /api/groups/invitations/{id}/accept.
-func (s *Service) AcceptInvitation(ctx context.Context, invitationID string) error {
-	return ErrNotImplemented
+func (s *Service) AcceptInvitation(ctx context.Context, invitationID int64) error {
+	inv, err := s.repo.GetInvitationByID(ctx, invitationID)
+	if err != nil {
+		return err
+	}
+
+	userID := currentUserID()
+	if inv.InviteeID != userID {
+		return fmt.Errorf("%w: invitation is not yours", ErrForbidden)
+	}
+	if inv.Status != statusPending {
+		return fmt.Errorf("%w: invitation already handled", ErrInvalidInput)
+	}
+
+	if err := s.repo.UpdateInvitationStatus(ctx, invitationID, statusAccepted); err != nil {
+		return err
+	}
+	return s.repo.AddMember(ctx, &Member{GroupID: inv.GroupID, UserID: userID})
 }
 
-// RefuseInvitation covers POST /api/groups/invitations/{id}/refuse.
-func (s *Service) RefuseInvitation(ctx context.Context, invitationID string) error {
-	return ErrNotImplemented
+func (s *Service) RefuseInvitation(ctx context.Context, invitationID int64) error {
+	inv, err := s.repo.GetInvitationByID(ctx, invitationID)
+	if err != nil {
+		return err
+	}
+
+	if inv.InviteeID != currentUserID() {
+		return fmt.Errorf("%w: invitation is not yours", ErrForbidden)
+	}
+	if inv.Status != statusPending {
+		return fmt.Errorf("%w: invitation already handled", ErrInvalidInput)
+	}
+
+	return s.repo.UpdateInvitationStatus(ctx, invitationID, statusRefused)
 }
 
-// RequestToJoin covers POST /api/groups/{id}/requests.
-func (s *Service) RequestToJoin(ctx context.Context, groupID string) error {
-	return ErrNotImplemented
+func (s *Service) RequestToJoin(ctx context.Context, groupID int64) error {
+	group, err := s.repo.GetGroupByID(ctx, groupID)
+	if err != nil {
+		return err
+	}
+
+	userID := currentUserID()
+	if group.CreatorID == userID {
+		return fmt.Errorf("%w: you already belong to the group", ErrInvalidInput)
+	}
+
+	member, err := s.repo.IsMember(ctx, groupID, userID)
+	if err != nil {
+		return err
+	}
+	if member {
+		return fmt.Errorf("%w: you are already a member", ErrInvalidInput)
+	}
+
+	pending, err := s.repo.HasPendingJoinRequest(ctx, groupID, userID)
+	if err != nil {
+		return err
+	}
+	if pending {
+		return fmt.Errorf("%w: join request already pending", ErrInvalidInput)
+	}
+
+	req := &JoinRequest{
+		GroupID:   groupID,
+		UserID:    userID,
+		Status:    statusPending,
+		CreatedAt: time.Now().Unix(),
+	}
+	return s.repo.CreateJoinRequest(ctx, req)
 }
 
-// ListJoinRequests covers GET /api/groups/{id}/requests.
-func (s *Service) ListJoinRequests(ctx context.Context, groupID string) ([]JoinRequest, error) {
-	return nil, ErrNotImplemented
+func (s *Service) ListJoinRequests(ctx context.Context, groupID int64) ([]JoinRequest, error) {
+	if _, err := s.requireCreator(ctx, groupID); err != nil {
+		return nil, err
+	}
+	return s.repo.ListJoinRequestsForGroup(ctx, groupID)
 }
 
-// AcceptJoinRequest covers POST /api/groups/{id}/requests/{requestId}/accept.
-func (s *Service) AcceptJoinRequest(ctx context.Context, groupID, requestID string) error {
-	return ErrNotImplemented
+func (s *Service) AcceptJoinRequest(ctx context.Context, groupID, requestID int64) error {
+	if _, err := s.requireCreator(ctx, groupID); err != nil {
+		return err
+	}
+
+	req, err := s.repo.GetJoinRequestByID(ctx, requestID)
+	if err != nil {
+		return err
+	}
+	if req.GroupID != groupID {
+		return fmt.Errorf("%w: join request not found", ErrNotFound)
+	}
+	if req.Status != statusPending {
+		return fmt.Errorf("%w: join request already handled", ErrInvalidInput)
+	}
+
+	if err := s.repo.UpdateJoinRequestStatus(ctx, requestID, statusAccepted); err != nil {
+		return err
+	}
+	return s.repo.AddMember(ctx, &Member{GroupID: groupID, UserID: req.UserID})
 }
 
-// RefuseJoinRequest covers POST /api/groups/{id}/requests/{requestId}/refuse.
-func (s *Service) RefuseJoinRequest(ctx context.Context, groupID, requestID string) error {
-	return ErrNotImplemented
+func (s *Service) RefuseJoinRequest(ctx context.Context, groupID, requestID int64) error {
+	if _, err := s.requireCreator(ctx, groupID); err != nil {
+		return err
+	}
+
+	req, err := s.repo.GetJoinRequestByID(ctx, requestID)
+	if err != nil {
+		return err
+	}
+	if req.GroupID != groupID {
+		return fmt.Errorf("%w: join request not found", ErrNotFound)
+	}
+	if req.Status != statusPending {
+		return fmt.Errorf("%w: join request already handled", ErrInvalidInput)
+	}
+
+	return s.repo.UpdateJoinRequestStatus(ctx, requestID, statusRefused)
 }
 
-// ListMembers covers GET /api/groups/{id}/members.
-func (s *Service) ListMembers(ctx context.Context, groupID string) ([]Member, error) {
-	return nil, ErrNotImplemented
+func (s *Service) ListMembers(ctx context.Context, groupID int64) ([]Member, error) {
+	if _, err := s.requireMember(ctx, groupID); err != nil {
+		return nil, err
+	}
+	return s.repo.ListMembersForGroup(ctx, groupID)
 }
 
-// GetMember covers GET /api/groups/{id}/members/{userId}.
-func (s *Service) GetMember(ctx context.Context, groupID, userID string) (*Member, error) {
-	return nil, ErrNotImplemented
+func (s *Service) GetMember(ctx context.Context, groupID, userID int64) (*Member, error) {
+	if _, err := s.requireMember(ctx, groupID); err != nil {
+		return nil, err
+	}
+	return s.repo.GetMember(ctx, groupID, userID)
 }
