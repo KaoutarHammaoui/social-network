@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"net/http"
 
-	"social/internal/auth"
 	"social/internal/chat"
 	"social/internal/groups"
 	"social/internal/notifications"
@@ -25,7 +24,7 @@ func NewServer(db *sql.DB) *http.ServeMux {
 	})
 
 	groups.RegisterRoutes(mux, db)
-	auth.RegisterRoutes(mux, db)
+	// auth.RegisterRoutes(mux, db)
 	users.RegisterRoutes(mux, db)
 	posts.RegisterRoutes(mux, db)
 	chat.RegisterRoutes(mux, db)

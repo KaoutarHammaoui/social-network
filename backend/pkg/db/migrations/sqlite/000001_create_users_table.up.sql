@@ -9,7 +9,7 @@ CREATE TABLE users (
     date_of_birth DATE NOT NULL,
 
     nickname TEXT UNIQUE,
-    gender TEXT CHECK (gender IN ('male','female')),
+    gender TEXT CHECK (gender IS NULL OR gender IN ('male','female','')),
     avatar_path TEXT,
     about_me TEXT,
 
