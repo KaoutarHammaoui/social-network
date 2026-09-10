@@ -61,6 +61,19 @@ type RegisterRequest struct {
 	AboutMe     string `json:"about_me"`
 	IsPublic    bool   `json:"is_public"`
 
-	Avatar       multipart.File `json:"avatar"`
+	Avatar       multipart.File        `json:"avatar"`
 	AvatarHeader *multipart.FileHeader `json:"avatar_header"`
+}
+
+type ProfileResponse struct {
+	ID          int    `json:"user_id"`
+	FirstName   string `json:"first_name"`
+	LastName    string `json:"last_name"`
+	DateOfBirth string `json:"date_of_birth"`
+	Nickname    string `json:"nickname"`
+	Gender      string `json:"gender"`
+	AboutMe     string `json:"about_me"`
+	IsPublic    bool   `json:"is_public"`
+
+	Avatar multipart.File `json:"avatar"`
 }

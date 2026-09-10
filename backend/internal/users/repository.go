@@ -27,7 +27,7 @@ func (r *UserRepository) CreateUser(user *User) error {
 				about_me,
 				is_public
 			) 
-			VALUES (?, ?, ?, ?, ?, ?, ?,?, ?, ?)`,
+			VALUES (?, ?, ?, ?, ?, ?, NULLIF(?,''),?, ?, ?)`,
 		user.Email,
 		user.PasswordHash,
 		user.FirstName,

@@ -81,6 +81,8 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterRequest) (Valid
 		}
 	}
 
+	
+
 	// DB errors
 	if len(errors) > 0 {
 		log.Println("DB In service",errors)
@@ -100,7 +102,6 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterRequest) (Valid
 	if reg.Avatar != nil {
 		avatarType, ok := ctx.Value(utils.UploadContextKey).(string)
 		if !ok {
-			log.Println("err avatar not ok: ",err)
 			return nil, nil
 		}
 		avatarUrl, err = storage.SaveImage(reg.Avatar, reg.AvatarHeader, avatarType, "profile")
@@ -125,7 +126,9 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterRequest) (Valid
 		AboutMe:   reg.AboutMe,
 		IsPublic:  reg.IsPublic,
 	})
+
 	if err != nil {
+		storage.DeleteImage(avatarUrl)
 		log.Println("err DB: ",err)
 		return nil, err
 	}
@@ -161,6 +164,7 @@ func (s *Service) Logout(ctx context.Context, userId int) error {
 func (s *Service) GetUserProfile(userId int) (*User, error) {
 	// Implement the logic to retrieve a user's profile.
 	// Use s.repo to interact with the database.
+	
 	return nil, nil
 }
 

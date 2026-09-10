@@ -58,3 +58,7 @@ func SaveImage(image multipart.File, header *multipart.FileHeader, imageType str
 
 	return imagePath, nil
 }
+
+func DeleteImage(imagePath string) error{
+	return os.Remove(imagePath)
+}
