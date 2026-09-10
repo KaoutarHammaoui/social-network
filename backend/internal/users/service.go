@@ -100,12 +100,12 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterRequest) (Valid
 	if reg.Avatar != nil {
 		avatarType, ok := ctx.Value(utils.UploadContextKey).(string)
 		if !ok {
-			log.Println("err: ",err)
+			log.Println("err avatar not ok: ",err)
 			return nil, nil
 		}
 		avatarUrl, err = storage.SaveImage(reg.Avatar, reg.AvatarHeader, avatarType, "profile")
 		if err != nil {
-			log.Println("err: ",err)
+			log.Println("err avatar not saved: ",err)
 			return nil, err
 		}
 	}
@@ -129,8 +129,7 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterRequest) (Valid
 		log.Println("err DB: ",err)
 		return nil, err
 	}
-
-	log.Println("err: ",err)
+	
 	return nil, nil
 }
 

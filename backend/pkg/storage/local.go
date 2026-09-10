@@ -8,21 +8,24 @@ import (
 
 )
 
-const (
-	UploadAvatarDir="../../uploads/avatars"
-	UploadPostsDir="../../uploads/posts"
-	UploadGroupsDir="../../uploads/groups"
-)
+// const (
+// 	UploadAvatarDir= "uploads/avatars"
+// 	UploadPostsDir= "uploads/posts"
+// 	UploadGroupsDir= "uploads/groups"
+// )
 
 func SaveImage(image multipart.File, header *multipart.FileHeader, imageType string, category string) (string, error) {
 	if image == nil {
 		return "", nil
 	}
 
-	imageDir:=ImageDir(category)
+	imageDir,err:=ImageDir(category)
+	if err!=nil {
+		return "",err
+	}
 
 	// Check dir exist
-	err := os.MkdirAll(imageDir, 0o755)
+	err = os.MkdirAll(imageDir, 0o755)
 	if err != nil {
 		return "", err
 	}

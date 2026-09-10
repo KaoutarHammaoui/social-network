@@ -10,8 +10,8 @@ func GenerateFileName(extension string) (string, error) {
 	return id + extension, nil
 }
 
-func FileExt(fileType string) string{
-	switch fileType{
+func FileExt(fileType string) string {
+	switch fileType {
 	case "image/jpeg":
 		return ".jpeg"
 	case "image/png":
@@ -23,15 +23,19 @@ func FileExt(fileType string) string{
 	}
 }
 
-func ImageDir(category string) string {
+func ImageDir(category string) (string,error) {
+	var subDir string
+
 	switch category {
-		case "profile":
-			return UploadAvatarDir
-		case "posts":
-			return UploadPostsDir
-		case "groups":
-			return  UploadGroupsDir
-		default:
-			return "../../uploads"
+	case "profile":
+		subDir = "uploads/avatars"
+	case "posts":
+		subDir = "uploads/posts"
+	case "groups":
+		subDir = "uploads/groups"
+	default:
+		subDir = "uploads"
 	}
+
+	return utils.GetAbsolutePath(subDir)
 }

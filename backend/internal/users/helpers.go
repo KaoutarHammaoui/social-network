@@ -114,5 +114,5 @@ func IsValidAge(dob time.Time) bool {
 }
 
 func IsValidAboutMe(aboutMe string) bool {
-	return utf8.RuneCountInString(aboutMe) > MaxAboutMeLength
+	return utf8.RuneCountInString(aboutMe) < MaxAboutMeLength
 }

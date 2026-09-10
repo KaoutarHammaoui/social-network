@@ -34,7 +34,7 @@ func Run(db *sql.DB) error {
 	if err != nil {
 		return fmt.Errorf("init migrations: %w", err)
 	}
-	defer m.Close()
+	// defer m.Close()  =======> this closed the db
 
 	if err := m.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
 		return fmt.Errorf("apply migrations: %w", err)
