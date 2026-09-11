@@ -8,42 +8,77 @@ import (
 
 // CreateEvent handles POST /api/groups/{id}/events.
 func (h *Handler) CreateEvent(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	_ = r.PathValue("id")
-	_ = ctx
+	groupID, ok := pathID(w, r, "id")
+	if !ok {
+		return
+	}
 
-	// TODO: decode event body and call service.
-	httputil.Error(w, http.StatusNotImplemented, "groups: create event not implemented")
+	var req CreateEventRequest
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+
+	event, err := h.svc.CreateEvent(r.Context(), groupID, req)
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	httputil.JSON(w, http.StatusCreated, event)
 }
 
 // ListEvents handles GET /api/groups/{id}/events.
 func (h *Handler) ListEvents(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	_ = r.PathValue("id")
-	_ = ctx
+	groupID, ok := pathID(w, r, "id")
+	if !ok {
+		return
+	}
 
-	// TODO: call service.
-	httputil.Error(w, http.StatusNotImplemented, "groups: list events not implemented")
+	events, err := h.svc.ListEvents(r.Context(), groupID)
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	httputil.JSON(w, http.StatusOK, events)
 }
 
 // GetEvent handles GET /api/groups/{id}/events/{eventId}.
 func (h *Handler) GetEvent(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	_ = r.PathValue("id")
-	_ = r.PathValue("eventId")
-	_ = ctx
+	groupID, ok := pathID(w, r, "id")
+	if !ok {
+		return
+	}
+	eventID, ok := pathID(w, r, "eventId")
+	if !ok {
+		return
+	}
 
-	// TODO: call service.
-	httputil.Error(w, http.StatusNotImplemented, "groups: get event not implemented")
+	event, err := h.svc.GetEvent(r.Context(), groupID, eventID)
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	httputil.JSON(w, http.StatusOK, event)
 }
 
 // RespondToEvent handles POST /api/groups/{id}/events/{eventId}/response.
 func (h *Handler) RespondToEvent(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	_ = r.PathValue("id")
-	_ = r.PathValue("eventId")
-	_ = ctx
+	groupID, ok := pathID(w, r, "id")
+	if !ok {
+		return
+	}
+	eventID, ok := pathID(w, r, "eventId")
+	if !ok {
+		return
+	}
 
-	// TODO: decode response body (GOING / NOT_GOING) and call service.
-	httputil.Error(w, http.StatusNotImplemented, "groups: respond to event not implemented")
+	var req RespondEventRequest
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+
+	if err := h.svc.RespondToEvent(r.Context(), groupID, eventID, req); err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	httputil.JSON(w, http.StatusOK, map[string]string{"message": "response saved"})
 }
