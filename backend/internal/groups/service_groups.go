@@ -14,10 +14,6 @@ var (
 	ErrForbidden    = errors.New("forbidden")
 )
 
-func currentUserID() int64 {
-	return 3
-}
-
 type Service struct {
 	repo *Repository
 }
@@ -45,7 +41,7 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 	}
 
 	group := &Group{
-		CreatorID:   currentUserID(),
+		CreatorID:   userIDFromContext(ctx),
 		Title:       groupReq.Title,
 		Description: groupReq.Description,
 		CreatedAt:   time.Now().Unix(),
@@ -77,7 +73,7 @@ func (s *Service) requireMember(ctx context.Context, groupID int64) (*Group, err
 		return nil, err
 	}
 
-	userID := currentUserID()
+	userID := userIDFromContext(ctx)
 	if group.CreatorID == userID {
 		return group, nil
 	}
@@ -98,7 +94,7 @@ func (s *Service) requireCreator(ctx context.Context, groupID int64) (*Group, er
 		return nil, err
 	}
 
-	if group.CreatorID != currentUserID() {
+	if group.CreatorID != userIDFromContext(ctx) {
 		return nil, fmt.Errorf("%w: only the group creator can do that", ErrForbidden)
 	}
 	return group, nil

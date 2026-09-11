@@ -12,7 +12,7 @@ func (s *Service) InviteUser(ctx context.Context, groupID int64, req InviteUserR
 		return err
 	}
 
-	userID := currentUserID()
+	userID := userIDFromContext(ctx)
 	if group.CreatorID != userID {
 		member, err := s.repo.IsMember(ctx, groupID, userID)
 		if err != nil {
@@ -54,7 +54,7 @@ func (s *Service) InviteUser(ctx context.Context, groupID int64, req InviteUserR
 }
 
 func (s *Service) ListMyInvitations(ctx context.Context) ([]Invitation, error) {
-	return s.repo.ListInvitationsForUser(ctx, currentUserID())
+	return s.repo.ListInvitationsForUser(ctx, userIDFromContext(ctx))
 }
 
 func (s *Service) AcceptInvitation(ctx context.Context, invitationID int64) error {
@@ -63,7 +63,7 @@ func (s *Service) AcceptInvitation(ctx context.Context, invitationID int64) erro
 		return err
 	}
 
-	userID := currentUserID()
+	userID := userIDFromContext(ctx)
 	if inv.InviteeID != userID {
 		return fmt.Errorf("%w: invitation is not yours", ErrForbidden)
 	}
@@ -83,7 +83,7 @@ func (s *Service) RefuseInvitation(ctx context.Context, invitationID int64) erro
 		return err
 	}
 
-	if inv.InviteeID != currentUserID() {
+	if inv.InviteeID != userIDFromContext(ctx) {
 		return fmt.Errorf("%w: invitation is not yours", ErrForbidden)
 	}
 	if inv.Status != statusPending {
@@ -99,7 +99,7 @@ func (s *Service) RequestToJoin(ctx context.Context, groupID int64) error {
 		return err
 	}
 
-	userID := currentUserID()
+	userID := userIDFromContext(ctx)
 	if group.CreatorID == userID {
 		return fmt.Errorf("%w: you already belong to the group", ErrInvalidInput)
 	}
