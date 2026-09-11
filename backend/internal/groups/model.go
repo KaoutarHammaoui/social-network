@@ -1,5 +1,7 @@
 package groups
 
+import "mime/multipart"
+
 // Group mirrors the groups table
 type Group struct {
 	ID          int64  `json:"id"`
@@ -51,12 +53,16 @@ type GroupPost struct {
 	GroupID   int64  `json:"groupId"`
 	AuthorID  int64  `json:"authorId"`
 	Content   string `json:"content"`
+	ImagePath string `json:"imagePath"`
 	CreatedAt int64  `json:"createdAt"`
 }
 
 // CreateGroupPostRequest is the request body for creating a group post.
 type CreateGroupPostRequest struct {
-	Content string `json:"content"`
+	Content string
+
+	Image       multipart.File
+	ImageHeader *multipart.FileHeader
 }
 
 // Comment mirrors the group_post_comments table.
@@ -65,12 +71,16 @@ type Comment struct {
 	PostID    int64  `json:"postId"`
 	AuthorID  int64  `json:"authorId"`
 	Content   string `json:"content"`
+	ImagePath string `json:"imagePath"`
 	CreatedAt int64  `json:"createdAt"`
 }
 
 // CreateCommentRequest is the request body for commenting on a group post.
 type CreateCommentRequest struct {
-	Content string `json:"content"`
+	Content string
+
+	Image       multipart.File
+	ImageHeader *multipart.FileHeader
 }
 
 // Event mirrors the group_events table.

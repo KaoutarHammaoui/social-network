@@ -49,7 +49,8 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
 	mux.Handle("GET /api/groups/{id}/posts/{postId}", auth(http.HandlerFunc(h.GetGroupPost)))
 	mux.Handle("POST /api/groups/{id}/posts/{postId}/comments", auth(mid.UploadsMiddleware(http.HandlerFunc(h.CreateComment)))) 
 	mux.Handle("GET /api/groups/{id}/posts/{postId}/comments", auth(http.HandlerFunc(h.ListComments)))
-// Events)
+	
+	// Events
 	mux.Handle("POST /api/groups/{id}/events", auth(http.HandlerFunc(h.CreateEvent)))
 	mux.Handle("GET /api/groups/{id}/events", auth(http.HandlerFunc(h.ListEvents)))
 	mux.Handle("GET /api/groups/{id}/events/{eventId}", auth(http.HandlerFunc(h.GetEvent)))

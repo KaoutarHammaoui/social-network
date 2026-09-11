@@ -2,32 +2,169 @@ package groups
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"fmt"
 )
 
-var ErrNotImplemented = errors.New("not implemented")
+func nullIfEmpty(path string) any {
+	if path == "" {
+		return nil
+	}
+	return path
+}
 
-// CreateGroupPost inserts a group post. TODO: SQL + tables.
 func (r *Repository) CreateGroupPost(ctx context.Context, post *GroupPost) error {
-	return ErrNotImplemented
+	query := `
+		INSERT INTO group_posts (
+			group_id,
+			user_id,
+			content,
+			image_path,
+			created_at
+		) VALUES (?, ?, ?, ?, ?)
+	`
+
+	result, err := r.db.ExecContext(
+		ctx,
+		query,
+		post.GroupID,
+		post.AuthorID,
+		post.Content,
+		nullIfEmpty(post.ImagePath),
+		post.CreatedAt,
+	)
+	if err != nil {
+		return fmt.Errorf("groups: create group post: %w", err)
+	}
+
+	id, err := result.LastInsertId()
+	if err != nil {
+		return fmt.Errorf("groups: create group post id: %w", err)
+	}
+	post.ID = id
+
+	return nil
 }
 
-// ListGroupPosts fetches a group's posts. TODO: SQL + tables.
-func (r *Repository) ListGroupPosts(ctx context.Context, groupID string) ([]GroupPost, error) {
-	return nil, ErrNotImplemented
+func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64) ([]GroupPost, error) {
+	query := `SELECT id, group_id, user_id, CAST(content AS TEXT), COALESCE(image_path, ''), created_at
+			FROM group_posts
+			WHERE group_id = ?
+			ORDER BY created_at DESC`
+
+	rows, err := r.db.QueryContext(ctx, query, groupID)
+	if err != nil {
+		return nil, fmt.Errorf("groups: list group posts: %w", err)
+	}
+	defer rows.Close()
+
+	var posts []GroupPost
+	for rows.Next() {
+		var post GroupPost
+		if err := rows.Scan(
+			&post.ID,
+			&post.GroupID,
+			&post.AuthorID,
+			&post.Content,
+			&post.ImagePath,
+			&post.CreatedAt,
+		); err != nil {
+			return nil, fmt.Errorf("groups: scan group post: %w", err)
+		}
+		posts = append(posts, post)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("groups: iterate group posts: %w", err)
+	}
+	return posts, nil
 }
 
-// GetGroupPostByID fetches one group post. TODO: SQL + tables.
-func (r *Repository) GetGroupPostByID(ctx context.Context, groupID, postID string) (*GroupPost, error) {
-	return nil, ErrNotImplemented
+func (r *Repository) GetGroupPostByID(ctx context.Context, groupID, postID int64) (*GroupPost, error) {
+	query := `SELECT id, group_id, user_id, CAST(content AS TEXT), COALESCE(image_path, ''), created_at
+			FROM group_posts
+			WHERE group_id = ? AND id = ?`
+
+	var post GroupPost
+	err := r.db.QueryRowContext(ctx, query, groupID, postID).Scan(
+		&post.ID,
+		&post.GroupID,
+		&post.AuthorID,
+		&post.Content,
+		&post.ImagePath,
+		&post.CreatedAt,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("%w: group post not found", ErrNotFound)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("groups: get group post: %w", err)
+	}
+	return &post, nil
 }
 
-// CreateComment inserts a comment on a group post. TODO: SQL + tables.
 func (r *Repository) CreateComment(ctx context.Context, comment *Comment) error {
-	return ErrNotImplemented
+	query := `
+		INSERT INTO group_comments (
+			post_id,
+			user_id,
+			content,
+			image_path,
+			created_at
+		) VALUES (?, ?, ?, ?, ?)
+	`
+
+	result, err := r.db.ExecContext(
+		ctx,
+		query,
+		comment.PostID,
+		comment.AuthorID,
+		comment.Content,
+		nullIfEmpty(comment.ImagePath),
+		comment.CreatedAt,
+	)
+	if err != nil {
+		return fmt.Errorf("groups: create comment: %w", err)
+	}
+
+	id, err := result.LastInsertId()
+	if err != nil {
+		return fmt.Errorf("groups: create comment id: %w", err)
+	}
+	comment.ID = id
+
+	return nil
 }
 
-// ListCommentsForPost fetches a post's comments. TODO: SQL + tables.
-func (r *Repository) ListCommentsForPost(ctx context.Context, postID string) ([]Comment, error) {
-	return nil, ErrNotImplemented
+func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64) ([]Comment, error) {
+	query := `SELECT id, post_id, user_id, CAST(content AS TEXT), COALESCE(image_path, ''), created_at
+			FROM group_comments
+			WHERE post_id = ?
+			ORDER BY created_at ASC`
+
+	rows, err := r.db.QueryContext(ctx, query, postID)
+	if err != nil {
+		return nil, fmt.Errorf("groups: list comments: %w", err)
+	}
+	defer rows.Close()
+
+	var comments []Comment
+	for rows.Next() {
+		var comment Comment
+		if err := rows.Scan(
+			&comment.ID,
+			&comment.PostID,
+			&comment.AuthorID,
+			&comment.Content,
+			&comment.ImagePath,
+			&comment.CreatedAt,
+		); err != nil {
+			return nil, fmt.Errorf("groups: scan comment: %w", err)
+		}
+		comments = append(comments, comment)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("groups: iterate comments: %w", err)
+	}
+	return comments, nil
 }
