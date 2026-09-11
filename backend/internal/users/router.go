@@ -19,7 +19,13 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
 	mux.Handle("/api/auth/me", mid.AuthMiddleware(svc,http.HandlerFunc(h.Me)))// Auth middleware
 
 	// User routes
-	mux.Handle("POST /api/users", mid.AuthMiddleware(svc,http.HandlerFunc(h.Create)))// Auth middleware
-	mux.Handle("GET /api/users", mid.AuthMiddleware(svc,http.HandlerFunc(h.List)))// Auth middleware
 	mux.Handle("GET /api/users/{id}", mid.AuthMiddleware(svc,http.HandlerFunc(h.GetProfile)))// Auth middleware
+	mux.Handle("POST /api/users/{id}/follow", mid.AuthMiddleware(svc,http.HandlerFunc(h.FollowUser)))// Auth middleware
+	mux.Handle("DELETE /api/users/{id}/follow", mid.AuthMiddleware(svc,http.HandlerFunc(h.UnfollowUser)))// Auth middleware
+
+	mux.Handle("POST /api/users/{id}/follow-request/accept", mid.AuthMiddleware(svc,http.HandlerFunc(h.AcceptRequest)))// Auth middleware
+	mux.Handle("POST /api/users/{id}/follow-request/decline", mid.AuthMiddleware(svc,http.HandlerFunc(h.DeclineRequest)))// Auth middleware
+	mux.Handle("DELETE /api/users/{id}/follow-request", mid.AuthMiddleware(svc,http.HandlerFunc(h.CancelRequest)))// Auth middleware
+
+	mux.Handle("GET /api/users", mid.AuthMiddleware(svc,http.HandlerFunc(h.UpdateProfile)))// Auth middleware
 }

@@ -175,15 +175,64 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 }
 
 // Create handles POST /api/users.
-func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	// TODO(users): decode CreateUserInput, call Service.Create.
 	httputil.Error(w, http.StatusNotImplemented, "users: create not implemented")
 }
 
-// List handles GET /api/users.
-func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
-	// TODO(users): call Service.List.
-	httputil.Error(w, http.StatusNotImplemented, "users: list not implemented")
+// FollowUser handles POST /api/users/{id}/follow.
+func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
+	pathVal := r.PathValue("id")
+
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+
+	err = h.svc.FollowUser(r.Context(),profileID)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "unable to follow user")
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"message": "user followed successfully",
+	})
+
+}
+
+// UnfollowUser handles DELETE /api/users/{id}/follow
+func (h *Handler) UnfollowUser(w http.ResponseWriter, r *http.Request){
+	pathVal := r.PathValue("id")
+
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+
+	err = h.svc.UnfollowUser(r.Context(),profileID)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "unable to unfollow user")
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"message": "user unfollowed successfully",
+	})
+}
+//AcceptRequest POST /api/users/{id}/follow-request/accept
+func (h *Handler) AcceptRequest(w http.ResponseWriter, r *http.Request){
+	
+}
+
+func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request){
+	
+}
+
+func (h *Handler) CancelRequest(w http.ResponseWriter, r *http.Request){
+	
 }
 
 // Get handles GET /api/users/{id}.
@@ -197,7 +246,7 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	profile, err := h.svc.GetUserProfile(profileID)
+	profile, err := h.svc.GetUserProfile(r.Context(),profileID)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "unable to get profile")
 		return
@@ -210,6 +259,4 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 	httputil.JSON(w, http.StatusOK, map[string]any{
 		"profile": profile,
 	})
-
-	// httputil.Error(w, http.StatusNotImplemented, "users: get not implemented")
 }

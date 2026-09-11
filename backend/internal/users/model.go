@@ -8,18 +8,28 @@ import (
 type User struct {
 	ID           int    `json:"id"`
 	Email        string `json:"email"`
-	PasswordHash string `json:"password_hash"`
+	PasswordHash string `json:"-"`
 
-	FirstName   string `json:"first_name"`
-	LastName    string `json:"last_name"`
-	DateOfBirth string `json:"date_of_birth"`
+	FirstName   string    `json:"first_name"`
+	LastName    string    `json:"last_name"`
+	DateOfBirth time.Time `json:"date_of_birth"`
+
+	AvatarURL string    `json:"avatar_url"`
+	Nickname  string    `json:"nickname"`
+	Gender    string    `json:"gender"`
+	AboutMe   string    `json:"about_me"`
+	IsPublic  bool      `json:"is_public"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type UserBasic struct {
+	ID int `json:"id"`
+
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
 
 	AvatarURL string `json:"avatar_url"`
 	Nickname  string `json:"nickname"`
-	Gender    string `json:"gender"`
-	AboutMe   string `json:"about_me"`
-	IsPublic  bool   `json:"is_public"`
-	CreatedAt string `json:"created_at"`
 }
 
 type Session struct {
@@ -32,7 +42,6 @@ type FollowRequest struct {
 	ID         int    `json:"id"`
 	SenderID   int    `json:"sender_id"`
 	ReceiverID int    `json:"receiver_id"`
-	Status     string `json:"status"` // "pending", "accepted", "rejected"
 	CreatedAt  string `json:"created_at"`
 }
 
@@ -65,15 +74,30 @@ type RegisterRequest struct {
 	AvatarHeader *multipart.FileHeader `json:"avatar_header"`
 }
 
-type ProfileResponse struct {
-	ID          int    `json:"user_id"`
-	FirstName   string `json:"first_name"`
-	LastName    string `json:"last_name"`
-	DateOfBirth string `json:"date_of_birth"`
-	Nickname    string `json:"nickname"`
-	Gender      string `json:"gender"`
-	AboutMe     string `json:"about_me"`
-	IsPublic    bool   `json:"is_public"`
+// Response
+type Relationship struct {
+	Following             bool `json:"following"`
+	Followed              bool `json:"followed"`
+	FollowRequestSent     bool `json:"follow_request_sent"`
+	FollowRequestReceived bool `json:"follow_request_received"`
+}
 
-	Avatar multipart.File `json:"avatar"`
+type ProfileResponse struct {
+	ID        int    `json:"user_id"`
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	AvatarURL string `json:"avatar"`
+	Nickname  string `json:"nickname"`
+	IsPublic  bool   `json:"is_public"`
+
+	AboutMe     string       `json:"about_me"`
+	DateOfBirth time.Time    `json:"date_of_birth"`
+	CreatedAt   time.Time    `json:"created_at"`
+	Followings  []*UserBasic `json:"followings"`
+	Followers   []*UserBasic `json:"followers"`
+
+	Gender string `json:"gender"`
+	Email  string `json:"email"`
+
+	Relation Relationship `json:"relation"`
 }
