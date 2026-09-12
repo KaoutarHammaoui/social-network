@@ -4,23 +4,15 @@ import (
 	"database/sql"
 	"net/http"
 
-	"social/internal/users"
 	mid "social/internal/middleware"
 )
 
 // RegisterRoutes is the single entry point the central router (backend/server.go)
 // calls. It wires the feature's layers: repository → service → handler,
-// then mounts the HTTP routes.
-func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
+func RegisterRoutes(mux *http.ServeMux, db *sql.DB, auth func(http.Handler) http.Handler) {
 	repo := NewRepository(db)
 	svc := NewService(repo)
 	h := NewHandler(svc)
-
-	authSvc := users.NewService(users.NewUserRepository(db))
-
-	auth := func(next http.Handler) http.Handler {
-		return mid.AuthMiddleware(authSvc, next)
-	}
 
 	// Groups
 	mux.Handle("POST /api/groups", auth(http.HandlerFunc(h.CreateGroup)))       

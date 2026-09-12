@@ -6,6 +6,7 @@ import (
 
 	"social/internal/chat"
 	"social/internal/groups"
+	mid "social/internal/middleware"
 	"social/internal/notifications"
 	"social/internal/posts"
 	"social/internal/users"
@@ -23,7 +24,12 @@ func NewServer(db *sql.DB) *http.ServeMux {
 		httputil.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 
-	groups.RegisterRoutes(mux, db)
+	authSvc := users.NewService(users.NewUserRepository(db))
+	auth := func(next http.Handler) http.Handler {
+		return mid.AuthMiddleware(authSvc, next)
+	}
+
+	groups.RegisterRoutes(mux, db, auth)
 	// auth.RegisterRoutes(mux, db)
 	users.RegisterRoutes(mux, db)
 	posts.RegisterRoutes(mux, db)
