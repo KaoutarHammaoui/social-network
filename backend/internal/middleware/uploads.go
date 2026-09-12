@@ -17,6 +17,13 @@ const (
 func UploadsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		err := r.ParseMultipartForm(MaxUploadSize)
+
+		// check
+		if errors.Is(err, http.ErrNotMultipart) {
+			next.ServeHTTP(w, r)
+			return
+		}
+
 		if err != nil {
 			httputil.Error(
 				w,
