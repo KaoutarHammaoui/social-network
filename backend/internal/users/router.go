@@ -23,9 +23,15 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
 	mux.Handle("POST /api/users/{id}/follow", mid.AuthMiddleware(svc,http.HandlerFunc(h.FollowUser)))// Auth middleware
 	mux.Handle("DELETE /api/users/{id}/follow", mid.AuthMiddleware(svc,http.HandlerFunc(h.UnfollowUser)))// Auth middleware
 
+	//Follow requests
 	mux.Handle("POST /api/users/{id}/follow-request/accept", mid.AuthMiddleware(svc,http.HandlerFunc(h.AcceptRequest)))// Auth middleware
 	mux.Handle("POST /api/users/{id}/follow-request/decline", mid.AuthMiddleware(svc,http.HandlerFunc(h.DeclineRequest)))// Auth middleware
 	mux.Handle("DELETE /api/users/{id}/follow-request", mid.AuthMiddleware(svc,http.HandlerFunc(h.CancelRequest)))// Auth middleware
 
-	mux.Handle("GET /api/users", mid.AuthMiddleware(svc,http.HandlerFunc(h.UpdateProfile)))// Auth middleware
+	mux.Handle("PATCH /api/users/me", mid.AuthMiddleware(
+		svc,
+		mid.UploadsMiddleware(
+			http.HandlerFunc(h.UpdateProfile),
+		),
+	))// Auth middleware + Upload middleware
 }

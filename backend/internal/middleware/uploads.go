@@ -47,7 +47,7 @@ func UploadsMiddleware(next http.Handler) http.Handler {
 		if header.Size > MaxUploadSize {
 			httputil.Error(
 				w,
-				http.StatusBadRequest,
+				http.StatusRequestEntityTooLarge,
 				"File size too large.",
 			)
 			return
@@ -74,7 +74,7 @@ func UploadsMiddleware(next http.Handler) http.Handler {
 		if !allowedTypes[contentType] {
 			httputil.Error(
 				w,
-				http.StatusBadRequest,
+				http.StatusUnsupportedMediaType,
 				"Invalid file type. Only JPEG, PNG, and GIF are allowed.",
 			)
 			return

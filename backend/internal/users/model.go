@@ -58,7 +58,7 @@ type LoginRequest struct {
 	Password   string `json:"password"`
 }
 
-type RegisterRequest struct {
+type RegisterUpdateRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 

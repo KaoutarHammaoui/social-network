@@ -1,6 +1,7 @@
 package users
 
 import (
+	"net/http"
 	"regexp"
 	"strings"
 	"time"
@@ -115,4 +116,56 @@ func IsValidAge(dob time.Time) bool {
 
 func IsValidAboutMe(aboutMe string) bool {
 	return utf8.RuneCountInString(aboutMe) < MaxAboutMeLength
+}
+
+// Errors
+func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
+
+	switch err {
+		//Unauthorized
+	case ErrUnauthorized:
+		httpStatus = http.StatusUnauthorized
+
+	case ErrInvalidSession:
+		httpStatus = http.StatusUnauthorized
+
+	case ErrInvalidIdentifierOrPassword:
+		httpStatus = http.StatusUnauthorized
+
+		//Not Found
+	case ErrUserNotFound:
+		httpStatus = http.StatusNotFound
+
+	case ErrFollowRequestNotFound:
+		httpStatus = http.StatusNotFound
+
+	case ErrUserNotFollowed:
+		httpStatus = http.StatusNotFound
+
+		//Conflict
+	case ErrAlreadyFollowing:
+		httpStatus = http.StatusConflict
+	
+	case ErrFollowRequestPending:
+		httpStatus = http.StatusConflict
+
+		//Forbidden
+	case ErrSelfFollowNotAllowed:
+		httpStatus = http.StatusForbidden
+
+		//Internal
+	case ErrDatabase:
+		httpStatus = http.StatusInternalServerError
+
+	case ErrMissingUploadContext:
+		httpStatus = http.StatusInternalServerError
+
+	default:
+		httpStatus = http.StatusInternalServerError
+
+	}
+	
+	errMsg=err.Error()
+
+	return httpStatus, errMsg
 }

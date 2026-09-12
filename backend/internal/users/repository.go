@@ -155,7 +155,7 @@ func (r *UserRepository) NicknameExists(ctx context.Context, nickname string) (b
 }
 
 //TODO: Query to update user profile (nickname, avatar, privacy, about_me)
-func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int) error {
+func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int,user *User) error {
 	// Implement the logic to update a user's profile in the database.
 	return nil
 }
@@ -241,9 +241,31 @@ func (r *UserRepository) DeleteFollowRequest(ctx context.Context, senderId, rece
 }
 
 // FOLLOW MANAGEMENT
+
+//CreateFollow uses Transactions to create the follow row and delete the request.
+//If one fail to execute the function will return an error and rollBack
 func (r *UserRepository) CreateFollow(ctx context.Context, followerId, followingId int) error {
-	_, err := r.db.ExecContext(ctx,`INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
-	return err
+	tx,err:=r.db.BeginTx(ctx,nil)
+	if err != nil {
+		return err
+	}
+
+	defer tx.Rollback()
+
+	//Insert into follows
+	_, err = tx.ExecContext(ctx,`INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
+	if err != nil {
+		return err
+	}
+
+	//Delete from follow Request
+	_, err = r.db.ExecContext(ctx,`DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
+	if err != nil {
+		return err
+	}
+
+	return tx.Commit()
+
 }
 
 func (r *UserRepository) DeleteFollow(ctx context.Context, followerId, followingId int) (bool, error) {
@@ -258,27 +280,6 @@ func (r *UserRepository) DeleteFollow(ctx context.Context, followerId, following
     }
     return rows > 0, nil
 }
-
-// func (r *UserRepository) HasFollowRequest(senderId, receiverId int) (*FollowRequest, error) {
-// 	row:= r.db.QueryRow(`
-// 		SELECT id, sender_id, receiver_id, created_at
-// 		FROM follow_requests
-// 		WHERE sender_id = ? AND receiver_id = ?`, senderId, receiverId)
-// 	var followRequest FollowRequest
-// 	err := row.Scan(
-// 		&followRequest.ID,
-// 		&followRequest.SenderID,
-// 		&followRequest.ReceiverID,
-// 		&followRequest.CreatedAt,
-// 	)
-// 	if err != nil {
-// 		if err == sql.ErrNoRows {
-// 			return nil, nil
-// 		}
-// 		return nil, err
-// 	}
-// 	return &followRequest, nil
-// }
 
 func (r *UserRepository) IsFollowing(ctx context.Context,followerId, followingId int) (bool, error) {
 	row := r.db.QueryRowContext(ctx,`
