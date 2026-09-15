@@ -1,6 +1,6 @@
 export default function Navbar() {
     return (
-        <nv>
+        <nav>
             <h1>Social Network</h1>
 
             <div>
@@ -9,6 +9,6 @@ export default function Navbar() {
                 <a href="/notifications">Notifications</a>
                 <a href="/chat">Chat</a>
             </div>
-        </nv>
+        </nav>
     )
 }

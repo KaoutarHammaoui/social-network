@@ -25,7 +25,7 @@ export default function RootLayout({ children }) {
       <body>
         <Navbar />
         <div className="app">
-          <Sidebar />
+          {/* <Sidebar /> */}
           <main>
             {children}
           </main>

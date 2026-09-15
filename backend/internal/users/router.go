@@ -13,7 +13,7 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
 	h := NewHandler(svc)
 
 	// Authentication routes
-	mux.Handle("/api/auth/register", mid.UploadsMiddleware(http.HandlerFunc(h.Register)))// Upload middleware
+	mux.Handle("/api/auth/register", mid.CORSMiddleware(mid.UploadsMiddleware(http.HandlerFunc(h.Register))))// Upload middleware
 	mux.HandleFunc("/api/auth/login", h.Login)
 	mux.Handle("/api/auth/logout", mid.AuthMiddleware(svc,http.HandlerFunc(h.Logout)))// Auth middleware
 	mux.Handle("/api/auth/me", mid.AuthMiddleware(svc,http.HandlerFunc(h.Me)))// Auth middleware
