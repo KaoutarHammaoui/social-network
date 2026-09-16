@@ -178,6 +178,7 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		status,msg:=ErrorNormalizer(err)
 		httputil.Error(w,status,"unable to get logged user: "+msg)
+		return
 	}
 
 	httputil.JSON(w, http.StatusOK, map[string]any{

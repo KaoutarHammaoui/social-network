@@ -15,7 +15,7 @@ func NewUserRepository(db *sql.DB) *UserRepository {
 }
 
 func (r *UserRepository) CreateUser(ctx context.Context, user *User) error {
-	_, err := r.db.ExecContext(ctx,`INSERT INTO users (
+	_, err := r.db.ExecContext(ctx, `INSERT INTO users (
 				email, 
 				password_hash, 
 				first_name, 
@@ -42,28 +42,27 @@ func (r *UserRepository) CreateUser(ctx context.Context, user *User) error {
 	return err
 }
 
-func (r *UserRepository) UserExists(ctx context.Context, userId int) (bool,error) {
-	//TODO:check user exist
+func (r *UserRepository) UserExists(ctx context.Context, userId int) (bool, error) {
+	// TODO:check user exist
 	var exists bool
-	err:= r.db.QueryRowContext(ctx,`
+	err := r.db.QueryRowContext(ctx, `
 		SELECT EXISTS (SELECT id FROM users WHERE id=?)
-	`,userId).Scan(&exists)
-	if err!=nil {
+	`, userId).Scan(&exists)
+	if err != nil {
 		return false, err
 	}
-	return exists,nil
+	return exists, nil
 }
 
 func (r *UserRepository) GetUserById(ctx context.Context, id int) (*User, error) {
-
-	row := r.db.QueryRowContext(ctx,`
+	row := r.db.QueryRowContext(ctx, `
 		SELECT 
 			id, 
 			email, 
 			first_name, 
 			last_name, 
 			date_of_birth, 
-			avatar_url, 
+			avatar_path, 
 			nickname, 
 			gender, 
 			about_me, 
@@ -154,8 +153,8 @@ func (r *UserRepository) NicknameExists(ctx context.Context, nickname string) (b
 	return exists, nil
 }
 
-//TODO: Query to update user profile (nickname, avatar, privacy, about_me)
-func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int,user *User) error {
+// TODO: Query to update user profile (nickname, avatar, privacy, about_me)
+func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int, user *User) error {
 	// Implement the logic to update a user's profile in the database.
 	return nil
 }
@@ -204,7 +203,7 @@ func (r *UserRepository) DeleteSession(ctx context.Context, userId int) error {
 func (r *UserRepository) CreateFollowRequest(ctx context.Context, senderId, receiverId int) error {
 	// Implement the logic to retrieve a user by email from the database.
 	// Use r.db to execute the SQL query.
-	_,err:=r.db.ExecContext(ctx,`INSERT INTO follow_requests (sender_id,receiver_id)
+	_, err := r.db.ExecContext(ctx, `INSERT INTO follow_requests (sender_id,receiver_id)
 		VALUES (?, ?)`,
 		senderId,
 		receiverId,
@@ -215,7 +214,7 @@ func (r *UserRepository) CreateFollowRequest(ctx context.Context, senderId, rece
 func (r *UserRepository) GetFollowRequest(ctx context.Context, senderId, receiverId int) (*FollowRequest, error) {
 	// Implement the logic to retrieve a user by email from the database.
 	// Use r.db to execute the SQL query.
-	row := r.db.QueryRowContext(ctx,`
+	row := r.db.QueryRowContext(ctx, `
 		SELECT id, sender_id, receiver_id, created_at 
 		FROM follow_requests 
 		WHERE sender_id = ? AND receiver_id = ?`, senderId, receiverId)
@@ -236,53 +235,52 @@ func (r *UserRepository) GetFollowRequest(ctx context.Context, senderId, receive
 }
 
 func (r *UserRepository) DeleteFollowRequest(ctx context.Context, senderId, receiverId int) error {
-	_, err := r.db.ExecContext(ctx,`DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, senderId, receiverId)
+	_, err := r.db.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, senderId, receiverId)
 	return err
 }
 
 // FOLLOW MANAGEMENT
 
-//CreateFollow uses Transactions to create the follow row and delete the request.
-//If one fail to execute the function will return an error and rollBack
+// CreateFollow uses Transactions to create the follow row and delete the request.
+// If one fail to execute the function will return an error and rollBack
 func (r *UserRepository) CreateFollow(ctx context.Context, followerId, followingId int) error {
-	tx,err:=r.db.BeginTx(ctx,nil)
+	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 
 	defer tx.Rollback()
 
-	//Insert into follows
-	_, err = tx.ExecContext(ctx,`INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
+	// Insert into follows
+	_, err = tx.ExecContext(ctx, `INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
 	if err != nil {
 		return err
 	}
 
-	//Delete from follow Request
-	_, err = r.db.ExecContext(ctx,`DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
+	// Delete from follow Request
+	_, err = r.db.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
 	if err != nil {
 		return err
 	}
 
 	return tx.Commit()
-
 }
 
 func (r *UserRepository) DeleteFollow(ctx context.Context, followerId, followingId int) (bool, error) {
-	res, err := r.db.ExecContext(ctx,`DELETE FROM follows WHERE follower_id = ? AND following_id = ?`, followerId, followingId)
+	res, err := r.db.ExecContext(ctx, `DELETE FROM follows WHERE follower_id = ? AND following_id = ?`, followerId, followingId)
 	if err != nil {
 		return false, err
 	}
 
 	rows, err := res.RowsAffected()
-    if err != nil {
-        return false, err
-    }
-    return rows > 0, nil
+	if err != nil {
+		return false, err
+	}
+	return rows > 0, nil
 }
 
-func (r *UserRepository) IsFollowing(ctx context.Context,followerId, followingId int) (bool, error) {
-	row := r.db.QueryRowContext(ctx,`
+func (r *UserRepository) IsFollowing(ctx context.Context, followerId, followingId int) (bool, error) {
+	row := r.db.QueryRowContext(ctx, `
 		SELECT EXISTS( 
 		SELECT 1
 		FROM follows 
@@ -298,11 +296,11 @@ func (r *UserRepository) IsFollowing(ctx context.Context,followerId, followingId
 	return false, nil
 }
 
-func (r *UserRepository) GetFollowers(ctx context.Context,userId int) ([]*UserBasic, error) {
+func (r *UserRepository) GetFollowers(ctx context.Context, userId int) ([]*UserBasic, error) {
 	// Implement the logic to retrieve a user's followers from the database.
 	// Use r.db to execute the SQL query.
-	rows, err := r.db.QueryContext(ctx,`
-		SELECT u.id, u.first_name, u.last_name, u.avatar_url, u.nickname
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
 		FROM users u
 		INNER JOIN follows f ON u.id = f.follower_id
 		WHERE f.following_id = ?`, userId)
@@ -333,8 +331,8 @@ func (r *UserRepository) GetFollowers(ctx context.Context,userId int) ([]*UserBa
 func (r *UserRepository) GetFollowing(ctx context.Context, userId int) ([]*UserBasic, error) {
 	// Implement the logic to retrieve a user's following from the database.
 	// Use r.db to execute the SQL query.
-	rows, err := r.db.QueryContext(ctx,`
-		SELECT u.id, u.first_name, u.last_name, u.avatar_url, u.nickname
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
 		FROM users u
 		INNER JOIN follows f ON u.id = f.following_id
 		WHERE f.follower_id = ?`, userId)

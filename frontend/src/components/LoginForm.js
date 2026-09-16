@@ -23,28 +23,42 @@ export default function LoginForm() {
 
         //validation
         const { isValid, errors } =
-            validateRegistration(formData);
+            validateLogin(formData);
         
         if (!isValid) {
             setErrors(errors);
             return;
         }
+
+        setLoading(true);
+
+        
         try {
+            const data = Object.fromEntries(formData);
+            const loginData = JSON.stringify(data);
+
             const response = await fetch("http://localhost:8080/api/auth/login", {
                 method: "POST",
-                body: formData,
+                body: loginData,
+                credentials:"include",
             });
 
             const result = await response.json();
 
-            if (!response.ok) {
+            if (!result.ok) {
+                if (result.error) {
                     setServerError(
                         result.error || "Login failed."
                     );
                     return;
+                }
+                if (result.errors && Object.keys(result.errors).length>0) {
+                    setErrors(result.errors);
+                    return;
+                }
             }
-            const userId = response.user_id;
-            router.push(`/profile/${userId}`);
+            const userId = result.user_id;
+            router.push(`/`);
         
         } catch (error) {
             console.error(error);
@@ -90,4 +104,24 @@ export default function LoginForm() {
             </button>
         </form>
     )
+}
+
+function validateLogin(formData) {
+    const errors = {};
+
+    const identifier = formData.get("identifier")?.trim();
+    const password = formData.get("password") || "";
+
+    if (!identifier) {
+        errors.identifier = "Identifier is required.";
+    }
+
+    if (!password) {
+        errors.password = "Password is required.";
+    }
+
+    return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+    }
 }
