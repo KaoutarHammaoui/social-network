@@ -40,6 +40,10 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 		return nil, err
 	}
 
+	if !IsValidTitle(req.Title) {
+		return nil,fmt.Errorf("%w: title", ErrInvalidInput)
+	}
+
 	if strings.TrimSpace(req.Content) == "" && imagePath == "" {
 		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
 	}
@@ -47,6 +51,7 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 	post := &GroupPost{
 		GroupID:   groupID,
 		AuthorID:  userIDFromContext(ctx),
+		Title: req.Title,
 		Content:   req.Content,
 		ImagePath: imagePath,
 		CreatedAt: time.Now().Unix(),
