@@ -15,8 +15,8 @@ func (h *Handler) CreateGroupPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req CreateGroupPostRequest
+	req.Title = strings.TrimSpace(r.FormValue("title"))
 	req.Content = strings.TrimSpace(r.FormValue("content"))
-
 	image, imageHeader, err := r.FormFile("myImage")
 
 	if err != nil && err != http.ErrMissingFile {
