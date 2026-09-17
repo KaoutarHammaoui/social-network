@@ -1,0 +1,5 @@
+# SQLite database files
+pkg/db/social.db
+# Uploaded files
+uploads
+

@@ -1,0 +1,74 @@
+package groups
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"time"
+)
+
+const (
+	responseGoing    = "going"
+	responseNotGoing = "not_going"
+)
+
+func (s *Service) CreateEvent(ctx context.Context, groupID int64, req CreateEventRequest) (*Event, error) {
+	if _, err := s.requireMember(ctx, groupID); err != nil {
+		return nil, err
+	}
+
+	if !IsValidTitle(req.Title) {
+		return nil, fmt.Errorf("%w: invalid title", ErrInvalidInput)
+	}
+	if req.EventAt <= 0 {
+		return nil, fmt.Errorf("%w: event date is required", ErrInvalidInput)
+	}
+
+	event := &Event{
+		GroupID:     groupID,
+		CreatorID:   userIDFromContext(ctx),
+		Title:       req.Title,
+		Description: req.Description,
+		EventAt:     req.EventAt,
+		CreatedAt:   time.Now().Unix(),
+	}
+	if err := s.repo.CreateEvent(ctx, event); err != nil {
+		return nil, err
+	}
+	return event, nil
+}
+
+func (s *Service) ListEvents(ctx context.Context, groupID int64) ([]Event, error) {
+	if _, err := s.requireMember(ctx, groupID); err != nil {
+		return nil, err
+	}
+	return s.repo.ListEventsForGroup(ctx, groupID)
+}
+
+func (s *Service) GetEvent(ctx context.Context, groupID, eventID int64) (*Event, error) {
+	if _, err := s.requireMember(ctx, groupID); err != nil {
+		return nil, err
+	}
+	return s.repo.GetEventByID(ctx, groupID, eventID)
+}
+
+func (s *Service) RespondToEvent(ctx context.Context, groupID, eventID int64, req RespondEventRequest) error {
+	if _, err := s.requireMember(ctx, groupID); err != nil {
+		return err
+	}
+
+	response := strings.ToLower(strings.TrimSpace(req.Response))
+	if response != responseGoing && response != responseNotGoing {
+		return fmt.Errorf("%w: response must be %q or %q", ErrInvalidInput, responseGoing, responseNotGoing)
+	}
+
+	if _, err := s.repo.GetEventByID(ctx, groupID, eventID); err != nil {
+		return err
+	}
+
+	return s.repo.UpsertEventResponse(ctx, &EventResponse{
+		EventID:  eventID,
+		UserID:   userIDFromContext(ctx),
+		Response: response,
+	})
+}
