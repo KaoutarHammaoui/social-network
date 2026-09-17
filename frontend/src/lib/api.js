@@ -5,3 +5,9 @@ export async function getCurrentUser() {
         credentials: "include",
     });
 }
+
+export async function getProfile(userId) {
+    return fetch(`${API_URL}/api/users/${userId}`, {
+        credentials: "include",
+    });
+}
