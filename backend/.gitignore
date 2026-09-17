@@ -2,4 +2,5 @@
 pkg/db/social.db
 # Uploaded files
 uploads
+../test
 
