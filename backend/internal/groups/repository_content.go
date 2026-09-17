@@ -19,10 +19,11 @@ func (r *Repository) CreateGroupPost(ctx context.Context, post *GroupPost) error
 		INSERT INTO group_posts (
 			group_id,
 			user_id,
+			title,
 			content,
 			image_path,
 			created_at
-		) VALUES (?, ?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?, ?)
 	`
 
 	result, err := r.db.ExecContext(
@@ -30,6 +31,7 @@ func (r *Repository) CreateGroupPost(ctx context.Context, post *GroupPost) error
 		query,
 		post.GroupID,
 		post.AuthorID,
+		post.Title,
 		post.Content,
 		nullIfEmpty(post.ImagePath),
 		post.CreatedAt,
@@ -48,7 +50,7 @@ func (r *Repository) CreateGroupPost(ctx context.Context, post *GroupPost) error
 }
 
 func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64) ([]GroupPost, error) {
-	query := `SELECT id, group_id, user_id, CAST(content AS TEXT), COALESCE(image_path, ''), created_at
+	query := `SELECT id, group_id, user_id, title, content, COALESCE(image_path, ''), created_at
 			FROM group_posts
 			WHERE group_id = ?
 			ORDER BY created_at DESC`
@@ -66,6 +68,7 @@ func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64) ([]Group
 			&post.ID,
 			&post.GroupID,
 			&post.AuthorID,
+			&post.Title,
 			&post.Content,
 			&post.ImagePath,
 			&post.CreatedAt,
@@ -81,7 +84,7 @@ func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64) ([]Group
 }
 
 func (r *Repository) GetGroupPostByID(ctx context.Context, groupID, postID int64) (*GroupPost, error) {
-	query := `SELECT id, group_id, user_id, CAST(content AS TEXT), COALESCE(image_path, ''), created_at
+	query := `SELECT id, group_id, user_id, title, content, COALESCE(image_path, ''), created_at
 			FROM group_posts
 			WHERE group_id = ? AND id = ?`
 
@@ -90,6 +93,7 @@ func (r *Repository) GetGroupPostByID(ctx context.Context, groupID, postID int64
 		&post.ID,
 		&post.GroupID,
 		&post.AuthorID,
+		&post.Title,
 		&post.Content,
 		&post.ImagePath,
 		&post.CreatedAt,

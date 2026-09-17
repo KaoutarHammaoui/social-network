@@ -52,6 +52,7 @@ type GroupPost struct {
 	ID        int64  `json:"id"`
 	GroupID   int64  `json:"groupId"`
 	AuthorID  int64  `json:"authorId"`
+	Title	  string `json:"title"`
 	Content   string `json:"content"`
 	ImagePath string `json:"imagePath"`
 	CreatedAt int64  `json:"createdAt"`
@@ -59,6 +60,7 @@ type GroupPost struct {
 
 // CreateGroupPostRequest is the request body for creating a group post.
 type CreateGroupPostRequest struct {
+	Title	string
 	Content string
 
 	Image       multipart.File
