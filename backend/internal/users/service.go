@@ -148,6 +148,9 @@ func (s *Service) Login(ctx context.Context, identifier, password string) (*Sess
 	if err != nil {
 		return nil, ErrDatabase
 	}
+	if user==nil {
+		return nil,ErrUserNotFound
+	}
 
 	if !CheckPasswordHash(password, user.PasswordHash) {
 		return nil, ErrInvalidIdentifierOrPassword

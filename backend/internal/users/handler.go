@@ -84,7 +84,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 	validationErrors, err := h.svc.RegisterUser(r.Context(), &req)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "failed to register user: "+msg)
 		return
 	}
@@ -126,7 +126,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	session, err := h.svc.Login(r.Context(), req.Identifier, req.Password)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to login: "+msg)
 		return
 	}
@@ -154,7 +154,7 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 
 	err := h.svc.Logout(r.Context(), userId)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "failed to logout: "+msg)
 		return
 	}
@@ -174,10 +174,10 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 // Me handles GET /api/auth/me.
 func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	// TODO(users): call Service.List.
-	user,err:=h.svc.GetAuthenticatedUser(r.Context())
+	user, err := h.svc.GetAuthenticatedUser(r.Context())
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
-		httputil.Error(w,status,"unable to get logged user: "+msg)
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to get logged user: "+msg)
 		return
 	}
 
@@ -211,16 +211,16 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		defer avatar.Close()
 	}
 
-	updateReq.Avatar=avatar
-	updateReq.AvatarHeader=avatarHeader
+	updateReq.Avatar = avatar
+	updateReq.AvatarHeader = avatarHeader
 
 	validationErrors, err := h.svc.UpdateUserProfile(r.Context(), &updateReq)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "failed to update user: "+msg)
 		return
 	}
-		if len(validationErrors) > 0 {
+	if len(validationErrors) > 0 {
 		httputil.JSON(w, http.StatusBadRequest, map[string]any{
 			"errors": validationErrors,
 		})
@@ -228,7 +228,6 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httputil.JSON(w, http.StatusCreated, map[string]string{"message": "user updated successfully"})
-
 }
 
 // FollowUser handles POST /api/users/{id}/follow.
@@ -241,9 +240,9 @@ func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = h.svc.FollowUser(r.Context(),profileID)
+	err = h.svc.FollowUser(r.Context(), profileID)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to follow user: "+msg)
 		return
 	}
@@ -251,11 +250,10 @@ func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
 	httputil.JSON(w, http.StatusOK, map[string]any{
 		"message": "user followed successfully",
 	})
-
 }
 
 // UnfollowUser handles DELETE /api/users/{id}/follow
-func (h *Handler) UnfollowUser(w http.ResponseWriter, r *http.Request){
+func (h *Handler) UnfollowUser(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
 
 	profileID, err := strconv.Atoi(pathVal)
@@ -264,9 +262,9 @@ func (h *Handler) UnfollowUser(w http.ResponseWriter, r *http.Request){
 		return
 	}
 
-	err = h.svc.UnfollowUser(r.Context(),profileID)
+	err = h.svc.UnfollowUser(r.Context(), profileID)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to unfollow user: "+msg)
 		return
 	}
@@ -275,8 +273,9 @@ func (h *Handler) UnfollowUser(w http.ResponseWriter, r *http.Request){
 		"message": "user unfollowed successfully",
 	})
 }
-//AcceptRequest POST /api/users/{id}/follow-request/accept
-func (h *Handler) AcceptRequest(w http.ResponseWriter, r *http.Request){
+
+// AcceptRequest POST /api/users/{id}/follow-request/accept
+func (h *Handler) AcceptRequest(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
 
 	profileID, err := strconv.Atoi(pathVal)
@@ -285,9 +284,9 @@ func (h *Handler) AcceptRequest(w http.ResponseWriter, r *http.Request){
 		return
 	}
 
-	err = h.svc.AcceptFollowRequest(r.Context(),profileID)
+	err = h.svc.AcceptFollowRequest(r.Context(), profileID)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to accept request: "+msg)
 		return
 	}
@@ -297,7 +296,7 @@ func (h *Handler) AcceptRequest(w http.ResponseWriter, r *http.Request){
 	})
 }
 
-func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request){
+func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
 
 	profileID, err := strconv.Atoi(pathVal)
@@ -306,9 +305,9 @@ func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request){
 		return
 	}
 
-	err = h.svc.RejectFollowRequest(r.Context(),profileID)
+	err = h.svc.RejectFollowRequest(r.Context(), profileID)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to decline request: "+msg)
 		return
 	}
@@ -318,7 +317,7 @@ func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request){
 	})
 }
 
-func (h *Handler) CancelRequest(w http.ResponseWriter, r *http.Request){
+func (h *Handler) CancelRequest(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
 
 	profileID, err := strconv.Atoi(pathVal)
@@ -327,9 +326,9 @@ func (h *Handler) CancelRequest(w http.ResponseWriter, r *http.Request){
 		return
 	}
 
-	err = h.svc.CancelFollowRequest(r.Context(),profileID)
+	err = h.svc.CancelFollowRequest(r.Context(), profileID)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to cancel request: "+msg)
 		return
 	}
@@ -350,9 +349,9 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	profile, err := h.svc.GetUserProfile(r.Context(),profileID)
+	profile, err := h.svc.GetUserProfile(r.Context(), profileID)
 	if err != nil {
-		status,msg:=ErrorNormalizer(err)
+		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to get profile: "+msg)
 		return
 	}
