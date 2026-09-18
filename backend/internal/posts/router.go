@@ -6,6 +6,5 @@ import (
 )
 
 func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
-	_ = mux
-	_ = db
+
 }
