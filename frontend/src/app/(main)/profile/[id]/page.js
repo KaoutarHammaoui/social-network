@@ -1,17 +1,48 @@
-import { getProfile } from "@/lib/api";
+import { getProfile } from "@/lib/api/server";
 
 export default async function ProfilePage({ params }) {
     const { id } = await params;
 
-    // const response = getProfile(id);
+    try {
+        const response = await getProfile(id);
 
-    // const user = await response.json();
+        if (!response.ok) {
+            console.error(`Failed to fetch profile. Status: ${response.status}`);
+            return (
+                <main className="p-4">
+                    <p>Unable to load profile (Error {response.status}).</p>
+                </main>
+            );
+        }
 
-    return (
-        <main>
-            {/* <h1>{user.first_name}</h1>
-            <p>{ user.about_me}</p> */}
-            <h1>Profile { id}</h1>
-        </main>
-    )
+        const data = await response.json();
+        const user = data.profile;
+
+        if (!user) {
+            return (
+                <main className="p-4">
+                    <p>Profile not found.</p>
+                </main>
+            );
+        }
+
+        return (
+            <main className="p-4">
+                <h1>{user.first_name} {user.last_name}</h1>
+                <p>{user.about_me || "No bio available."}</p>
+            </main>
+        );
+
+    } catch (error) {
+        console.error("ProfilePage Error:", error);
+        
+        // Safely extract message string from Error object
+        const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred.";
+
+        return (
+            <main className="p-4">
+                <p>Error: {errorMessage}</p>
+            </main>
+        );
+    }
 }
