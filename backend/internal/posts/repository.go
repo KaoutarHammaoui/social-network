@@ -23,10 +23,10 @@ func (p *PostRepository) InsertPost(ctx context.Context, post *Post) (int64, err
 	return postId, nil
 }
 
-func (p *PostRepository) GetAllPostsUser(ctx context.Context, idUser int) ([]Post, error) {
+func (p *PostRepository) GetAllPostsUser(ctx context.Context, userId int) ([]Post, error) {
 	posts := []Post{}
 	const query = `SELECT id, userId, title, content, image, state, created_At FROM posts WHERE userId = ?`
-	rows, err := p.db.QueryContext(ctx, query, idUser)
+	rows, err := p.db.QueryContext(ctx, query, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -42,4 +42,22 @@ func (p *PostRepository) GetAllPostsUser(ctx context.Context, idUser int) ([]Pos
 		return nil, err
 	}
 	return posts, nil
+}
+
+func (p *PostRepository) InsertPostAllowedUsers(ctx context.Context, row *PostAllowedUsers) (int64, error) {
+	query := `INSERT INTO post_allowed_users(postId, userId) VALUES (?, ?)`
+	res, err := p.db.ExecContext(ctx, query, row.postId, row.userId)
+	if err != nil {
+		return 0, err
+	}
+	lastId, _ := res.LastInsertId()
+	return lastId, nil
+}
+
+func (p *PostRepository) DeletePostById(ctx context.Context, postId int) error {
+	query := "DELETE FROM posts WHERE id = ?"
+	if _, err := p.db.ExecContext(ctx, query, postId); err != nil {
+		return  err
+	}
+	return nil
 }

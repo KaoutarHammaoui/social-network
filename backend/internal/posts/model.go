@@ -14,10 +14,16 @@ type Post struct {
 	CreatedAt time.Time
 }
 
-type CreatePostRequest struct {
-	UserId  int    `json:"userId"`
+type PostRequest struct {
 	Title   string `json:"title"`
 	Content string `json:"content"`
 	State   int    `json:"state"`
 	users   []int  `json:"users"`
+}
+
+type PostAllowedUsers struct {
+	id        int
+	postId    int
+	userId    int
+	createdAt time.Time
 }

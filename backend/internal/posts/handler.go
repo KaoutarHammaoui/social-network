@@ -12,9 +12,15 @@ import (
 	"social/pkg/utils"
 	"strings"
 )
+
 type Handler struct {
-	repo *PostRepository
+	svc *PostService
 }
+
+func NewHandler(svc *PostService) *Handler {
+	return &Handler{svc: svc}
+}
+
 func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	if r.Method != "POST" {
@@ -26,7 +32,7 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, "Content Type :multipart/form-data")
 		return
 	}
-	data := CreatePostRequest{}
+	data := PostRequest{}
 	file, header, err := r.FormFile("myImage")
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
@@ -36,37 +42,60 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
-
-	imagePath, err := ValidateInputCreatePost(ctx, data, file, header); 
+	imagePath, err := h.ValidateInputCreatePost(ctx, data, file, header)
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	//Private Post === 2 
-	if data.State == 2 {
 
-	}
 	post := Post{
-		UserId: ctx.Value(utils.UserIdContextKey).(int),
-		Title: data.Title,
+		UserId:  ctx.Value(utils.UserIdContextKey).(int),
+		Title:   data.Title,
 		Content: data.Content,
-		Image: imagePath,
-		State: data.State,
+		Image:   imagePath,
+		State:   data.State,
 	}
-	if _, err := h.repo.InsertPost(ctx, &post); err != nil {
+	if postId, err := h.svc.repo.InsertPost(ctx, &post); err != nil {
+		post.Id = int(postId)
 		err = storage.DeleteImage(imagePath)
 		httputil.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	
+	if err := h.HandlePostAllowedUsers(ctx, post, data.users); err != nil {
+		h.svc.repo.DeletePostById(ctx, post.Id) //CHECK
+		httputil.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
 
 }
 
+func (h *Handler) HandlePostAllowedUsers(ctx context.Context, post Post, users []int) error {
+	currentUserId := ctx.Value(utils.UserIdContextKey).(int)
+	if post.State == 2 {
+		if len(users) == 0 {
+			return errors.New("users is required for Private Post at least One User!!")
+		}
+		for _, userId := range users {
+			isFollowing, err := h.svc.userRepo.IsFollowing(ctx, currentUserId, userId)
+			if err != nil {
+				return err
+			}
+			if !isFollowing {
+				return errors.New("This User is Not in Section Followers")
+			}
+			row := PostAllowedUsers{
+				postId: post.Id,
+				userId: currentUserId,
+			}
+			if _, err := h.svc.repo.InsertPostAllowedUsers(ctx, &row); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
 
-
-
-
-func ValidateInputCreatePost(ctx context.Context, data CreatePostRequest, file multipart.File, header *multipart.FileHeader) (string, error) {
+func (h *Handler) ValidateInputCreatePost(ctx context.Context, data PostRequest, file multipart.File, header *multipart.FileHeader) (string, error) {
 	data.Title = strings.TrimSpace(data.Title)
 	data.Content = strings.TrimSpace(data.Content)
 
@@ -81,10 +110,9 @@ func ValidateInputCreatePost(ctx context.Context, data CreatePostRequest, file m
 	}
 	imageExtension, ok := ctx.Value(utils.UploadContextKey).(string)
 	if !ok {
-		return "",users.ErrMissingUploadContext
+		return "", users.ErrMissingUploadContext
 	}
-
-	imagePath, err := storage.SaveImage(file, header, imageExtension,  "posts"); 
+	imagePath, err := storage.SaveImage(file, header, imageExtension, "posts")
 	if err != nil {
 		return "", err
 	}

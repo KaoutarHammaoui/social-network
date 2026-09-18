@@ -32,7 +32,7 @@ func NewServer(db *sql.DB) *http.ServeMux {
 	groups.RegisterRoutes(mux, db, auth)
 	// auth.RegisterRoutes(mux, db)
 	users.RegisterRoutes(mux, db)
-	posts.RegisterRoutes(mux, db)
+	posts.RegisterRoutes(mux, db) ///*Part : Posts => otalhaou*/
 	chat.RegisterRoutes(mux, db)
 	notifications.RegisterRoutes(mux, db)
 
