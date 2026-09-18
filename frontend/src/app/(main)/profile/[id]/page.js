@@ -1,4 +1,4 @@
-import { getProfile } from "@/lib/api/server";
+import { getProfile } from "@/lib/api/server/users";
 
 export default async function ProfilePage({ params }) {
     const { id } = await params;
