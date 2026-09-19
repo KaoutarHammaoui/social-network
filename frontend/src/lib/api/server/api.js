@@ -5,6 +5,8 @@ const API_URL = "http://localhost:8080";
 
 export async function apiFetch(path,options={}) {
     const cookie = await cookies();
+    console.log("coooooooooooookie===================================="+cookie.toString());
+    
     
     return fetch(`${API_URL}${path}`, {
         ...options,
@@ -12,6 +14,6 @@ export async function apiFetch(path,options={}) {
             ...options.headers,
             Cookie:cookie.toString(),
         },
-        cache:"no-store"
+        cache:"no-store",
     });
 }
