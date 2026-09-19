@@ -3,6 +3,8 @@ package posts
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"social/pkg/utils"
 )
 
 type PostRepository struct {
@@ -23,41 +25,49 @@ func (p *PostRepository) InsertPost(ctx context.Context, post *Post) (int64, err
 	return postId, nil
 }
 
-func (p *PostRepository) GetAllPostsUser(ctx context.Context, userId int) ([]Post, error) {
-	posts := []Post{}
-	const query = `SELECT id, userId, title, content, image, state, created_At FROM posts WHERE userId = ?`
-	rows, err := p.db.QueryContext(ctx, query, userId)
+func (p *PostRepository) TransactionPostAllowedUsers(ctx context.Context, post *Post, users []int) error {
+	const qInsertPost = `INSERT INTO posts(userId, title, content, image, statePost) VALUES (?, ?, ?, ?, ?)`
+	const qInsertAllowedUser = `INSERT INTO post_allowed_users(postId, userId) VALUES (?, ?)`
+	const qcheckFollowing = `SELCET EXISTS(SELECT 1 FROM follows WHERE follower_id = ? AND following_id = ?)`
+	var count int
+	currentUserId := ctx.Value(utils.UserIdContextKey).(int)
+	tx, err := p.db.BeginTx(ctx, nil)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	defer rows.Close()
-	for rows.Next() {
-		post := Post{}
-		if err := rows.Scan(&post.Id, &post.UserId, &post.Title, &post.Content, &post.Image, &post.State, &post.CreatedAt); err != nil {
-			return nil, err
+	defer tx.Rollback()
+	for _, userId := range users {
+		row := tx.QueryRowContext(ctx, qcheckFollowing, currentUserId, userId)
+		err := row.Scan(&count)
+		if err != nil {
+			return err
 		}
-		posts = append(posts, post)
+		if count == 0 {
+			return errors.New("This User Should be freind with u to show him u private Post")
+		}
 	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return posts, nil
-}
 
-func (p *PostRepository) InsertPostAllowedUsers(ctx context.Context, row *PostAllowedUsers) (int64, error) {
-	query := `INSERT INTO post_allowed_users(postId, userId) VALUES (?, ?)`
-	res, err := p.db.ExecContext(ctx, query, row.postId, row.userId)
+	res, err := tx.ExecContext(ctx, qInsertPost, &post.UserId, &post.Title, &post.Content, &post.Image, &post.State)
 	if err != nil {
-		return 0, err
+		return err
 	}
-	lastId, _ := res.LastInsertId()
-	return lastId, nil
-}
 
-func (p *PostRepository) DeletePostById(ctx context.Context, postId int) error {
-	query := "DELETE FROM posts WHERE id = ?"
-	if _, err := p.db.ExecContext(ctx, query, postId); err != nil {
-		return  err
+	idPost, err := res.LastInsertId()
+	if err != nil {
+		return err
 	}
-	return nil
+	post.Id = int(idPost)
+
+	for _, userId := range users {
+		row := PostAllowedUsers{
+			postId: post.Id,
+			userId: userId,
+		}
+		_, err := tx.ExecContext(ctx, qInsertAllowedUser, row.postId, row.userId)
+		if err != nil {
+			return err
+		}
+
+	}
+	return tx.Commit()
 }

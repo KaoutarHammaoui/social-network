@@ -1,11 +1,11 @@
 package posts
 
 import (
-	"encoding/json"
 	"net/http"
 	"social/pkg/httputil"
 	"social/pkg/storage"
 	"social/pkg/utils"
+	"strconv"
 	"strings"
 )
 
@@ -28,16 +28,33 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, "Content Type :multipart/form-data")
 		return
 	}
+
+	//Extraire les données
 	data := PostRequest{}
+	data.Title = r.FormValue("title")
+	data.Content = r.FormValue("content")
+	state, err := strconv.Atoi(r.FormValue("state"))
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "invalid state")
+		return
+	}
+	data.State = state
+	for _, user := range r.Form["users"] {
+		id, err := strconv.Atoi(user)
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, "invalid user id")
+			return
+		}
+
+		data.Users = append(data.Users, id)
+	}
+
 	file, header, err := r.FormFile("myImage")
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := json.NewDecoder(r.Body).Decode(&data); err != nil {
-		httputil.Error(w, http.StatusBadRequest, err.Error())
-		return
-	}
+	defer file.Close()
 	imagePath, err := h.svc.ValidateInputCreatePost(ctx, data, file, header)
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
@@ -51,16 +68,24 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		Image:   imagePath,
 		State:   data.State,
 	}
-	if postId, err := h.svc.repo.InsertPost(ctx, &post); err != nil {
-		post.Id = int(postId)
-		err = storage.DeleteImage(imagePath)
-		httputil.Error(w, http.StatusInternalServerError, err.Error())
-		return
-	}
-	if err := h.svc.HandlePostAllowedUsers(ctx, post, data.users); err != nil {
-		h.svc.repo.DeletePostById(ctx, post.Id) //CHECK
-		httputil.Error(w, http.StatusBadRequest, err.Error())
-		return
-	}
 
+	if data.State == 2 {
+		if len(data.Users) == 0 {
+			httputil.Error(w, http.StatusBadRequest, "u must choose at Least One user")
+			return
+		}
+		if err := h.svc.repo.TransactionPostAllowedUsers(ctx, &post, data.Users); err != nil {
+			storage.DeleteImage(imagePath)
+			httputil.Error(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
+	} else {
+		if _, err := h.svc.repo.InsertPost(ctx, &post); err != nil {
+			storage.DeleteImage(imagePath)
+			httputil.Error(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	}
+	httputil.JSON(w, http.StatusOK, "Post Created Succeffly")
 }

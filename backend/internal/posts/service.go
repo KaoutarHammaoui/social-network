@@ -47,28 +47,3 @@ func (s *PostService) ValidateInputCreatePost(ctx context.Context, data PostRequ
 }
 
 
-func (s *PostService) HandlePostAllowedUsers(ctx context.Context, post Post, users []int) error {
-	currentUserId := ctx.Value(utils.UserIdContextKey).(int)
-	if post.State == 2 {
-		if len(users) == 0 {
-			return errors.New("users is required for Private Post at least One User!!")
-		}
-		for _, userId := range users {
-			isFollowing, err := s.userRepo.IsFollowing(ctx, currentUserId, userId)
-			if err != nil {
-				return err
-			}
-			if !isFollowing {
-				return errors.New("This User is Not in Section Followers")
-			}
-			row := PostAllowedUsers{
-				postId: post.Id,
-				userId: currentUserId,
-			}
-			if _, err := s.repo.InsertPostAllowedUsers(ctx, &row); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}

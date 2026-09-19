@@ -18,7 +18,7 @@ type PostRequest struct {
 	Title   string `json:"title"`
 	Content string `json:"content"`
 	State   int    `json:"state"`
-	users   []int  `json:"users"`
+	Users   []int  `json:"users"`
 }
 
 type PostAllowedUsers struct {
