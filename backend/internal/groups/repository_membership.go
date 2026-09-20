@@ -268,6 +268,39 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64) ([]
 	return members, nil
 }
 
+func (r *Repository) ListMyGroups(ctx context.Context, userID int64) ([]Group, error) {
+	query := `SELECT g.id, g.creator_id, g.title, g.description, g.created_at
+			FROM groups g
+			INNER JOIN group_members gm ON gm.group_id = g.id
+			WHERE gm.user_id = ?
+			ORDER BY g.created_at DESC`
+
+	rows, err := r.db.QueryContext(ctx, query, userID)
+	if err != nil {
+		return nil, fmt.Errorf("groups: list groups for user: %w", err)
+	}
+	defer rows.Close()
+
+	var groups []Group
+	for rows.Next() {
+		var group Group
+		if err := rows.Scan(
+			&group.ID,
+			&group.CreatorID,
+			&group.Title,
+			&group.Description,
+			&group.CreatedAt,
+		); err != nil {
+			return nil, fmt.Errorf("groups: scan group: %w", err)
+		}
+		groups = append(groups, group)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("groups: iterate groups: %w", err)
+	}
+	return groups, nil
+}
+
 func (r *Repository) GetMember(ctx context.Context, groupID, userID int64) (*Member, error) {
 	query := `SELECT group_id, user_id
 			FROM group_members
