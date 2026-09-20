@@ -1,6 +1,9 @@
 import UserCard from "../user/UserCard";
 
-export default function FollowersList({followings}) {
+export default function FollowingList({ followings }) {
+    if (!followings) {
+        return
+    }
     return (
         <section className="followings">
             <h2>Following</h2>

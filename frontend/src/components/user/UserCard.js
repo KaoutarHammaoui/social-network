@@ -4,10 +4,12 @@ export default function UserCard({user}) {
     return (
         <Link href={`/profile/${user.user_id}`}>
 
-            <img
-                    src={user.avatar}
-                    alt=""
-            />
+            {user.avatar && (
+                <img
+                        src={user.avatar}
+                        alt=""
+                />
+            )}
 
             <div>
                 <p>{user.first_name} {user.last_name}</p>
