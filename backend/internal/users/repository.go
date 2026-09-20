@@ -310,7 +310,8 @@ func (r *UserRepository) GetFollowers(ctx context.Context, userId int) ([]*UserB
 
 	defer rows.Close()
 
-	var followers []*UserBasic
+	followers :=make([]*UserBasic,0)
+
 	for rows.Next() {
 		var user UserBasic
 		err := rows.Scan(
@@ -325,6 +326,11 @@ func (r *UserRepository) GetFollowers(ctx context.Context, userId int) ([]*UserB
 		}
 		followers = append(followers, &user)
 	}
+
+	if err := rows.Err(); err != nil {
+        return nil, err
+    }
+
 	return followers, nil
 }
 
@@ -342,7 +348,8 @@ func (r *UserRepository) GetFollowing(ctx context.Context, userId int) ([]*UserB
 
 	defer rows.Close()
 
-	var following []*UserBasic
+	following :=make([]*UserBasic,0)
+
 	for rows.Next() {
 		var user UserBasic
 		err := rows.Scan(
@@ -357,5 +364,10 @@ func (r *UserRepository) GetFollowing(ctx context.Context, userId int) ([]*UserB
 		}
 		following = append(following, &user)
 	}
+
+	if err := rows.Err(); err != nil {
+        return nil, err
+    }
+
 	return following, nil
 }

@@ -134,8 +134,10 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_id",
 		Value:    session.ID,
+		Path: "/",
 		Expires:  session.ExpiresAt,
 		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
 	})
 
 	httputil.JSON(w, http.StatusOK, map[string]any{
@@ -240,7 +242,7 @@ func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = h.svc.FollowUser(r.Context(), profileID)
+	action,err := h.svc.FollowUser(r.Context(), profileID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to follow user: "+msg)
@@ -248,7 +250,8 @@ func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httputil.JSON(w, http.StatusOK, map[string]any{
-		"message": "user followed successfully",
+		"message": "follow action successful",
+		"action":action,
 	})
 }
 

@@ -169,3 +169,10 @@ func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 
 	return httpStatus, errMsg
 }
+
+func derefString(s *string) string {
+    if s == nil {
+        return ""
+    }
+    return *s
+}
