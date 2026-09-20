@@ -35,6 +35,16 @@ func (h *Handler) ListMyInvitations(w http.ResponseWriter, r *http.Request) {
 	httputil.JSON(w, http.StatusOK, invitations)
 }
 
+// ListMyGroups handles GET /api/groups/mine.
+func (h *Handler) ListMyGroups(w http.ResponseWriter, r *http.Request) {
+	groups, err := h.svc.ListMyGroups(r.Context())
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	httputil.JSON(w, http.StatusOK, groups)
+}
+
 // AcceptInvitation handles POST /api/groups/invitations/{id}/accept.
 func (h *Handler) AcceptInvitation(w http.ResponseWriter, r *http.Request) {
 	invitationID, ok := pathID(w, r, "id")
