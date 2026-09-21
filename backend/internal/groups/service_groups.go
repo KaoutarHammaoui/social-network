@@ -59,11 +59,18 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 	return group, nil
 }
 
-func (s *Service) ListGroups(ctx context.Context, search string) ([]Group, error) {
-	if search == "" {
-		return s.repo.ListGroups(ctx)
-	}
-	return s.repo.SearchGroups(ctx, search)
+func (s *Service) ListGroups(ctx context.Context,  search string, mine bool) ([]Group, error) {
+	userID := userIDFromContext(ctx)
+	
+    if mine {
+        return s.repo.ListMyGroups(ctx, userID)
+    }
+
+    if search == "" {
+        return s.repo.ListGroups(ctx)
+    }
+
+    return s.repo.SearchGroups(ctx, search)
 }
 
 func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error) {

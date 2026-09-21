@@ -4,8 +4,11 @@ import { getGroups } from "@/lib/api/server/users";
 
 export default async function GroupsPage({ searchParams }) {
     const params = await searchParams
+    const search = params.search || ""
+    const mine = params.mine === "true"
+
     try {
-        const response = await getGroups()
+        const response = await getGroups(search , mine)
 
         if (!response.ok) {
             console.error(`Failed to fetch groups. Status: ${response.status}`);
@@ -19,13 +22,19 @@ export default async function GroupsPage({ searchParams }) {
         }
 
         const data = await response.json()
-        
+
         if (data.length === 0) {
             return (
-                <main className="group">
-                    <p>No group yet.</p>
+                <main className="groups-page">
+                    <GroupsSidebar />
+
+                    {search ? (
+                        <p>No results for "{search}".</p>
+                    ) : (
+                        <p>No groups yet.</p>
+                    )}
                 </main>
-            )
+            );
         }
 
         return (
