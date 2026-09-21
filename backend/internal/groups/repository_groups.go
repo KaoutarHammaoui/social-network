@@ -72,7 +72,7 @@ func (r *Repository) ListGroups(ctx context.Context) ([]Group, error) {
 	}
 	defer rows.Close()
 
-	var groups []Group
+	groups := make([]Group,0)
 
 	for rows.Next() {
 		var group Group
