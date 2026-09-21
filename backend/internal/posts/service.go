@@ -11,14 +11,12 @@ import (
 )
 
 type PostService struct {
-	repo     *PostRepository
-	userRepo *users.UserRepository
+	repo *PostRepository
 }
 
-func NewPostService(repo *PostRepository, userService *users.UserRepository) *PostService {
+func NewPostService(repo *PostRepository) *PostService {
 	return &PostService{
-		repo:     repo,
-		userRepo: userService,
+		repo: repo,
 	}
 }
 
@@ -45,5 +43,3 @@ func (s *PostService) ValidateInputCreatePost(ctx context.Context, data PostRequ
 	}
 	return imagePath, nil
 }
-
-
