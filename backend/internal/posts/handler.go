@@ -1,15 +1,11 @@
 package posts
 
 import (
-	"context"
-	"encoding/json"
-	"errors"
-	"mime/multipart"
 	"net/http"
-	"social/internal/users"
 	"social/pkg/httputil"
 	"social/pkg/storage"
 	"social/pkg/utils"
+	"strconv"
 	"strings"
 )
 
@@ -32,17 +28,34 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, "Content Type :multipart/form-data")
 		return
 	}
+
+	//Extraire les données
 	data := PostRequest{}
+	data.Title = r.FormValue("title")
+	data.Content = r.FormValue("content")
+	state, err := strconv.Atoi(r.FormValue("state"))
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "invalid state")
+		return
+	}
+	data.State = state
+	for _, user := range r.Form["users"] {
+		id, err := strconv.Atoi(user)
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, "invalid user id")
+			return
+		}
+
+		data.Users = append(data.Users, id)
+	}
+
 	file, header, err := r.FormFile("myImage")
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := json.NewDecoder(r.Body).Decode(&data); err != nil {
-		httputil.Error(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	imagePath, err := h.ValidateInputCreatePost(ctx, data, file, header)
+	defer file.Close()
+	imagePath, err := h.svc.ValidateInputCreatePost(ctx, data, file, header)
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
@@ -55,66 +68,24 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		Image:   imagePath,
 		State:   data.State,
 	}
-	if postId, err := h.svc.repo.InsertPost(ctx, &post); err != nil {
-		post.Id = int(postId)
-		err = storage.DeleteImage(imagePath)
-		httputil.Error(w, http.StatusInternalServerError, err.Error())
-		return
-	}
-	if err := h.HandlePostAllowedUsers(ctx, post, data.users); err != nil {
-		h.svc.repo.DeletePostById(ctx, post.Id) //CHECK
-		httputil.Error(w, http.StatusBadRequest, err.Error())
-		return
-	}
 
-}
-
-func (h *Handler) HandlePostAllowedUsers(ctx context.Context, post Post, users []int) error {
-	currentUserId := ctx.Value(utils.UserIdContextKey).(int)
-	if post.State == 2 {
-		if len(users) == 0 {
-			return errors.New("users is required for Private Post at least One User!!")
+	if data.State == 2 {
+		if len(data.Users) == 0 {
+			httputil.Error(w, http.StatusBadRequest, "u must choose at Least One user")
+			return
 		}
-		for _, userId := range users {
-			isFollowing, err := h.svc.userRepo.IsFollowing(ctx, currentUserId, userId)
-			if err != nil {
-				return err
-			}
-			if !isFollowing {
-				return errors.New("This User is Not in Section Followers")
-			}
-			row := PostAllowedUsers{
-				postId: post.Id,
-				userId: currentUserId,
-			}
-			if _, err := h.svc.repo.InsertPostAllowedUsers(ctx, &row); err != nil {
-				return err
-			}
+		if err := h.svc.repo.TransactionPostAllowedUsers(ctx, &post, data.Users); err != nil {
+			storage.DeleteImage(imagePath)
+			httputil.Error(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
+	} else {
+		if _, err := h.svc.repo.InsertPost(ctx, &post); err != nil {
+			storage.DeleteImage(imagePath)
+			httputil.Error(w, http.StatusInternalServerError, err.Error())
+			return
 		}
 	}
-	return nil
-}
-
-func (h *Handler) ValidateInputCreatePost(ctx context.Context, data PostRequest, file multipart.File, header *multipart.FileHeader) (string, error) {
-	data.Title = strings.TrimSpace(data.Title)
-	data.Content = strings.TrimSpace(data.Content)
-
-	if strings.TrimSpace(data.Title) == "" || strings.TrimSpace(data.Content) == "" {
-		return "", errors.New("fields is required")
-	}
-	if len(data.Title) > 100 {
-		return "", errors.New("Title must not exceed 100 characters")
-	}
-	if len(data.Content) > 3000 {
-		return "", errors.New("Content must not exceed 100 characters")
-	}
-	imageExtension, ok := ctx.Value(utils.UploadContextKey).(string)
-	if !ok {
-		return "", users.ErrMissingUploadContext
-	}
-	imagePath, err := storage.SaveImage(file, header, imageExtension, "posts")
-	if err != nil {
-		return "", err
-	}
-	return imagePath, nil
+	httputil.JSON(w, http.StatusOK, "Post Created Succeffly")
 }
