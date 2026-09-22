@@ -146,7 +146,7 @@ func (r *Repository) ListMyGroups(ctx context.Context, userID int64) ([]Group, e
 	}
 	defer rows.Close()
 
-	var groups []Group
+	groups := make([]Group, 0)
 	for rows.Next() {
 		var group Group
 		if err := rows.Scan(

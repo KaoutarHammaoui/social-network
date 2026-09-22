@@ -1,12 +1,16 @@
 import Link from "next/link";
 import GroupSearch from "./searchForm";
 
-export default function GroupsSidebar() {
+export default function GroupsSidebar({ onCreateGroup }) {
     return (
         <aside>
             <h2>Groups</h2>
 
             <GroupSearch />
+
+            <button onClick={onCreateGroup}>
+                Create Group
+            </button>
 
             <h3>Discover</h3>
 

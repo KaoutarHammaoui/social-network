@@ -1,14 +1,14 @@
-import GroupsSidebar from "@/components/groups/GroupsSidebar";
-import GroupsList from "@/components/groups/GroupsList";
+import GroupsPageContent from "@/components/groups/GroupsPageContent";
 import { getGroups } from "@/lib/api/server/users";
 
 export default async function GroupsPage({ searchParams }) {
     const params = await searchParams
+
     const search = params.search || ""
     const mine = params.mine === "true"
 
     try {
-        const response = await getGroups(search , mine)
+        const response = await getGroups(search, mine)
 
         if (!response.ok) {
             console.error(`Failed to fetch groups. Status: ${response.status}`);
@@ -21,28 +21,14 @@ export default async function GroupsPage({ searchParams }) {
             );
         }
 
-        const data = await response.json()
-
-        if (data.length === 0) {
-            return (
-                <main className="groups-page">
-                    <GroupsSidebar />
-
-                    {search ? (
-                        <p>No results for "{search}".</p>
-                    ) : (
-                        <p>No groups yet.</p>
-                    )}
-                </main>
-            );
-        }
+        const groups = await response.json()
 
         return (
-            <main className="groups-page">
-                <GroupsSidebar />
-                <GroupsList groups={data} />
-            </main>
-        );
+            <GroupsPageContent
+                groups={groups}
+                search={search}
+            />
+        )
 
     } catch (error) {
         console.error("groupsList Error:", error);
