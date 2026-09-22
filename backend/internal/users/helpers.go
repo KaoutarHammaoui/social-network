@@ -122,7 +122,7 @@ func IsValidAboutMe(aboutMe string) bool {
 func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 
 	switch err {
-		//Unauthorized
+	//Unauthorized
 	case ErrUnauthorized:
 		httpStatus = http.StatusUnauthorized
 
@@ -145,7 +145,7 @@ func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 		//Conflict
 	case ErrAlreadyFollowing:
 		httpStatus = http.StatusConflict
-	
+
 	case ErrFollowRequestPending:
 		httpStatus = http.StatusConflict
 
@@ -164,8 +164,8 @@ func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 		httpStatus = http.StatusInternalServerError
 
 	}
-	
-	errMsg=err.Error()
+
+	errMsg = err.Error()
 
 	return httpStatus, errMsg
 }
