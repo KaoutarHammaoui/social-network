@@ -4,7 +4,7 @@ export default function Error({ error, reset }) {
     return (
         <div>
             <h2>Something went wrong.</h2>
-            <p>{ error.message}</p>
+            <p>{ error.message || "An unexpected error occurred."}</p>
 
             <button onClick={() => reset()}>
                 Try again

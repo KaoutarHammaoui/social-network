@@ -4,24 +4,23 @@ import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProfileInfo from "@/components/profile/ProfileInfo";
 import ProfileStats from "@/components/profile/ProfileStats";
 import { getProfile } from "@/lib/api/server/users";
+import { notFound } from "next/navigation";
 
 export default async function ProfilePage({ params }) {
     const { id } = await params;
 
-    try {
         const response = await getProfile(id);
 
+        if (response.status==404) {
+            notFound();
+        }
+
         if (!response.ok) {
-            console.error(`Failed to fetch profile. Status: ${response.status}`);
-            console.log(response);
-            const error = await response.json();
-            console.log("error: ",error.error);
+            const error = await response.json().catch(() => ({}));
+
+            const errMessage= error.error || `${response.status}: unable to fetch profile`
+            throw new Error(errMessage)
             
-            return (
-                <main className="profile-page">
-                    <p>Unable to load profile ({error.error}).</p>
-                </main>
-            );
         }
 
         const data = await response.json();
@@ -30,11 +29,7 @@ export default async function ProfilePage({ params }) {
         
 
         if (!user) {
-            return (
-                <main className="profile-page">
-                    <p>Profile not found.</p>
-                </main>
-            );
+            notFound();
         }
 
         return (
@@ -46,15 +41,4 @@ export default async function ProfilePage({ params }) {
                 <FollowingList followings={user.followings}/>
             </main>
         );
-
-    } catch (error) {
-        console.error("ProfilePage Error:", error);
-        const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred.";
-
-        return (
-            <main className="profile-page">
-                <p>Error: {errorMessage}</p>
-            </main>
-        );
-    }
 }

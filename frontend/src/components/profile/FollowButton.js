@@ -13,6 +13,7 @@ import { useAuth } from "../AuthProvider";
 export default function FollowButton({ profile }) {
     const [relation, setRelation] = useState(profile.relation);
     const [loading, setLoading] = useState(false);
+    const [hovering,setHovering]=useState(false)
     const { user } = useAuth();
     
     if (!user) {
@@ -158,17 +159,51 @@ export default function FollowButton({ profile }) {
                         Reject
                     </button>
                 </div>
-                <button onClick={handleUnfollow} disabled={loading}>
-                    {loading? "...":"Unfollow"}
+                <button
+                    onClick={handleUnfollow}
+                    disabled={loading}
+                    onMouseEnter={()=>{setHovering(true)}}
+                    onMouseLeave={()=>{setHovering(false)}}
+                >
+                    {loading? "...":hovering?"Unfollow":"Following"}
                 </button>
             </div>
         )
     }
     if (relation.following) {
         return (
-            <button onClick={handleUnfollow} disabled={loading}>
-                {loading? "...":"Unfollow"}
+            <button
+                onClick={handleUnfollow}
+                disabled={loading}
+                onMouseEnter={()=>{setHovering(true)}}
+                onMouseLeave={()=>{setHovering(false)}}
+            >
+                {loading? "...":hovering?"Unfollow":"Following"}
             </button>
+        )
+    }
+
+    if (relation.follow_request_sent && relation.follow_request_received) {
+        return (
+            <div>
+                <div>
+                    <button onClick={handleAcceptRequest} disabled={loading}>
+                        Accept
+                    </button>
+                    <button onClick={handleDeclineRequest} disabled={loading}>
+                        Reject
+                    </button>
+                </div>
+                <button
+                    onClick={handleCancelRequest}
+                    disabled={loading}
+                    onMouseEnter={()=>{setHovering(true)}}
+                    onMouseLeave={()=>{setHovering(false)}}
+                >
+                    {loading?"...":hovering?"Cancel request":"Pending"}
+                </button>
+            </div>
+            
         )
     }
 
@@ -187,14 +222,22 @@ export default function FollowButton({ profile }) {
 
     if (relation.follow_request_sent) {
         return (
-            <button onClick={handleCancelRequest} disabled={loading}>
-                {loading?"...":"Cancel request"}
+            <button
+                onClick={handleCancelRequest}
+                disabled={loading}
+                onMouseEnter={()=>{setHovering(true)}}
+                onMouseLeave={()=>{setHovering(false)}}
+            >
+                {loading?"...":hovering?"Cancel request":"Pending"}
             </button>
         )
     }
     return (
         <div>
-            <button onClick={handleFollow} disabled={loading}>
+            <button
+                onClick={handleFollow}
+                disabled={loading}
+            >
                 {loading?"...":"Follow"}
             </button>
         </div>
