@@ -4,12 +4,12 @@ import "mime/multipart"
 
 // Group mirrors the groups table
 type Group struct {
-	ID          int64  `json:"id"`
-	CreatorID   int64  `json:"creatorId"`
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	CreatedAt   int64  `json:"createdAt"`
-	IsMember	bool	`json:"isMember"`
+	ID               int64  `json:"id"`
+	CreatorID        int64  `json:"creatorId"`
+	Title            string `json:"title"`
+	Description      string `json:"description"`
+	CreatedAt        int64  `json:"createdAt"`
+	MembershipStatus string `json:"membershipStatus"`
 }
 
 // CreateGroupRequest is the request body for creating a group.
@@ -53,7 +53,7 @@ type GroupPost struct {
 	ID        int64  `json:"id"`
 	GroupID   int64  `json:"groupId"`
 	AuthorID  int64  `json:"authorId"`
-	Title	  string `json:"title"`
+	Title     string `json:"title"`
 	Content   string `json:"content"`
 	ImagePath string `json:"imagePath"`
 	CreatedAt int64  `json:"createdAt"`
@@ -61,7 +61,7 @@ type GroupPost struct {
 
 // CreateGroupPostRequest is the request body for creating a group post.
 type CreateGroupPostRequest struct {
-	Title	string
+	Title   string
 	Content string
 
 	Image       multipart.File

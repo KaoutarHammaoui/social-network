@@ -68,16 +68,28 @@ func (r *Repository) ListGroups(ctx context.Context, userID int64) ([]Group, err
 					g.title,
 					g.description,
 					g.created_at,
-					EXISTS(
-						SELECT 1
-						FROM group_members gm
-						WHERE gm.group_id = g.id
-						AND gm.user_id = ?
-					) AS is_member
-				FROM groups g
-				ORDER BY g.created_at DESC`
+					CASE
+						WHEN EXISTS (
+							SELECT 1
+							FROM group_members gm
+							WHERE gm.group_id = g.id
+							AND gm.user_id = ?
+						) THEN 'member'
 
-	rows, err := r.db.QueryContext(ctx, query, userID)
+						WHEN EXISTS (
+							SELECT 1
+							FROM group_requests gr
+							WHERE gr.group_id = g.id
+							AND gr.user_id = ?
+							AND gr.status = 'pending'
+						) THEN 'pending'
+						ELSE 'none'
+					END AS membership_status
+
+			FROM groups g
+			ORDER BY g.created_at DESC`
+
+	rows, err := r.db.QueryContext(ctx, query, userID, userID)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list groups: %w", err)
 	}
@@ -93,7 +105,7 @@ func (r *Repository) ListGroups(ctx context.Context, userID int64) ([]Group, err
 			&group.Title,
 			&group.Description,
 			&group.CreatedAt,
-			&group.IsMember,
+			&group.MembershipStatus,
 		)
 
 		if err != nil {
@@ -117,17 +129,29 @@ func (r *Repository) SearchGroups(ctx context.Context, search string, userID int
 				g.title,
 				g.description,
 				g.created_at,
-				EXISTS(
-					SELECT 1
-					FROM group_members gm
-					WHERE gm.group_id = g.id
-					AND gm.user_id = ?
-				) AS is_member
-				FROM groups g
-				WHERE g.title LIKE ?
-				ORDER BY g.created_at DESC`
+				CASE
+					WHEN EXISTS (
+						SELECT 1
+						FROM group_members gm
+						WHERE gm.group_id = g.id
+						AND gm.user_id = ?
+					) THEN 'member'
 
-	rows, err := r.db.QueryContext(ctx, query, userID, search+"%")
+					WHEN EXISTS (
+						SELECT 1
+						FROM join_requests jr
+						WHERE jr.group_id = g.id
+						AND jr.user_id = ?
+						AND jr.status = 'pending'
+					) THEN 'pending'
+
+					ELSE 'none'
+				END AS membership_status
+			FROM groups g
+			WHERE g.title LIKE ?
+			ORDER BY g.created_at DESC`
+
+	rows, err := r.db.QueryContext(ctx, query, userID, userID, search+"%")
 	if err != nil {
 		return nil, fmt.Errorf("groups: search groups: %w", err)
 	}
@@ -143,7 +167,7 @@ func (r *Repository) SearchGroups(ctx context.Context, search string, userID int
 			&group.Title,
 			&group.Description,
 			&group.CreatedAt,
-			&group.IsMember,
+			&group.MembershipStatus,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("groups: scan group: %w", err)
@@ -174,7 +198,7 @@ func (r *Repository) ListMyGroups(ctx context.Context, userID int64) ([]Group, e
 	groups := make([]Group, 0)
 	for rows.Next() {
 		var group Group
-		group.IsMember = true
+		group.MembershipStatus = "member"
 		if err := rows.Scan(
 			&group.ID,
 			&group.CreatorID,

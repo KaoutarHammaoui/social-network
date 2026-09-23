@@ -47,3 +47,9 @@ export async function createGroup(title,description) {
             })
         })
 }
+
+export async function requestToJoin(groupId) {
+    return apiFetch(`/api/groups/${groupId}/requests`, {
+        method: "POST",
+    });
+}
