@@ -9,6 +9,7 @@ type Group struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	CreatedAt   int64  `json:"createdAt"`
+	IsMember	bool	`json:"isMember"`
 }
 
 // CreateGroupRequest is the request body for creating a group.

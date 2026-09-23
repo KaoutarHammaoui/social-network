@@ -67,10 +67,10 @@ func (s *Service) ListGroups(ctx context.Context,  search string, mine bool) ([]
     }
 
     if search == "" {
-        return s.repo.ListGroups(ctx)
+        return s.repo.ListGroups(ctx,userID)
     }
 
-    return s.repo.SearchGroups(ctx, search)
+    return s.repo.SearchGroups(ctx, search,userID)
 }
 
 func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error) {

@@ -61,18 +61,29 @@ func (r *Repository) GroupExists(title string) (bool, error) {
 	return existing, nil
 }
 
-func (r *Repository) ListGroups(ctx context.Context) ([]Group, error) {
-	query := `SELECT id, creator_id, title, description, created_at
-			FROM groups
-			ORDER BY created_at DESC`
+func (r *Repository) ListGroups(ctx context.Context, userID int64) ([]Group, error) {
+	query := `SELECT
+					g.id,
+					g.creator_id,
+					g.title,
+					g.description,
+					g.created_at,
+					EXISTS(
+						SELECT 1
+						FROM group_members gm
+						WHERE gm.group_id = g.id
+						AND gm.user_id = ?
+					) AS is_member
+				FROM groups g
+				ORDER BY g.created_at DESC`
 
-	rows, err := r.db.QueryContext(ctx, query)
+	rows, err := r.db.QueryContext(ctx, query, userID)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list groups: %w", err)
 	}
 	defer rows.Close()
 
-	groups := make([]Group,0)
+	groups := make([]Group, 0)
 
 	for rows.Next() {
 		var group Group
@@ -82,10 +93,13 @@ func (r *Repository) ListGroups(ctx context.Context) ([]Group, error) {
 			&group.Title,
 			&group.Description,
 			&group.CreatedAt,
+			&group.IsMember,
 		)
+
 		if err != nil {
 			return nil, fmt.Errorf("groups: scan group: %w", err)
 		}
+
 		groups = append(groups, group)
 	}
 
@@ -96,19 +110,30 @@ func (r *Repository) ListGroups(ctx context.Context) ([]Group, error) {
 	return groups, nil
 }
 
-func (r *Repository) SearchGroups(ctx context.Context, search string) ([]Group, error) {
-	query := `SELECT id, creator_id, title, description, created_at
-			FROM groups
-			WHERE title LIKE ?
-			ORDER BY created_at DESC`
+func (r *Repository) SearchGroups(ctx context.Context, search string, userID int64) ([]Group, error) {
+	query := `SELECT
+				g.id,
+				g.creator_id,
+				g.title,
+				g.description,
+				g.created_at,
+				EXISTS(
+					SELECT 1
+					FROM group_members gm
+					WHERE gm.group_id = g.id
+					AND gm.user_id = ?
+				) AS is_member
+				FROM groups g
+				WHERE g.title LIKE ?
+				ORDER BY g.created_at DESC`
 
-	rows, err := r.db.QueryContext(ctx, query, search+"%")
+	rows, err := r.db.QueryContext(ctx, query, userID, search+"%")
 	if err != nil {
 		return nil, fmt.Errorf("groups: search groups: %w", err)
 	}
 	defer rows.Close()
 
-	groups := make([]Group,0)
+	groups := make([]Group, 0)
 	for rows.Next() {
 		var group Group
 
@@ -118,11 +143,11 @@ func (r *Repository) SearchGroups(ctx context.Context, search string) ([]Group, 
 			&group.Title,
 			&group.Description,
 			&group.CreatedAt,
+			&group.IsMember,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("groups: scan group: %w", err)
 		}
-
 		groups = append(groups, group)
 	}
 
@@ -149,6 +174,7 @@ func (r *Repository) ListMyGroups(ctx context.Context, userID int64) ([]Group, e
 	groups := make([]Group, 0)
 	for rows.Next() {
 		var group Group
+		group.IsMember = true
 		if err := rows.Scan(
 			&group.ID,
 			&group.CreatorID,
@@ -163,6 +189,7 @@ func (r *Repository) ListMyGroups(ctx context.Context, userID int64) ([]Group, e
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("groups: iterate groups: %w", err)
 	}
+
 	return groups, nil
 }
 
