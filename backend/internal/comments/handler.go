@@ -1,7 +1,6 @@
 package comments
 
 import (
-	"database/sql"
 	"errors"
 	"net/http"
 	"social/pkg/httputil"
@@ -41,24 +40,35 @@ func (c *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	data.Content = r.FormValue("content")
 
 	file, header, err := r.FormFile("myImage")
-	if err != nil {
+
+	if err != nil && !errors.Is(err, http.ErrMissingFile) {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if !errors.Is(err, http.ErrMissingFile) {
+
+	}
 	defer file.Close()
-	imagePath, err := c.svc.ValidateInputCreateComment(ctx, data, file, *header)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			httputil.Error(w, http.StatusBadRequest, err.Error())
+
+	imagePath := ""
+	if err == nil {
+		defer file.Close()
+
+		imagePath, err = c.svc.ValidateInputCreateComment(ctx, data, file, *header)
+		if err != nil {
+			httputil.Error(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-		httputil.Error(w, http.StatusInternalServerError, err.Error())
+
+	}
+	if imagePath == "" && strings.TrimSpace(data.Content) == "" {
+		httputil.Error(w, http.StatusBadRequest, "A comment must contain at least either text content or an image")
 		return
 	}
 	if err := c.svc.CheckUserCommentPost(ctx, data.PostId); err != nil {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
-	} 
+	}
 	comment := Comment{
 		PostId:  data.PostId,
 		UserId:  ctx.Value(utils.UserIdContextKey).(int),
@@ -70,4 +80,34 @@ func (c *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+}
+
+func (c *Handler) GetCommentsByPostId(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	if r.Method != "GET" {
+		httputil.Error(w, http.StatusBadRequest, "Method Not Allowed")
+		return
+	}
+
+	nLimit := r.URL.Query().Get("limit")
+	limit, err := strconv.Atoi(nLimit)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
+		return
+	}
+	nOffset := r.URL.Query().Get("offset")
+	offset, err := strconv.Atoi(nOffset)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Ofsset ")
+		return
+	}
+	nId := r.PathValue("id")
+	postId, err := strconv.Atoi(nId)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number User Id")
+		return
+	}
+	comments, err := c.svc.repo.GetCommentsByIdPost(ctx, postId, limit, offset)
+
+	httputil.JSON(w, http.StatusOK, comments)
 }

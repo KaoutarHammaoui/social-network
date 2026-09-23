@@ -28,10 +28,8 @@ func NewCommentService(repo *CommentsRepository, postRepo *posts.PostRepository,
 func (c *CommentService) ValidateInputCreateComment(ctx context.Context, data CommentRequest, file multipart.File, header multipart.FileHeader) (string, error) {
 	data.Content = strings.TrimSpace(data.Content)
 
-	if strings.TrimSpace(data.Content) == "" {
-		return "", errors.New("fields is required")
-	}
-	if len(data.Content) > 1500 {
+
+	if  len(data.Content) > 1500 {
 		return "", errors.New("The content must not exceed 1,500 characters")
 	}
 	imageExtension, ok := ctx.Value(utils.UploadContextKey).(string)
@@ -43,6 +41,7 @@ func (c *CommentService) ValidateInputCreateComment(ctx context.Context, data Co
 		return "", err
 	}
 	return imagePath, nil
+
 }
 
 func (c *CommentService) CheckUserCommentPost(ctx context.Context, postId int) error {
