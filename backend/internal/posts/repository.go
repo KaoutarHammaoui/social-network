@@ -25,6 +25,26 @@ func (p *PostRepository) InsertPost(ctx context.Context, post *Post) (int64, err
 	return postId, nil
 }
 
+func (p *PostRepository) GetPostById(ctx context.Context, id int) (Post, error) {
+	post := Post{}
+	query := `SELECT id, userId, title, content, image, statePost FROM posts WHERE id = ?`
+	if err := p.db.QueryRowContext(ctx, query, id).Scan(&post.Id, &post.UserId, &post.Title, &post.Content, &post.Image, &post.State); err != nil {
+		return Post{}, err
+	}
+	return post, nil
+}
+func (p *PostRepository) CheckPostAllowedUsers(ctx context.Context, userId, postId int) (bool, error) {
+	count := 0
+	query := `SELECT COUNT(*) FROM post_allowed_users where userId = ? AND postId = ? `
+
+	if err := p.db.QueryRowContext(ctx, query, userId, postId).Scan(&count); err != nil {
+		return false, err
+	}
+	if count == 0 {return false, nil}
+	return true, nil
+
+
+}
 func (p *PostRepository) TransactionPostAllowedUsers(ctx context.Context, post *Post, users []int) error {
 	const qInsertPost = `INSERT INTO posts(userId, title, content, image, statePost) VALUES (?, ?, ?, ?, ?)`
 	const qInsertAllowedUser = `INSERT INTO post_allowed_users(postId, userId) VALUES (?, ?)`
