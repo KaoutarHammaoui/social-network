@@ -1,6 +1,7 @@
 package posts
 
 import (
+	"errors"
 	"net/http"
 	"social/pkg/httputil"
 	"social/pkg/storage"
@@ -50,15 +51,21 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	file, header, err := r.FormFile("myImage")
-	if err != nil {
+	if err != nil && !errors.Is(err, http.ErrMissingFile) {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	defer file.Close()
-	imagePath, err := h.svc.ValidateInputCreatePost(ctx, data, file, header)
-	if err != nil {
-		httputil.Error(w, http.StatusBadRequest, err.Error())
-		return
+
+	imagePath := ""
+	if err == nil {
+		defer file.Close()
+
+		imagePath, err = h.svc.ValidateInputCreatePost(ctx, data, file, header)
+		if err != nil {
+			httputil.Error(w, http.StatusInternalServerError, err.Error())
+			return
+		}
 	}
 
 	post := Post{
