@@ -61,7 +61,7 @@ func (r *Repository) GroupExists(title string) (bool, error) {
 	return existing, nil
 }
 
-func (r *Repository) ListGroups(ctx context.Context, userID int64) ([]Group, error) {
+func (r *Repository) ListGroups(ctx context.Context, userID int64, limit, offset int) ([]Group, error) {
 	query := `SELECT
 					g.id,
 					g.creator_id,
@@ -87,9 +87,10 @@ func (r *Repository) ListGroups(ctx context.Context, userID int64) ([]Group, err
 					END AS membership_status
 
 			FROM groups g
-			ORDER BY g.created_at DESC`
+			ORDER BY g.created_at DESC
+			LIMIT ? OFFSET ?`
 
-	rows, err := r.db.QueryContext(ctx, query, userID, userID)
+	rows, err := r.db.QueryContext(ctx, query, userID, userID, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list groups: %w", err)
 	}
@@ -122,7 +123,7 @@ func (r *Repository) ListGroups(ctx context.Context, userID int64) ([]Group, err
 	return groups, nil
 }
 
-func (r *Repository) SearchGroups(ctx context.Context, search string, userID int64) ([]Group, error) {
+func (r *Repository) SearchGroups(ctx context.Context, search string, userID int64, limit, offset int) ([]Group, error) {
 	query := `SELECT
 				g.id,
 				g.creator_id,
@@ -149,9 +150,10 @@ func (r *Repository) SearchGroups(ctx context.Context, search string, userID int
 				END AS membership_status
 			FROM groups g
 			WHERE g.title LIKE ?
-			ORDER BY g.created_at DESC`
+			ORDER BY g.created_at DESC
+			LIMIT ? OFFSET ?`
 
-	rows, err := r.db.QueryContext(ctx, query, userID, userID, search+"%")
+	rows, err := r.db.QueryContext(ctx, query, userID, userID, search+"%", limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: search groups: %w", err)
 	}
@@ -182,14 +184,15 @@ func (r *Repository) SearchGroups(ctx context.Context, search string, userID int
 	return groups, nil
 }
 
-func (r *Repository) ListMyGroups(ctx context.Context, userID int64) ([]Group, error) {
+func (r *Repository) ListMyGroups(ctx context.Context, userID int64, limit, offset int) ([]Group, error) {
 	query := `SELECT g.id, g.creator_id, g.title, g.description, g.created_at
 			FROM groups g
 			INNER JOIN group_members gm ON gm.group_id = g.id
 			WHERE gm.user_id = ?
-			ORDER BY g.created_at DESC`
+			ORDER BY g.created_at DESC
+			Limit ? offset ?`
 
-	rows, err := r.db.QueryContext(ctx, query, userID)
+	rows, err := r.db.QueryContext(ctx, query, userID, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list groups for user: %w", err)
 	}

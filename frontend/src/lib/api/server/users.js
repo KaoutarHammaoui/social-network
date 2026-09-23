@@ -4,8 +4,10 @@ export async function getProfile(userId) {
     return apiFetch(`/api/users/${userId}`)
 }
 
-export async function getGroups(search = "", mine = false) {
+export async function getGroups(search = "", mine = false, page = 1) {
     const params = new URLSearchParams();
+    
+    params.set("page", page)
 
     if (search) {
         params.set("search", search);

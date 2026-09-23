@@ -35,8 +35,9 @@ func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ListGroups(w http.ResponseWriter, r *http.Request) {
 	search := r.URL.Query().Get("search")
 	mine := r.URL.Query().Get("mine") == "true"
+	page := r.URL.Query().Get("page")
 
-	groups, err := h.svc.ListGroups(r.Context(), search, mine)
+	groups, err := h.svc.ListGroups(r.Context(), search, page, mine)
 	if err != nil {
 		writeServiceError(w, err)
 		return

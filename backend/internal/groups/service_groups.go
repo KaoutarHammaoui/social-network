@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"time"
 )
 
@@ -12,6 +13,7 @@ import (
 var (
 	ErrInvalidInput = errors.New("invalid input")
 	ErrForbidden    = errors.New("forbidden")
+	PageSize        = 5
 )
 
 type Service struct {
@@ -59,18 +61,25 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 	return group, nil
 }
 
-func (s *Service) ListGroups(ctx context.Context,  search string, mine bool) ([]Group, error) {
+func (s *Service) ListGroups(ctx context.Context, search, page string, mine bool) ([]Group, error) {
 	userID := userIDFromContext(ctx)
-	
-    if mine {
-        return s.repo.ListMyGroups(ctx, userID)
-    }
+	pageID, err := strconv.Atoi(page)
+	if err != nil {
+		return nil, fmt.Errorf("%w: page number Invalid ", ErrInvalidInput)
+	}
 
-    if search == "" {
-        return s.repo.ListGroups(ctx,userID)
-    }
+	limit := 11
+	offset := (pageID - 1) * PageSize
 
-    return s.repo.SearchGroups(ctx, search,userID)
+	if mine {
+		return s.repo.ListMyGroups(ctx, userID, limit, offset)
+	}
+
+	if search == "" {
+		return s.repo.ListGroups(ctx, userID, limit, offset)
+	}
+
+	return s.repo.SearchGroups(ctx, search, userID, limit, offset)
 }
 
 func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error) {

@@ -1,14 +1,17 @@
 import GroupsPageContent from "@/components/groups/GroupsPageContent";
 import { getGroups } from "@/lib/api/server/users";
+import Link from "next/link";
+
 
 export default async function GroupsPage({ searchParams }) {
     const params = await searchParams
 
     const search = params.search || ""
     const mine = params.mine === "true"
+    const page = Number(params.page) || 1
 
     try {
-        const response = await getGroups(search, mine)
+        const response = await getGroups(search, mine, page)
 
         if (!response.ok) {
             console.error(`Failed to fetch groups. Status: ${response.status}`);
@@ -22,12 +25,23 @@ export default async function GroupsPage({ searchParams }) {
         }
 
         const groups = await response.json()
+        const hasNext = groups.lenght > 10
+        const displayedGroups = groups.slice(0, 10)
 
         return (
-            <GroupsPageContent
-                groups={groups}
-                search={search}
-            />
+            <main>
+                <GroupsPageContent
+                    groups={groups}
+                    search={search}
+                />
+                <Link href={`/groups?page=${page - 1}`}>
+                    ← Previous
+                </Link>
+                <p>{page}</p>
+                <Link href={`/groups?page=${page + 1}`}>
+                    Next →
+                </Link>
+            </main>
         )
 
     } catch (error) {

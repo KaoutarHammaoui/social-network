@@ -38,6 +38,6 @@ type PostResponse struct {
 	NickName  string    `json:"nickName"`
 	FirstName string    `json:"firstName"`
 	LastName  string    `json:"lastName"`
-	Avatar    string    `json : "avatar"`
+	Avatar    string    `json :"avatar"`
 	CreatedAt time.Time `json:"CreatedAt"`
 }
