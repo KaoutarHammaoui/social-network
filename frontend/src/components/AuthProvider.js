@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useState, useEffect} from 'react';
-import { getCurrentUser } from '@/lib/api';
+import { getCurrentUser } from '@/lib/api/client/auth';
 
 const AuthContext = createContext(null);
 

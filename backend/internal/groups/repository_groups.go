@@ -96,6 +96,44 @@ func (r *Repository) ListGroups(ctx context.Context) ([]Group, error) {
 	return groups, nil
 }
 
+func (r *Repository) SearchGroups(ctx context.Context, search string) ([]Group, error) {
+	query := `SELECT id, creator_id, title, description, created_at
+			FROM groups
+			WHERE title LIKE ?
+			ORDER BY created_at DESC`
+
+	rows, err := r.db.QueryContext(ctx, query, search+"%")
+	if err != nil {
+		return nil, fmt.Errorf("groups: search groups: %w", err)
+	}
+	defer rows.Close()
+
+	var groups []Group
+
+	for rows.Next() {
+		var group Group
+
+		err := rows.Scan(
+			&group.ID,
+			&group.CreatorID,
+			&group.Title,
+			&group.Description,
+			&group.CreatedAt,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("groups: scan group: %w", err)
+		}
+
+		groups = append(groups, group)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("groups: iterate groups: %w", err)
+	}
+
+	return groups, nil
+}
+
 func (r *Repository) GetGroupByID(ctx context.Context, id int64) (*Group, error) {
 	query := `SELECT id, creator_id, title, description, created_at
 			FROM groups

@@ -16,7 +16,7 @@ type Service struct {
 }
 
 var (
-	//Authentication
+	// Authentication
 	ErrInvalidSession              = errors.New("invalid or expired session")
 	ErrUnauthorized                = errors.New("authentication required")
 	ErrInvalidIdentifierOrPassword = errors.New("invalid credentials")
@@ -130,7 +130,7 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 		DateOfBirth: dob,
 
 		AvatarURL: avatarUrl,
-		Nickname:  reg.Nickname,
+		Nickname:  &reg.Nickname,
 		Gender:    reg.Gender,
 		AboutMe:   reg.AboutMe,
 		IsPublic:  reg.IsPublic,
@@ -148,8 +148,8 @@ func (s *Service) Login(ctx context.Context, identifier, password string) (*Sess
 	if err != nil {
 		return nil, ErrDatabase
 	}
-	if user==nil {
-		return nil,ErrUserNotFound
+	if user == nil {
+		return nil, ErrUserNotFound
 	}
 
 	if !CheckPasswordHash(password, user.PasswordHash) {
@@ -188,36 +188,43 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	// get userID from context
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
 	if !ok {
+		log.Println("Erroooooooooooooooooooooooooor: no userId", ok)
 		return nil, ErrUnauthorized
 	}
 
 	// get profile from db
 	userProfile, err := s.repo.GetUserById(ctx, profileId)
 	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 	if userProfile == nil {
+		log.Println("Erroooooooooooooooooooooooooor: No user Profile")
 		return nil, ErrUserNotFound
 	}
 
 	// Relations
 	viewerFollowProfile, err := s.repo.IsFollowing(ctx, userId, profileId)
 	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
 	profileFollowViewer, err := s.repo.IsFollowing(ctx, profileId, userId)
 	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
 	sentRequest, err := s.repo.GetFollowRequest(ctx, userId, profileId)
 	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
 	receivedRequest, err := s.repo.GetFollowRequest(ctx, profileId, userId)
 	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
@@ -232,39 +239,49 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	isOwner := userId == profileId
 	canViewFullProfile := userProfile.IsPublic || isOwner || viewerFollowProfile
 
+	nickname := derefString(userProfile.Nickname)
 	// Basic Profile
 	profile := &ProfileResponse{
 		ID:        userProfile.ID,
 		FirstName: userProfile.FirstName,
 		LastName:  userProfile.LastName,
 		AvatarURL: userProfile.AvatarURL,
-		Nickname:  userProfile.Nickname,
+		Nickname:  nickname,
 		IsPublic:  userProfile.IsPublic,
+		AboutMe:   userProfile.AboutMe,
 		Relation:  relationship,
 	}
 
 	if !canViewFullProfile {
+		log.Println("Erroooooooooooooooooooooooooor: can not ViewFullProfile")
 		return profile, nil
 	}
 
 	profile.DateOfBirth = userProfile.DateOfBirth
-	profile.AboutMe = userProfile.AboutMe
 	profile.Gender = userProfile.Gender
-	profile.Email = userProfile.Email
+	profile.CreatedAt = userProfile.CreatedAt
 
 	//===== Following + followers
 	followers, err := s.repo.GetFollowers(ctx, profileId)
 	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
 	followings, err := s.repo.GetFollowing(ctx, profileId)
 	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
 	profile.Followers = followers
 	profile.Followings = followings
+
+	if !isOwner {
+		return profile, nil
+	}
+	// Only owner can see it.
+	profile.Email = userProfile.Email
 
 	return profile, nil
 }
@@ -331,8 +348,8 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 			errors["email"] = "email already exists"
 		}
 	}
-
-	if user.Nickname != "" && user.Nickname != existingUser.Nickname {
+	nickname := derefString(existingUser.Nickname)
+	if user.Nickname != "" && user.Nickname != nickname {
 		exist, err := s.repo.NicknameExists(ctx, user.Nickname)
 		if err != nil {
 			return nil, ErrDatabase
@@ -357,7 +374,7 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 		existingUser.LastName = user.LastName
 	}
 	if user.Nickname != "" {
-		existingUser.Nickname = user.Nickname
+		existingUser.Nickname = &user.Nickname
 	}
 	if user.Gender != "" {
 		existingUser.Gender = user.Gender
@@ -408,59 +425,60 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	return nil, nil
 }
 
-func (s *Service) FollowUser(ctx context.Context, followingId int) error {
+func (s *Service) FollowUser(ctx context.Context, followingId int) (string, error) {
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
 	if !ok {
-		return ErrUnauthorized
+		return "", ErrUnauthorized
 	}
 
 	// check following is not User
 	if userId == followingId {
-		return ErrSelfFollowNotAllowed
+		return "", ErrSelfFollowNotAllowed
 	}
 
 	// check following exist
 	following, err := s.repo.GetUserById(ctx, followingId)
 	if err != nil {
-		return ErrDatabase
+		return "", ErrDatabase
 	}
 	if following == nil {
-		return ErrUserNotFound
+		return "", ErrUserNotFound
 	}
 
-	//Check user does not follow Profile
+	// Check user does not follow Profile
 	follows, err := s.repo.IsFollowing(ctx, userId, followingId)
 	if err != nil {
-		return ErrDatabase
+		return "", ErrDatabase
 	}
 
 	if follows {
-		return ErrAlreadyFollowing
+		return "", ErrAlreadyFollowing
 	}
 
 	// check no pending request
 	previousRequest, err := s.repo.GetFollowRequest(ctx, userId, followingId)
 	if err != nil {
-		return ErrDatabase
+		return "", ErrDatabase
 	}
 	if previousRequest != nil {
-		return ErrFollowRequestPending
+		return "", ErrFollowRequestPending
 	}
 
+	action := ""
 	// if public add directly
 	if following.IsPublic {
-
+		action = "following"
 		if err = s.repo.CreateFollow(ctx, userId, followingId); err != nil {
-			return ErrDatabase
+			return "", ErrDatabase
 		}
 
 	} else {
-
+		action = "requested"
 		if err = s.repo.CreateFollowRequest(ctx, userId, followingId); err != nil {
-			return ErrDatabase
+			return "", ErrDatabase
 		}
 	}
-	return nil
+	return action, nil
 }
 
 func (s *Service) UnfollowUser(ctx context.Context, followingId int) error {

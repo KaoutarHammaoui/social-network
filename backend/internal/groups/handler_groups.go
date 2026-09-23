@@ -33,7 +33,8 @@ func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 
 // ListGroups handles GET /api/groups.
 func (h *Handler) ListGroups(w http.ResponseWriter, r *http.Request) {
-	groups, err := h.svc.ListGroups(r.Context())
+	search := r.URL.Query().Get("search")
+	groups, err := h.svc.ListGroups(r.Context(), search)
 	if err != nil {
 		writeServiceError(w, err)
 		return

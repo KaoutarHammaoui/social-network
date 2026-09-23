@@ -57,6 +57,10 @@ func (s *Service) ListMyInvitations(ctx context.Context) ([]Invitation, error) {
 	return s.repo.ListInvitationsForUser(ctx, userIDFromContext(ctx))
 }
 
+func (s *Service) ListMyGroups(ctx context.Context) ([]Group, error) {
+	return s.repo.ListMyGroups(ctx, userIDFromContext(ctx))
+}
+
 func (s *Service) AcceptInvitation(ctx context.Context, invitationID int64) error {
 	inv, err := s.repo.GetInvitationByID(ctx, invitationID)
 	if err != nil {

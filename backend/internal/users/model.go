@@ -15,7 +15,7 @@ type User struct {
 	DateOfBirth time.Time `json:"date_of_birth"`
 
 	AvatarURL string    `json:"avatar_url"`
-	Nickname  string    `json:"nickname"`
+	Nickname  *string    `json:"nickname"`//
 	Gender    string    `json:"gender"`
 	AboutMe   string    `json:"about_me"`
 	IsPublic  bool      `json:"is_public"`
@@ -28,7 +28,7 @@ type UserBasic struct {
 	FirstName string `json:"first_name"`
 	LastName  string `json:"last_name"`
 
-	AvatarURL string `json:"avatar_url"`
+	AvatarURL string `json:"avatar"`
 	Nickname  string `json:"nickname"`
 }
 
