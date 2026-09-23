@@ -10,8 +10,8 @@ import (
 )
 
 var (
-	titleRegex = regexp.MustCompile(`^[a-zA-Z0-9 ]{1,64}$`)
-	descRegex  = regexp.MustCompile(`^[a-zA-A0-9\s.,!?\-_@&():;"'+=]{1,200}$`)
+	titleRegex = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,63}$`)
+	descRegex  = regexp.MustCompile(`^[a-zA-Z0-9\s.,!?\-_@&():;"'+=]{1,200}$`)
 )
 
 // userIDFromContext reads the authenticated user id set by AuthMiddleware.
