@@ -34,3 +34,16 @@ export async function cancelFollowRequest(userId) {
         { method: "Delete" }
     );
 }
+
+export async function createGroup(title,description) {
+    return apiFetch("/api/groups",{
+            method: "POST",
+            headers:{
+                "Content-Type" : "application/json",
+            },
+            body: JSON.stringify({
+                title,
+                description
+            })
+        })
+}
