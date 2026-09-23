@@ -38,7 +38,9 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	req.AboutMe = strings.TrimSpace(r.FormValue("about_me"))
 
 	req.Password = r.FormValue("password")
-	req.IsPublic = r.FormValue("is_public") == "true"
+
+	val := strings.TrimSpace(r.FormValue("is_public"))
+	req.IsPublic = val == "on" || val == "true" || val == "1"
 
 	avatar, avatarHeader, err := r.FormFile("myImage")
 
@@ -137,6 +139,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		Path:     "/",
 		Expires:  session.ExpiresAt,
 		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
 	})
 
 	httputil.JSON(w, http.StatusOK, map[string]any{
@@ -203,6 +206,9 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	updateReq.Password = r.FormValue("password")
 	updateReq.IsPublic = r.FormValue("is_public") == "true"
 
+	val := strings.TrimSpace(r.FormValue("is_public"))
+	updateReq.IsPublic = val == "on" || val == "true" || val == "1"
+
 	avatar, avatarHeader, err := r.FormFile("myImage")
 	if err != nil && err != http.ErrMissingFile {
 		httputil.Error(w, http.StatusBadRequest, "failed to read avatar file")
@@ -241,7 +247,7 @@ func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = h.svc.FollowUser(r.Context(), profileID)
+	action, err := h.svc.FollowUser(r.Context(), profileID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to follow user: "+msg)
@@ -249,7 +255,8 @@ func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httputil.JSON(w, http.StatusOK, map[string]any{
-		"message": "user followed successfully",
+		"message": "follow action successful",
+		"action":  action,
 	})
 }
 

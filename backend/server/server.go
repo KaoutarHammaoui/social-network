@@ -13,7 +13,7 @@ import (
 	"social/pkg/httputil"
 )
 
-func NewServer(db *sql.DB) *http.ServeMux {
+func NewServer(db *sql.DB) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
@@ -29,12 +29,13 @@ func NewServer(db *sql.DB) *http.ServeMux {
 		return mid.AuthMiddleware(authSvc, next)
 	}
 
+
 	groups.RegisterRoutes(mux, db, auth)
 	// auth.RegisterRoutes(mux, db)
 	users.RegisterRoutes(mux, db)
-	posts.RegisterRoutes(mux, db)
+	posts.RegisterRoutes(mux, db) ///*Part : Posts => otalhaou*/
 	chat.RegisterRoutes(mux, db)
 	notifications.RegisterRoutes(mux, db)
 
-	return mux
+	return mid.CORSMiddleware(mux)
 }
