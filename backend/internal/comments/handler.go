@@ -81,3 +81,33 @@ func (c *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 }
+
+func (c *Handler) GetCommentsByPostId(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	if r.Method != "GET" {
+		httputil.Error(w, http.StatusBadRequest, "Method Not Allowed")
+		return
+	}
+
+	nLimit := r.URL.Query().Get("limit")
+	limit, err := strconv.Atoi(nLimit)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
+		return
+	}
+	nOffset := r.URL.Query().Get("offset")
+	offset, err := strconv.Atoi(nOffset)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Ofsset ")
+		return
+	}
+	nId := r.PathValue("id")
+	postId, err := strconv.Atoi(nId)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number User Id")
+		return
+	}
+	comments, err := c.svc.repo.GetCommentsByIdPost(ctx, postId, limit, offset)
+
+	httputil.JSON(w, http.StatusOK, comments)
+}

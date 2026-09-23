@@ -145,7 +145,7 @@ func (h *Handler) GetPostsFeed(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
 		return
 	}
-	nOffset := r.URL.Query().Get("limit")
+	nOffset := r.URL.Query().Get("offset")
 	offset, err := strconv.Atoi(nOffset)
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, "Invalid number Ofsset ")
