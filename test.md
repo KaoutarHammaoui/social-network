@@ -30,3 +30,5 @@ Donc le package  d GO qui creer le contexrt c est une interface
                      ↓
               opérations
               informées
+
+              /**

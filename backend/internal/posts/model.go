@@ -27,3 +27,17 @@ type PostAllowedUsers struct {
 	userId    int
 	createdAt time.Time
 }
+
+type PostResponse struct {
+	Id        int       `json:"id"`
+	Title     string    `json:"title"`
+	Content   string    `json:"content"`
+	State     int       `json:"state"`
+	Image     string    `json:"image"`
+	UserId    int       `json:"UserId"`
+	NickName  string    `json:"nickName"`
+	FirstName string    `json:"firstName"`
+	LastName  string    `json:"lastName"`
+	Avatar    string    `json : "avatar"`
+	CreatedAt time.Time `json:"CreatedAt"`
+}
