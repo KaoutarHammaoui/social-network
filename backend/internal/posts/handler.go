@@ -96,3 +96,63 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	httputil.JSON(w, http.StatusOK, "Post Created Succeffly")
 }
+
+func (h *Handler) GetPostsByUserId(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	if r.Method != "GET" {
+		httputil.Error(w, http.StatusBadRequest, "Method Not Allowed")
+		return
+	}
+
+	nLimit := r.URL.Query().Get("limit")
+	limit, err := strconv.Atoi(nLimit)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
+		return
+	}
+	nOffset := r.URL.Query().Get("offset")
+	offset, err := strconv.Atoi(nOffset)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Ofsset ")
+		return
+	}
+	nId := r.PathValue("id")
+	userId, err := strconv.Atoi(nId)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number User Id")
+		return
+	}
+
+	posts, err := h.svc.repo.GetPostsByUserId(ctx, userId, limit, offset)
+
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	httputil.JSON(w, http.StatusOK, posts)
+}
+
+func (h *Handler) GetPostsFeed(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	if r.Method != "GET" {
+		httputil.Error(w, http.StatusBadRequest, "Method Not Allowed")
+		return
+	}
+
+	nLimit := r.URL.Query().Get("limit")
+	limit, err := strconv.Atoi(nLimit)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
+		return
+	}
+	nOffset := r.URL.Query().Get("limit")
+	offset, err := strconv.Atoi(nOffset)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Ofsset ")
+		return
+	}
+
+	posts, err := h.svc.repo.GetALlowedPostsUser(ctx, ctx.Value(utils.UserIdContextKey).(int), limit, offset)
+
+	httputil.JSON(w, http.StatusOK, posts)
+}
