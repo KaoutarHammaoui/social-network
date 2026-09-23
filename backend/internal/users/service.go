@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"strconv"
+	"strings"
 	"time"
 
 	"social/pkg/storage"
@@ -78,7 +79,8 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 	}
 
 	// DB conflict
-	exist, err := s.repo.EmailExists(ctx, reg.Email)
+	lowerEmail:=strings.ToLower(reg.Email)
+	exist, err := s.repo.EmailExists(ctx, lowerEmail)
 	if err != nil {
 		return nil, ErrDatabase
 	}
@@ -86,8 +88,9 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 		errors["email"] = "email already exists"
 	}
 
-	if reg.Nickname != "" {
-		exist, err := s.repo.NicknameExists(ctx, reg.Nickname)
+	lowerNickname:=strings.ToLower(reg.Nickname)
+	if lowerNickname != "" {
+		exist, err := s.repo.NicknameExists(ctx, lowerNickname)
 		if err != nil {
 			return nil, ErrDatabase
 		}
@@ -119,10 +122,10 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 			return nil, err
 		}
 	}
-
+	
 	// Create User
 	err = s.repo.CreateUser(ctx, &User{
-		Email:        reg.Email,
+		Email:        lowerEmail,
 		PasswordHash: passwordHash,
 
 		FirstName:   reg.FirstName,
@@ -130,8 +133,8 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 		DateOfBirth: dob,
 
 		AvatarURL: avatarUrl,
-		Nickname:  &reg.Nickname,
-		Gender:    reg.Gender,
+		Nickname:  &lowerNickname,
+		Gender:    strings.ToLower(reg.Gender),
 		AboutMe:   reg.AboutMe,
 		IsPublic:  reg.IsPublic,
 	})
@@ -320,7 +323,10 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	}
 	if user.Gender != "" && !IsValidGender(user.Gender) {
 		errors["gender"] = "invalid gender format"
+	}else if (user.Gender != "" && (existingUser.Gender=="male" || existingUser.Gender=="female" )) {
+		errors["gender"] = "you can not change your gender"
 	}
+
 
 	var dob time.Time
 	if user.DateOfBirth != "" {
@@ -339,8 +345,9 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	}
 
 	// Check DB for Uniqueness
-	if user.Email != "" && user.Email != existingUser.Email {
-		exist, err := s.repo.EmailExists(ctx, user.Email)
+	lowerEmail:=strings.ToLower(user.Email)
+	if lowerEmail != "" &&  lowerEmail!= existingUser.Email {
+		exist, err := s.repo.EmailExists(ctx, lowerEmail)
 		if err != nil {
 			return nil, ErrDatabase
 		}
@@ -348,9 +355,12 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 			errors["email"] = "email already exists"
 		}
 	}
-	nickname := derefString(existingUser.Nickname)
-	if user.Nickname != "" && user.Nickname != nickname {
-		exist, err := s.repo.NicknameExists(ctx, user.Nickname)
+	
+	prevNickname := derefString(existingUser.Nickname)
+
+	lowerNickname:=strings.ToLower(user.Nickname)
+	if lowerNickname != "" && prevNickname != lowerNickname {
+		exist, err := s.repo.NicknameExists(ctx, lowerNickname)
 		if err != nil {
 			return nil, ErrDatabase
 		}
@@ -363,9 +373,10 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 		return errors, nil
 	}
 
+
 	// apply changes
 	if user.Email != "" {
-		existingUser.Email = user.Email
+		existingUser.Email = lowerEmail
 	}
 	if user.FirstName != "" {
 		existingUser.FirstName = user.FirstName
@@ -373,19 +384,13 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	if user.LastName != "" {
 		existingUser.LastName = user.LastName
 	}
-	if user.Nickname != "" {
-		existingUser.Nickname = &user.Nickname
-	}
-	if user.Gender != "" {
-		existingUser.Gender = user.Gender
-	}
-	if user.AboutMe != "" {
-		existingUser.AboutMe = user.AboutMe
-	}
 	if !dob.IsZero() {
 		existingUser.DateOfBirth = dob
 	}
-
+	
+	existingUser.Gender = strings.ToLower(user.Gender)
+	existingUser.Nickname = &lowerNickname
+	existingUser.AboutMe = user.AboutMe
 	existingUser.IsPublic = user.IsPublic
 
 	if user.Password != "" {
@@ -531,7 +536,7 @@ func (s *Service) AcceptFollowRequest(ctx context.Context, senderId int) error {
 	}
 
 	// add to Follows
-	err = s.repo.CreateFollow(ctx, senderId, userId)
+	err = s.repo.CreateFollowFromRequest(ctx, senderId, userId)
 	if err != nil {
 		return ErrDatabase
 	}

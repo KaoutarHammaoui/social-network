@@ -22,10 +22,14 @@ export default function FollowButton({ profile }) {
 
     if (user.id===profile.user_id) {
         return (
-            <button>
+            <button onClick={handleEdit}>
                 Edit profile
             </button>
         )
+    }
+
+    async function handleEdit() {
+        
     }
 
     //handlers

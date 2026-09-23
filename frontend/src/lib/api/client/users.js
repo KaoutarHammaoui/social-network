@@ -34,3 +34,13 @@ export async function cancelFollowRequest(userId) {
         { method: "Delete" }
     );
 }
+
+export async function editProfile(formData) {
+    return apiFetch(
+        `/api/users/me`,
+        {
+            method: "PATCH",
+            body:formData,
+        }
+    )
+}
