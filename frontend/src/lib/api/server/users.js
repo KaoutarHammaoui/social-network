@@ -10,3 +10,7 @@ export async function getGroups(search = "", mine = false, page = 1) {
 
     return apiFetch(`/api${URL}`);
 }
+
+export async function getGroupDetails(groupID) {
+    return apiFetch(`/api/groups/${groupID}`)
+}

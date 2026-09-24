@@ -19,7 +19,7 @@ export default function GroupCard({ group }) {
     }
 
     return (
-        <div>
+        <div className="group-card">
             <h2>{group.title}</h2>
             <p>{group.description}</p>
             {error && <p>{error}</p>}
@@ -29,7 +29,7 @@ export default function GroupCard({ group }) {
                 </Link>
             ) : btnState === "pending" ? (
                 <button disabled>
-                    Request sent
+                    ✓ Request Sent
                 </button>
             ) : (
                 <button onClick={() => handleJoinRequest(group.id)}>

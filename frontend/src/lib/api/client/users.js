@@ -53,3 +53,15 @@ export async function requestToJoin(groupId) {
         method: "POST",
     });
 }
+
+export async function getGroupMembers(groupId, search = "", page = 1) {
+    const params = new URLSearchParams({
+        page: String(page),
+    });
+
+    if (search) {
+        params.set("search", search);
+    }
+
+    return apiFetch(`/api/groups/${groupId}/members?${params.toString()}`);
+}

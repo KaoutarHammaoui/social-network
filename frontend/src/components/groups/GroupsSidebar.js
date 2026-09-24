@@ -1,5 +1,5 @@
 import Link from "next/link";
-import GroupSearch from "./searchForm";
+import GroupSearch from "./GroupsSearch";
 
 export default function GroupsSidebar({ onCreateGroup }) {
     return (

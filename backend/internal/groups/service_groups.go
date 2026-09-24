@@ -12,7 +12,6 @@ import (
 var (
 	ErrInvalidInput = errors.New("invalid input")
 	ErrForbidden    = errors.New("forbidden")
-	PageSize        = 10
 )
 
 type Service struct {
@@ -80,6 +79,14 @@ func (s *Service) ListGroups(ctx context.Context, search, page string, mine bool
 }
 
 func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error) {
+	userID := userIDFromContext(ctx)
+	isMember, err := s.repo.IsMember(ctx, id, userID)
+	if err != nil {
+		return nil, err
+	}
+	if !isMember {
+		return nil, fmt.Errorf("%w: only the group members can see the group", ErrForbidden)
+	}
 	return s.repo.GetGroupByID(ctx, id)
 }
 
