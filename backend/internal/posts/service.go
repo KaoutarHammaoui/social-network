@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"mime/multipart"
-	"social/internal/users"
 	"social/pkg/storage"
 	"social/pkg/utils"
 	"strings"
@@ -33,10 +32,8 @@ func (s *PostService) ValidateInputCreatePost(ctx context.Context, data PostRequ
 	if len(data.Content) > 3000 {
 		return "", errors.New("Content must not exceed 100 characters")
 	}
-	imageExtension, ok := ctx.Value(utils.UploadContextKey).(string)
-	if !ok {
-		return "", users.ErrMissingUploadContext
-	}
+	imageExtension := ctx.Value(utils.UploadContextKey).(string)
+
 	imagePath, err := storage.SaveImage(file, header, imageExtension, "posts")
 	if err != nil {
 		return "", err
