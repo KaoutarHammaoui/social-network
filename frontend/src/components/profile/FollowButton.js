@@ -9,6 +9,7 @@ import {
     cancelFollowRequest,
 } from '@/lib/api/client/users';
 import { useAuth } from "../AuthProvider";
+import EditProfileButton from "./EdirProfileButton";
 
 export default function FollowButton({ profile }) {
     const [relation, setRelation] = useState(profile.relation);
@@ -22,14 +23,8 @@ export default function FollowButton({ profile }) {
 
     if (user.id===profile.user_id) {
         return (
-            <button onClick={handleEdit}>
-                Edit profile
-            </button>
+            <EditProfileButton profile={profile}/>
         )
-    }
-
-    async function handleEdit() {
-        
     }
 
     //handlers
