@@ -49,13 +49,14 @@ func (r *Repository) CreateGroupPost(ctx context.Context, post *GroupPost) error
 	return nil
 }
 
-func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64) ([]GroupPost, error) {
+func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64, limit, offset int) ([]GroupPost, error) {
 	query := `SELECT id, group_id, user_id, title, content, COALESCE(image_path, ''), created_at
 			FROM group_posts
 			WHERE group_id = ?
-			ORDER BY created_at DESC`
+			ORDER BY created_at DESC
+			LIMIT ? OFFSET ?`
 
-	rows, err := r.db.QueryContext(ctx, query, groupID)
+	rows, err := r.db.QueryContext(ctx, query, groupID, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list group posts: %w", err)
 	}
@@ -140,13 +141,14 @@ func (r *Repository) CreateComment(ctx context.Context, comment *Comment) error 
 	return nil
 }
 
-func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64) ([]Comment, error) {
+func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64, limit, offset int) ([]Comment, error) {
 	query := `SELECT id, post_id, user_id, CAST(content AS TEXT), COALESCE(image_path, ''), created_at
 			FROM group_comments
 			WHERE post_id = ?
-			ORDER BY created_at ASC`
+			ORDER BY created_at ASC
+			LIMIT ? OFFSET ?`
 
-	rows, err := r.db.QueryContext(ctx, query, postID)
+	rows, err := r.db.QueryContext(ctx, query, postID, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list comments: %w", err)
 	}

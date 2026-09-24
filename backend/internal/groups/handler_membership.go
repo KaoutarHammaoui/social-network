@@ -145,7 +145,28 @@ func (h *Handler) ListMembers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	members, err := h.svc.ListMembers(r.Context(), groupID)
+	search := r.URL.Query().Get("search")
+	page := r.URL.Query().Get("page")
+
+	members, err := h.svc.ListMembers(r.Context(), groupID, search, page)
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	httputil.JSON(w, http.StatusOK, members)
+}
+
+// ListNonMembers handles GET /api/groups/{id}/non-members.
+func (h *Handler) ListNonMembers(w http.ResponseWriter, r *http.Request) {
+	groupID, ok := pathID(w, r, "id")
+	if !ok {
+		return
+	}
+
+	search := r.URL.Query().Get("search")
+	page := r.URL.Query().Get("page")
+
+	members, err := h.svc.ListNonMembers(r.Context(), groupID, search, page)
 	if err != nil {
 		writeServiceError(w, err)
 		return

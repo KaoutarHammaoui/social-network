@@ -34,6 +34,7 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB, auth func(http.Handler) http
 
 	// Membership
 	mux.Handle("GET /api/groups/{id}/members", auth(http.HandlerFunc(h.ListMembers)))
+	mux.Handle("GET /api/groups/{id}/non-members", auth(http.HandlerFunc(h.ListNonMembers)))
 	mux.Handle("GET /api/groups/{id}/members/{userId}", auth(http.HandlerFunc(h.GetMember)))
 
 	// Group posts

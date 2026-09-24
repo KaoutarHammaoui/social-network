@@ -65,11 +65,17 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 	return post, nil
 }
 
-func (s *Service) ListGroupPosts(ctx context.Context, groupID int64) ([]GroupPost, error) {
+func (s *Service) ListGroupPosts(ctx context.Context, groupID int64, page string) ([]GroupPost, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}
-	return s.repo.ListGroupPosts(ctx, groupID)
+
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.ListGroupPosts(ctx, groupID, limit, offset)
 }
 
 func (s *Service) GetGroupPost(ctx context.Context, groupID, postID int64) (*GroupPost, error) {
@@ -114,7 +120,7 @@ func (s *Service) CreateComment(ctx context.Context, groupID, postID int64, req 
 	return comment, nil
 }
 
-func (s *Service) ListComments(ctx context.Context, groupID, postID int64) ([]Comment, error) {
+func (s *Service) ListComments(ctx context.Context, groupID, postID int64, page string) ([]Comment, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}
@@ -123,5 +129,10 @@ func (s *Service) ListComments(ctx context.Context, groupID, postID int64) ([]Co
 		return nil, err
 	}
 
-	return s.repo.ListCommentsForPost(ctx, postID)
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.ListCommentsForPost(ctx, postID, limit, offset)
 }

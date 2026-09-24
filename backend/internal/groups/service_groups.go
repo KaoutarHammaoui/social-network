@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strconv"
 	"time"
 )
 
@@ -63,13 +62,11 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 
 func (s *Service) ListGroups(ctx context.Context, search, page string, mine bool) ([]Group, error) {
 	userID := userIDFromContext(ctx)
-	pageID, err := strconv.Atoi(page)
-	if err != nil {
-		return nil, fmt.Errorf("%w: page number Invalid ", ErrInvalidInput)
-	}
 
-	limit := 11
-	offset := (pageID - 1) * PageSize
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
 
 	if mine {
 		return s.repo.ListMyGroups(ctx, userID, limit, offset)

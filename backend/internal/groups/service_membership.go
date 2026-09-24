@@ -181,14 +181,33 @@ func (s *Service) RefuseJoinRequest(ctx context.Context, groupID, requestID int6
 	return s.repo.UpdateJoinRequestStatus(ctx, requestID, statusRefused)
 }
 
-func (s *Service) ListMembers(ctx context.Context, groupID int64) ([]Member, error) {
+func (s *Service) ListMembers(ctx context.Context, groupID int64, search, page string) ([]MemberResponse, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}
-	return s.repo.ListMembersForGroup(ctx, groupID)
+
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.ListMembersForGroup(ctx, groupID, search, limit, offset)
 }
 
-func (s *Service) GetMember(ctx context.Context, groupID, userID int64) (*Member, error) {
+func (s *Service) ListNonMembers(ctx context.Context, groupID int64, search, page string) ([]MemberResponse, error) {
+	if _, err := s.requireMember(ctx, groupID); err != nil {
+		return nil, err
+	}
+
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.ListNonMembers(ctx, groupID, search, limit, offset)
+}
+
+func (s *Service) GetMember(ctx context.Context, groupID, userID int64) (*MemberResponse, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}

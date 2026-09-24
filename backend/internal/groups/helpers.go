@@ -2,7 +2,9 @@ package groups
 
 import (
 	"context"
+	"fmt"
 	"regexp"
+	"strconv"
 
 	"social/pkg/utils"
 
@@ -20,6 +22,20 @@ func userIDFromContext(ctx context.Context) int64 {
 		return int64(id)
 	}
 	return 0
+}
+
+func parsePagination(page string) (limit, offset int, err error) {
+	pageID := 1
+	if page != "" {
+		pageID, err = strconv.Atoi(page)
+		if err != nil {
+			return 0, 0, fmt.Errorf("%w: page number invalid", ErrInvalidInput)
+		}
+		if pageID < 1 {
+			pageID = 1
+		}
+	}
+	return PageSize + 1, (pageID - 1) * PageSize, nil
 }
 
 func IsValidTitle(title string) bool {
