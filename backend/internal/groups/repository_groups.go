@@ -140,10 +140,10 @@ func (r *Repository) SearchGroups(ctx context.Context, search string, userID int
 
 					WHEN EXISTS (
 						SELECT 1
-						FROM join_requests jr
-						WHERE jr.group_id = g.id
-						AND jr.user_id = ?
-						AND jr.status = 'pending'
+						FROM group_requests gr
+						WHERE gr.group_id = g.id
+						AND gr.user_id = ?
+						AND gr.status = 'pending'
 					) THEN 'pending'
 
 					ELSE 'none'

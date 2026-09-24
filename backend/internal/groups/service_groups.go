@@ -13,7 +13,7 @@ import (
 var (
 	ErrInvalidInput = errors.New("invalid input")
 	ErrForbidden    = errors.New("forbidden")
-	PageSize        = 5
+	PageSize        = 10
 )
 
 type Service struct {
