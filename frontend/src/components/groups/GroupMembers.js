@@ -1,6 +1,6 @@
 "use client";
 
-import { getGroupMembers } from "@/lib/api/client/users";
+import { getGroupMembers } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
 import MemberSearch from "./MembersSearch";
 

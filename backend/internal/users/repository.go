@@ -243,7 +243,7 @@ func (r *UserRepository) DeleteFollowRequest(ctx context.Context, senderId, rece
 
 // CreateFollow uses Transactions to create the follow row and delete the request.
 // If one fail to execute the function will return an error and rollBack
-func (r *UserRepository) CreateFollow(ctx context.Context, followerId, followingId int) error {
+func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId, followingId int) error {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -264,6 +264,15 @@ func (r *UserRepository) CreateFollow(ctx context.Context, followerId, following
 	}
 
 	return tx.Commit()
+}
+
+func (r *UserRepository) CreateFollow(ctx context.Context, followerId, followingId int) error {
+	// Insert into follows
+	_, err := r.db.ExecContext(ctx, `INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 func (r *UserRepository) DeleteFollow(ctx context.Context, followerId, followingId int) (bool, error) {

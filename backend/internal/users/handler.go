@@ -204,7 +204,6 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	updateReq.AboutMe = strings.TrimSpace(r.FormValue("about_me"))
 
 	updateReq.Password = r.FormValue("password")
-	updateReq.IsPublic = r.FormValue("is_public") == "true"
 
 	val := strings.TrimSpace(r.FormValue("is_public"))
 	updateReq.IsPublic = val == "on" || val == "true" || val == "1"
@@ -216,10 +215,10 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	if avatar != nil {
 		defer avatar.Close()
+		updateReq.Avatar = avatar
+		updateReq.AvatarHeader = avatarHeader
 	}
 
-	updateReq.Avatar = avatar
-	updateReq.AvatarHeader = avatarHeader
 
 	validationErrors, err := h.svc.UpdateUserProfile(r.Context(), &updateReq)
 	if err != nil {

@@ -1,7 +1,7 @@
 import GroupsPageContent from "@/components/groups/GroupsPageContent";
-import { getGroups } from "@/lib/api/server/users";
+import { getGroups } from "@/lib/api/server/groups";
 import Link from "next/link";
-import { createGroupsUrl } from "@/lib/utils/formatDate";
+import { createGroupsUrl } from "@/lib/utils/helpers";
 
 
 export default async function GroupsPage({ searchParams }) {

@@ -1,5 +1,5 @@
 import GroupHeader from "@/components/groups/GroupHeader";
-import { getGroupDetails } from "@/lib/api/server/users"
+import { getGroupDetails } from "@/lib/api/server/groups"
 import { notFound, redirect } from "next/navigation"
 
 export default async function GroupPage({ params }) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { createGroup } from "@/lib/api/client/users";
+import { createGroup } from "@/lib/api/client/groups";
 import { useState } from "react";
 import {useRouter} from "next/navigation";
 

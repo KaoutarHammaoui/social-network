@@ -1,6 +1,6 @@
 "use client";
 
-import { requestToJoin } from "@/lib/api/client/users";
+import { requestToJoin } from "@/lib/api/client/groups";
 import Link from "next/link";
 import { useState } from "react";
 
