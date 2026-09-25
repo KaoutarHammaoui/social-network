@@ -289,6 +289,10 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	return profile, nil
 }
 
+func SearchUser(ctx context.Context, searchQuery string) ([]*UserBasic,error) {
+	return nil,nil
+}
+
 func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateRequest) (ValidationErrors, error) {
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
 	if !ok {

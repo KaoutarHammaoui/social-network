@@ -3,6 +3,7 @@ package users
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"log"
 )
 
@@ -92,6 +93,120 @@ func (r *UserRepository) GetUserById(ctx context.Context, id int) (*User, error)
 	}
 
 	return &user, nil
+}
+
+func (r *UserRepository) GetBasicUserById(ctx context.Context, id int) (*UserBasic, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT 
+			id, 
+			first_name, 
+			last_name, 
+			avatar_path, 
+			nickname, 
+		FROM users 
+		WHERE id = ?`, id)
+	var user UserBasic
+	err := row.Scan(
+		&user.ID,
+		&user.FirstName,
+		&user.LastName,
+		&user.AvatarURL,
+		&user.Nickname,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	return &user, nil
+}
+
+func (r *UserRepository) ListUsers(ctx context.Context, id int) (*UserBasic, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT 
+			id, 
+			first_name, 
+			last_name, 
+			avatar_path, 
+			nickname, 
+		FROM users 
+		WHERE id = ?`, id)
+	var user UserBasic
+	err := row.Scan(
+		&user.ID,
+		&user.FirstName,
+		&user.LastName,
+		&user.AvatarURL,
+		&user.Nickname,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	return &user, nil
+}
+
+func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, limit, offset int) ([]UserBasic, error) {
+	// 1. Prepare query with LIKE pattern matching and pagination params.
+	// Note: Removed the trailing comma after `nickname` from your original snippet.
+	query := `
+		SELECT 
+			id, 
+			first_name, 
+			last_name, 
+			avatar_path, 
+			nickname 
+		FROM users 
+		WHERE 
+			nickname LIKE ? 
+			OR first_name LIKE ? 
+			OR first_name LIKE ? 
+			OR last_name LIKE ?
+			OR last_name LIKE ?
+		ORDER BY id ASC
+		LIMIT ? OFFSET ?`
+
+	// 2. Format the wildcard search parameter (%query%)
+	nicknamePattern := searchQuery[0] + "%"
+	namePattern1 := searchQuery[0] + "%"
+	namePattern2 := searchQuery[1] + "%"
+
+	// 3. Execute query with multiple rows expected
+	rows, err := r.db.QueryContext(ctx, query, nicknamePattern, namePattern1, namePattern2, namePattern1, namePattern2, limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query users: %w", err)
+	}
+	defer rows.Close()
+
+	var users []UserBasic
+
+	// 4. Iterate through result rows
+	for rows.Next() {
+		var user UserBasic
+		err := rows.Scan(
+			&user.ID,
+			&user.FirstName,
+			&user.LastName,
+			&user.AvatarURL,
+			&user.Nickname,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan user row: %w", err)
+		}
+		users = append(users, user)
+	}
+
+	// 5. Check for any iteration error
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error during row iteration: %w", err)
+	}
+
+	return users, nil
 }
 
 func (r *UserRepository) GetUserByIdentifier(ctx context.Context, identifier string) (*User, error) {
@@ -319,7 +434,7 @@ func (r *UserRepository) GetFollowers(ctx context.Context, userId int) ([]*UserB
 
 	defer rows.Close()
 
-	followers :=make([]*UserBasic,0)
+	followers := make([]*UserBasic, 0)
 
 	for rows.Next() {
 		var user UserBasic
@@ -337,8 +452,8 @@ func (r *UserRepository) GetFollowers(ctx context.Context, userId int) ([]*UserB
 	}
 
 	if err := rows.Err(); err != nil {
-        return nil, err
-    }
+		return nil, err
+	}
 
 	return followers, nil
 }
@@ -357,7 +472,7 @@ func (r *UserRepository) GetFollowing(ctx context.Context, userId int) ([]*UserB
 
 	defer rows.Close()
 
-	following :=make([]*UserBasic,0)
+	following := make([]*UserBasic, 0)
 
 	for rows.Next() {
 		var user UserBasic
@@ -375,8 +490,8 @@ func (r *UserRepository) GetFollowing(ctx context.Context, userId int) ([]*UserB
 	}
 
 	if err := rows.Err(); err != nil {
-        return nil, err
-    }
+		return nil, err
+	}
 
 	return following, nil
 }
