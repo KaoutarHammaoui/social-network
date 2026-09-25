@@ -2,42 +2,56 @@
 
 import { getGroupPosts } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
+import GroupPostsForm from "./GroupPostsForm";
 
 export default function GroupPosts({ groupId }) {
     const [posts, setPosts] = useState([]);
+    const [page, setPage] = useState(1);
+    const [hasNext, setHasNext] = useState(false)
+    const [refresh, setRefresh] = useState(0);
 
     useEffect(() => {
         async function fetchPosts() {
-            const response = await getGroupPosts(groupId);
+            const response = await getGroupPosts(groupId, page);
             const data = await response.json();
 
-            setPosts(data);
+            setPosts(data.slice(0, 10));
+            setHasNext(data.length > 10);
         }
 
         fetchPosts();
-    }, [groupId]);
+    }, [groupId, page, refresh]);
 
     return (
         <section>
             <h2>Posts</h2>
 
-            <button>
-                Create post
-            </button>
+            <GroupPostsForm
+                groupId={groupId}
+                onCreated={() => setRefresh((value) => value + 1)}
+            />
+            
+            {posts.length === 0
+                ? (
+                    <p>No Posts Yet. </p>
+                ) : (posts.map((post) => (
+                    <article key={post.id}>
+                        <h3>{post.title}</h3>
+                        <p>{post.content}</p>
+                    </article>
+                )))}
 
-            {posts.map((post) => (
-                <article key={post.id}>
-                    <h3>{post.title}</h3>
-                    <p>{post.content}</p>
+            {page > 1 && (
+                <button onClick={() => setPage(page - 1)}>
+                    ← Previous
+                </button>
+            )}
 
-                    {post.imagePath && (
-                        <img
-                            src={post.imagePath}
-                            alt={post.title}
-                        />
-                    )}
-                </article>
-            ))}
+            {hasNext && (
+                <button onClick={() => setPage(page + 1)}>
+                    Next →
+                </button>
+            )}
         </section>
     );
 }

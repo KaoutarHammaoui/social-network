@@ -58,13 +58,17 @@ type MemberResponse struct {
 
 // GroupPost mirrors the group_posts table.
 type GroupPost struct {
-	ID        int64  `json:"id"`
-	GroupID   int64  `json:"groupId"`
-	AuthorID  int64  `json:"authorId"`
-	Title     string `json:"title"`
-	Content   string `json:"content"`
-	ImagePath string `json:"imagePath"`
-	CreatedAt int64  `json:"createdAt"`
+	ID         int64  `json:"id"`
+	GroupID    int64  `json:"groupId"`
+	AuthorID   int64  `json:"authorId"`
+	FirstName  string `json:"firstName"`
+	LastName   string `json:"lastName"`
+	Username   string `json:"username"`
+	AvatarPath string `json:"avatarPath"`
+	Title      string `json:"title"`
+	Content    string `json:"content"`
+	ImagePath  string `json:"imagePath"`
+	CreatedAt  int64  `json:"createdAt"`
 }
 
 // CreateGroupPostRequest is the request body for creating a group post.
@@ -78,12 +82,16 @@ type CreateGroupPostRequest struct {
 
 // Comment mirrors the group_post_comments table.
 type Comment struct {
-	ID        int64  `json:"id"`
-	PostID    int64  `json:"postId"`
-	AuthorID  int64  `json:"authorId"`
-	Content   string `json:"content"`
-	ImagePath string `json:"imagePath"`
-	CreatedAt int64  `json:"createdAt"`
+	ID         int64  `json:"id"`
+	PostID     int64  `json:"postId"`
+	AuthorID   int64  `json:"authorId"`
+	FirstName  string `json:"firstName"`
+	LastName   string `json:"lastName"`
+	Username   string `json:"username"`
+	AvatarPath string `json:"avatarPath"`
+	Content    string `json:"content"`
+	ImagePath  string `json:"imagePath"`
+	CreatedAt  int64  `json:"createdAt"`
 }
 
 // CreateCommentRequest is the request body for commenting on a group post.
@@ -99,6 +107,10 @@ type Event struct {
 	ID          int64  `json:"id"`
 	GroupID     int64  `json:"groupId"`
 	CreatorID   int64  `json:"creatorId"`
+	FirstName   string `json:"firstName"`
+	LastName    string `json:"lastName"`
+	Username    string `json:"username"`
+	AvatarPath  string `json:"avatarPath"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	EventAt     int64  `json:"eventAt"` // unix seconds

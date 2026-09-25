@@ -68,17 +68,3 @@ export default async function GroupsPage({ searchParams }) {
         );
     }
 }
-
-
-//           Request
-//              │
-//      ┌───────┴───────┐
-//      │               │
-//   Loading          Response
-//      │               │
-//      ▼         ┌─────┴─────┐
-// loading.js     │           │
-//              success      error
-//                 │           │
-//                 ▼           ▼
-//              page.js     error.js

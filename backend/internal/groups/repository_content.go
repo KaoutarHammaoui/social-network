@@ -50,10 +50,12 @@ func (r *Repository) CreateGroupPost(ctx context.Context, post *GroupPost) error
 }
 
 func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64, limit, offset int) ([]GroupPost, error) {
-	query := `SELECT id, group_id, user_id, title, content, COALESCE(image_path, ''), created_at
-			FROM group_posts
-			WHERE group_id = ?
-			ORDER BY created_at DESC
+	query := `SELECT p.id, p.group_id, p.user_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				p.title, p.content, COALESCE(p.image_path, ''), p.created_at
+			FROM group_posts p
+			JOIN users u ON u.id = p.user_id
+			WHERE p.group_id = ?
+			ORDER BY p.created_at DESC
 			LIMIT ? OFFSET ?`
 
 	rows, err := r.db.QueryContext(ctx, query, groupID, limit, offset)
@@ -69,6 +71,10 @@ func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64, limit, o
 			&post.ID,
 			&post.GroupID,
 			&post.AuthorID,
+			&post.FirstName,
+			&post.LastName,
+			&post.Username,
+			&post.AvatarPath,
 			&post.Title,
 			&post.Content,
 			&post.ImagePath,
@@ -85,15 +91,21 @@ func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64, limit, o
 }
 
 func (r *Repository) GetGroupPostByID(ctx context.Context, groupID, postID int64) (*GroupPost, error) {
-	query := `SELECT id, group_id, user_id, title, content, COALESCE(image_path, ''), created_at
-			FROM group_posts
-			WHERE group_id = ? AND id = ?`
+	query := `SELECT p.id, p.group_id, p.user_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				p.title, p.content, COALESCE(p.image_path, ''), p.created_at
+			FROM group_posts p
+			JOIN users u ON u.id = p.user_id
+			WHERE p.group_id = ? AND p.id = ?`
 
 	var post GroupPost
 	err := r.db.QueryRowContext(ctx, query, groupID, postID).Scan(
 		&post.ID,
 		&post.GroupID,
 		&post.AuthorID,
+		&post.FirstName,
+		&post.LastName,
+		&post.Username,
+		&post.AvatarPath,
 		&post.Title,
 		&post.Content,
 		&post.ImagePath,
@@ -142,10 +154,12 @@ func (r *Repository) CreateComment(ctx context.Context, comment *Comment) error 
 }
 
 func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64, limit, offset int) ([]Comment, error) {
-	query := `SELECT id, post_id, user_id, CAST(content AS TEXT), COALESCE(image_path, ''), created_at
-			FROM group_comments
-			WHERE post_id = ?
-			ORDER BY created_at ASC
+	query := `SELECT c.id, c.post_id, c.user_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				CAST(c.content AS TEXT), COALESCE(c.image_path, ''), c.created_at
+			FROM group_comments c
+			JOIN users u ON u.id = c.user_id
+			WHERE c.post_id = ?
+			ORDER BY c.created_at ASC
 			LIMIT ? OFFSET ?`
 
 	rows, err := r.db.QueryContext(ctx, query, postID, limit, offset)
@@ -161,6 +175,10 @@ func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64, limi
 			&comment.ID,
 			&comment.PostID,
 			&comment.AuthorID,
+			&comment.FirstName,
+			&comment.LastName,
+			&comment.Username,
+			&comment.AvatarPath,
 			&comment.Content,
 			&comment.ImagePath,
 			&comment.CreatedAt,

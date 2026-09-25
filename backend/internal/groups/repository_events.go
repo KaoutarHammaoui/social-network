@@ -43,10 +43,12 @@ func (r *Repository) CreateEvent(ctx context.Context, event *Event) error {
 }
 
 func (r *Repository) ListEventsForGroup(ctx context.Context, groupID int64) ([]Event, error) {
-	query := `SELECT id, group_id, creator_id, title, description, event_datetime, created_at
-			FROM events
-			WHERE group_id = ?
-			ORDER BY event_datetime ASC`
+	query := `SELECT e.id, e.group_id, e.creator_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				e.title, e.description, e.event_datetime, e.created_at
+			FROM events e
+			JOIN users u ON u.id = e.creator_id
+			WHERE e.group_id = ?
+			ORDER BY e.event_datetime ASC`
 
 	rows, err := r.db.QueryContext(ctx, query, groupID)
 	if err != nil {
@@ -61,6 +63,10 @@ func (r *Repository) ListEventsForGroup(ctx context.Context, groupID int64) ([]E
 			&event.ID,
 			&event.GroupID,
 			&event.CreatorID,
+			&event.FirstName,
+			&event.LastName,
+			&event.Username,
+			&event.AvatarPath,
 			&event.Title,
 			&event.Description,
 			&event.EventAt,
@@ -77,15 +83,21 @@ func (r *Repository) ListEventsForGroup(ctx context.Context, groupID int64) ([]E
 }
 
 func (r *Repository) GetEventByID(ctx context.Context, groupID, eventID int64) (*Event, error) {
-	query := `SELECT id, group_id, creator_id, title, description, event_datetime, created_at
-			FROM events
-			WHERE group_id = ? AND id = ?`
+	query := `SELECT e.id, e.group_id, e.creator_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				e.title, e.description, e.event_datetime, e.created_at
+			FROM events e
+			JOIN users u ON u.id = e.creator_id
+			WHERE e.group_id = ? AND e.id = ?`
 
 	var event Event
 	err := r.db.QueryRowContext(ctx, query, groupID, eventID).Scan(
 		&event.ID,
 		&event.GroupID,
 		&event.CreatorID,
+		&event.FirstName,
+		&event.LastName,
+		&event.Username,
+		&event.AvatarPath,
 		&event.Title,
 		&event.Description,
 		&event.EventAt,
