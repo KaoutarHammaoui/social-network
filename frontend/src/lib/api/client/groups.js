@@ -1,16 +1,16 @@
 import { apiFetch } from "./api";
 
-export async function createGroup(title,description) {
-    return apiFetch("/api/groups",{
-            method: "POST",
-            headers:{
-                "Content-Type" : "application/json",
-            },
-            body: JSON.stringify({
-                title,
-                description
-            })
+export async function createGroup(title, description) {
+    return apiFetch("/api/groups", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            title,
+            description
         })
+    })
 }
 
 export async function requestToJoin(groupId) {
@@ -29,4 +29,8 @@ export async function getGroupMembers(groupId, search = "", page = 1) {
     }
 
     return apiFetch(`/api/groups/${groupId}/members?${params.toString()}`);
+}
+
+export async function getGroupPosts(groupId) {
+    return apiFetch(`/api/groups/${groupId}/posts`)
 }

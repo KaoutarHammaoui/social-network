@@ -62,7 +62,7 @@ func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64, limit, o
 	}
 	defer rows.Close()
 
-	var posts []GroupPost
+	posts := make([]GroupPost, 0)
 	for rows.Next() {
 		var post GroupPost
 		if err := rows.Scan(

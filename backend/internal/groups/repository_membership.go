@@ -243,7 +243,7 @@ func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, id int64, stat
 }
 
 func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
-	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, '')
+	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), u.avatar_path
 			FROM group_members gm
 			INNER JOIN users u ON u.id = gm.user_id
 			WHERE gm.group_id = ?
@@ -251,7 +251,7 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, sea
 			ORDER BY u.id ASC
 			LIMIT ? OFFSET ?`
 
-	pattern := search+"%"
+	pattern := search + "%"
 
 	rows, err := r.db.QueryContext(ctx, query, groupID, search, pattern, pattern, pattern, limit, offset)
 	if err != nil {
@@ -262,7 +262,7 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, sea
 	members := make([]MemberResponse, 0)
 	for rows.Next() {
 		var member MemberResponse
-		if err := rows.Scan(&member.ID, &member.FirstName, &member.LastName, &member.Username); err != nil {
+		if err := rows.Scan(&member.ID, &member.FirstName, &member.LastName, &member.Username, &member.AvatarPath); err != nil {
 			return nil, fmt.Errorf("groups: scan member: %w", err)
 		}
 		members = append(members, member)
@@ -285,7 +285,7 @@ func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search s
 			ORDER BY u.id ASC
 			LIMIT ? OFFSET ?`
 
-	pattern := search+"%"
+	pattern := search + "%"
 	rows, err := r.db.QueryContext(ctx, query, groupID, search, pattern, pattern, pattern, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list non members: %w", err)
