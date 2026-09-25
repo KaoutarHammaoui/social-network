@@ -68,11 +68,7 @@ func (c *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	userID, ok := ctx.Value(utils.UserIdContextKey).(int)
-	if !ok || userID == 0 {
-		httputil.JSON(w, http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
-		return
-	}
+	userID := ctx.Value(utils.UserIdContextKey).(int)
 
 	comment := Comment{
 		PostId:  data.PostId,
@@ -111,6 +107,10 @@ func (c *Handler) GetCommentsByPostId(w http.ResponseWriter, r *http.Request) {
 	postId, err := strconv.Atoi(nId)
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, "Invalid number User Id")
+		return
+	}
+	if err := c.svc.CheckUserCommentPost(ctx, postId); err != nil {
+		httputil.Error(w, http.StatusBadRequest, "This User cannot see Comments of this Post Private")
 		return
 	}
 	comments, err := c.svc.repo.GetCommentsByIdPost(ctx, postId, limit, offset)

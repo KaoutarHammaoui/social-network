@@ -75,11 +75,7 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		defer file.Close()
 	}
 
-	userID, ok := ctx.Value(utils.UserIdContextKey).(int)
-	if !ok || userID == 0 {
-		httputil.JSON(w, http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
-		return
-	}
+	userID := ctx.Value(utils.UserIdContextKey).(int)
 
 	post := Post{
 		UserId:  userID,
