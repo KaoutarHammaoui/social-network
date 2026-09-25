@@ -158,7 +158,10 @@ func (h *Handler) GetPostsFeed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err := h.svc.repo.GetALlowedPostsUser(ctx, ctx.Value(utils.UserIdContextKey).(int), limit, offset)
-
+	posts, err := h.svc.repo.GetAllowedPostsUser(ctx, ctx.Value(utils.UserIdContextKey).(int), limit, offset)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	httputil.JSON(w, http.StatusOK, posts)
 }
