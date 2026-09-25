@@ -61,20 +61,28 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	imagePath := ""
-
-	if err == nil {
-		defer file.Close()
+	if errors.Is(err, http.ErrMissingFile) {
+		file = nil
+		header = nil
 	}
 
-	imagePath, err = h.svc.ValidateInputCreatePost(ctx, data, file, header)
+	imagePath, err := h.svc.ValidateInputCreatePost(ctx, data, file, header)
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if file != nil {
+		defer file.Close()
+	}
+
+	userID, ok := ctx.Value(utils.UserIdContextKey).(int)
+	if !ok || userID == 0 {
+		httputil.JSON(w, http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
+		return
+	}
 
 	post := Post{
-		UserId:  ctx.Value(utils.UserIdContextKey).(int),
+		UserId:  userID,
 		Title:   data.Title,
 		Content: data.Content,
 		Image:   imagePath,

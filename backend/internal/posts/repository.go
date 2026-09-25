@@ -53,7 +53,10 @@ func (p *PostRepository) TransactionPostAllowedUsers(ctx context.Context, post *
 	const qInsertAllowedUser = `INSERT INTO post_allowed_users(postId, userId) VALUES (?, ?)`
 	const qcheckFollowing = `SELECT EXISTS(SELECT 1 FROM follows WHERE follower_id = ? AND following_id = ?)`
 	var count int
-	currentUserId := ctx.Value(utils.UserIdContextKey).(int)
+	currentUserId, ok := ctx.Value(utils.UserIdContextKey).(int)
+	if !ok || currentUserId == 0 {
+		return errors.New("Unauthorized")
+	}
 	tx, err := p.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err

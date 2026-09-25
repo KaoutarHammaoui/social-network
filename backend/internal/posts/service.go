@@ -32,6 +32,10 @@ func (s *PostService) ValidateInputCreatePost(ctx context.Context, data PostRequ
 	if len(data.Content) > 3000 {
 		return "", errors.New("Content must not exceed 100 characters")
 	}
+	if file == nil || header == nil {
+		return "", nil
+	}
+
 	imageExtension := ctx.Value(utils.UploadContextKey).(string)
 
 	imagePath, err := storage.SaveImage(file, header, imageExtension, "posts")
