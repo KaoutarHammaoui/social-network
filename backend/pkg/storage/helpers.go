@@ -33,6 +33,8 @@ func ImageDir(category string) (string,error) {
 		subDir = "uploads/posts"
 	case "groups":
 		subDir = "uploads/groups"
+	case "comments":
+		subDir = "uploads/comments"
 	default:
 		subDir = "uploads"
 	}
