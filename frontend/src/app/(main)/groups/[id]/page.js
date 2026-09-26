@@ -1,5 +1,5 @@
 import GroupHeader from "@/components/groups/GroupHeader";
-import GroupPosts from "@/components/groups/GroupPosts";
+import GroupContent from "@/components/groups/GroupDetailsContent";
 import { getGroupDetails } from "@/lib/api/server/groups"
 import { notFound, redirect } from "next/navigation"
 
@@ -33,7 +33,7 @@ export default async function GroupPage({ params }) {
     return (
         <>
             <GroupHeader group={group} />
-            <GroupPosts groupId={group.id} />
+            <GroupContent groupId={group.id} />
         </>
     )
 }

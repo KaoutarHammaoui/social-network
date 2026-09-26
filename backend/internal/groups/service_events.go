@@ -38,11 +38,17 @@ func (s *Service) CreateEvent(ctx context.Context, groupID int64, req CreateEven
 	return event, nil
 }
 
-func (s *Service) ListEvents(ctx context.Context, groupID int64) ([]Event, error) {
+func (s *Service) ListEvents(ctx context.Context, groupID int64, page string) ([]Event, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}
-	return s.repo.ListEventsForGroup(ctx, groupID)
+
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.ListEventsForGroup(ctx, groupID, limit, offset)
 }
 
 func (s *Service) GetEvent(ctx context.Context, groupID, eventID int64) (*Event, error) {

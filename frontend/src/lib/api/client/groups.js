@@ -59,3 +59,35 @@ export async function getGroupComments(groupId, postId, page = 1) {
 
     return apiFetch(`/api/groups/${groupId}/posts/${postId}/comments?${params}`)
 }
+
+export async function getGroupEvents(groupId, page = 1) {
+    const params = new URLSearchParams({
+        page: String(page),
+    })
+
+    return apiFetch(`/api/groups/${groupId}/events?${params}`)
+}
+
+export async function getGroupEvent(groupId, eventId) {
+    return apiFetch(`/api/groups/${groupId}/events/${eventId}`)
+}
+
+export async function createGroupEvent(groupId, event) {
+    return apiFetch(`/api/groups/${groupId}/events`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(event),
+    })
+}
+
+export async function respondToEvent(groupId, eventId, response) {
+    return apiFetch(`/api/groups/${groupId}/events/${eventId}/response`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ response }),
+    })
+}

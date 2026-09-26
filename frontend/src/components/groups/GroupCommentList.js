@@ -8,6 +8,7 @@ export default function CommentList({ groupId, postId }) {
     const [comments, setComments] = useState([])
     const [page, setPage] = useState(1)
     const [hasNext, setHasNext] = useState(false)
+    const [refresh, setRefresh] = useState(0)
 
     useEffect(() => {
         async function fetchComments() {
@@ -24,7 +25,12 @@ export default function CommentList({ groupId, postId }) {
         }
 
         fetchComments();
-    }, [groupId, postId, page])
+    }, [groupId, postId, page, refresh])
+
+    function handleCreated() {
+        setPage(1);
+        setRefresh(refresh + 1);
+    }
 
     return (
         <section>
@@ -57,7 +63,7 @@ export default function CommentList({ groupId, postId }) {
             <CreateGroupComment
                 groupId={groupId}
                 postId={postId}
-                onCreated={() => setPage(1)}
+                onCreated={handleCreated}
             />
         </section>
     )
