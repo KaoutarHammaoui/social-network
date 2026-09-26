@@ -34,12 +34,17 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	data := PostRequest{}
 	data.Title = r.FormValue("title")
 	data.Content = r.FormValue("content")
-	state, err := strconv.Atoi(r.FormValue("state"))
-	if err != nil {
-		httputil.Error(w, http.StatusBadRequest, "invalid state")
-		return
+	s := 0
+	if strings.TrimSpace(r.FormValue("state")) != "" {
+		state, err := strconv.Atoi(r.FormValue("state"))
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		s = state
 	}
-	data.State = state
+
+	data.State = s
 	for _, user := range r.Form["users"] {
 		id, err := strconv.Atoi(user)
 		if err != nil {
@@ -49,27 +54,31 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 		data.Users = append(data.Users, id)
 	}
-
 	file, header, err := r.FormFile("myImage")
+
 	if err != nil && !errors.Is(err, http.ErrMissingFile) {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	defer file.Close()
 
-	imagePath := ""
-	if err == nil {
-		defer file.Close()
-
-		imagePath, err = h.svc.ValidateInputCreatePost(ctx, data, file, header)
-		if err != nil {
-			httputil.Error(w, http.StatusInternalServerError, err.Error())
-			return
-		}
+	if errors.Is(err, http.ErrMissingFile) {
+		file = nil
+		header = nil
 	}
 
+	imagePath, err := h.svc.ValidateInputCreatePost(ctx, data, file, header)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if file != nil {
+		defer file.Close()
+	}
+
+	userID := ctx.Value(utils.UserIdContextKey).(int)
+
 	post := Post{
-		UserId:  ctx.Value(utils.UserIdContextKey).(int),
+		UserId:  userID,
 		Title:   data.Title,
 		Content: data.Content,
 		Image:   imagePath,
@@ -129,6 +138,7 @@ func (h *Handler) GetPostsByUserId(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+
 	httputil.JSON(w, http.StatusOK, posts)
 }
 
@@ -152,7 +162,10 @@ func (h *Handler) GetPostsFeed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err := h.svc.repo.GetALlowedPostsUser(ctx, ctx.Value(utils.UserIdContextKey).(int), limit, offset)
-
+	posts, err := h.svc.repo.GetAllowedPostsUser(ctx, ctx.Value(utils.UserIdContextKey).(int), limit, offset)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	httputil.JSON(w, http.StatusOK, posts)
 }

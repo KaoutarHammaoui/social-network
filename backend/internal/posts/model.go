@@ -34,10 +34,10 @@ type PostResponse struct {
 	Content   string    `json:"content"`
 	State     int       `json:"state"`
 	Image     string    `json:"image"`
-	UserId    int       `json:"UserId"`
+	UserId    int       `json:"userId"`
 	NickName  string    `json:"nickName"`
 	FirstName string    `json:"firstName"`
 	LastName  string    `json:"lastName"`
-	Avatar    string    `json :"avatar"`
-	CreatedAt time.Time `json:"CreatedAt"`
+	Avatar    string    `json:"avatar"`
+	CreatedAt time.Time `json:"createdAt"`
 }

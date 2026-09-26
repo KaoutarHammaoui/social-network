@@ -3,14 +3,15 @@ package posts
 import (
 	"database/sql"
 	"net/http"
+	"social/internal/middleware"
 )
 
-func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
+func RegisterRoutes(mux *http.ServeMux, db *sql.DB, authentification func(http.Handler) http.Handler) {
 	postRepo := NewPostRepository(db)
 	postSvc := NewPostService(postRepo)
 	h := NewHandler(postSvc)
 
-	mux.Handle("/api/posts", http.HandlerFunc(h.CreatePostHandler))
-	mux.Handle("api/{id}/posts", http.HandlerFunc(h.GetPostsByUserId))
-	mux.Handle("api/posts", http.HandlerFunc(h.GetPostsFeed))
+	mux.Handle("POST /api/posts", authentification(middleware.UploadsMiddleware(http.HandlerFunc(h.CreatePostHandler))))
+	mux.Handle("/api/posts/user/{id}", authentification(http.HandlerFunc(h.GetPostsByUserId)))
+	mux.Handle("GET /api/posts", authentification(http.HandlerFunc(h.GetPostsFeed)))
 }

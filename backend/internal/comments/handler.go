@@ -45,22 +45,21 @@ func (c *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if !errors.Is(err, http.ErrMissingFile) {
 
+	if errors.Is(err, http.ErrMissingFile) {
+		file = nil
+		header = nil
 	}
-	defer file.Close()
 
-	imagePath := ""
-	if err == nil {
+	imagePath, err := c.svc.ValidateInputCreateComment(ctx, data, file, header)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if file != nil {
 		defer file.Close()
-
-		imagePath, err = c.svc.ValidateInputCreateComment(ctx, data, file, *header)
-		if err != nil {
-			httputil.Error(w, http.StatusInternalServerError, err.Error())
-			return
-		}
-
 	}
+
 	if imagePath == "" && strings.TrimSpace(data.Content) == "" {
 		httputil.Error(w, http.StatusBadRequest, "A comment must contain at least either text content or an image")
 		return
@@ -69,9 +68,11 @@ func (c *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	userID := ctx.Value(utils.UserIdContextKey).(int)
+
 	comment := Comment{
 		PostId:  data.PostId,
-		UserId:  ctx.Value(utils.UserIdContextKey).(int),
+		UserId:  userID,
 		Content: data.Content,
 		Image:   imagePath,
 	}
@@ -80,6 +81,7 @@ func (c *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	httputil.JSON(w, http.StatusOK, "Comment created Succ")
 }
 
 func (c *Handler) GetCommentsByPostId(w http.ResponseWriter, r *http.Request) {
@@ -105,6 +107,10 @@ func (c *Handler) GetCommentsByPostId(w http.ResponseWriter, r *http.Request) {
 	postId, err := strconv.Atoi(nId)
 	if err != nil {
 		httputil.Error(w, http.StatusBadRequest, "Invalid number User Id")
+		return
+	}
+	if err := c.svc.CheckUserCommentPost(ctx, postId); err != nil {
+		httputil.Error(w, http.StatusBadRequest, "This User cannot see Comments of this Post Private")
 		return
 	}
 	comments, err := c.svc.repo.GetCommentsByIdPost(ctx, postId, limit, offset)

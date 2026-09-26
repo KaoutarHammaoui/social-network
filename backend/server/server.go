@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"social/internal/chat"
+	"social/internal/comments"
 	"social/internal/groups"
 	mid "social/internal/middleware"
 	"social/internal/notifications"
@@ -33,9 +34,11 @@ func NewServer(db *sql.DB) http.Handler {
 	groups.RegisterRoutes(mux, db, auth)
 	// auth.RegisterRoutes(mux, db)
 	users.RegisterRoutes(mux, db)
-	posts.RegisterRoutes(mux, db) ///*Part : Posts => otalhaou*/
 	chat.RegisterRoutes(mux, db)
 	notifications.RegisterRoutes(mux, db)
 
+	posts.RegisterRoutes(mux, db, auth)
+	comments.RegisterRoutes(mux, db, auth)
+	
 	return mid.CORSMiddleware(mux)
 }
