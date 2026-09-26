@@ -168,7 +168,7 @@ func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64, limi
 	}
 	defer rows.Close()
 
-	var comments []Comment
+	comments := make([]Comment, 0)
 	for rows.Next() {
 		var comment Comment
 		if err := rows.Scan(

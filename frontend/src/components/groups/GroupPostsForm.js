@@ -1,31 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createGroupPost } from "@/lib/api/client/groups";
 
 export default function CreateGroupPost({ groupId, onCreated }) {
-    const [title, setTitle] = useState("");
-    const [content, setContent] = useState("");
-    const [image, setImage] = useState(null);
+    const [serverError, setServerError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    async function handleSubmit(e) {
-        e.preventDefault();
+    async function handleSubmit(event) {
+        event.preventDefault()
 
-        const formData = new FormData();
+        setServerError("")
 
-        formData.append("title", title);
-        formData.append("content", content);
+        const form = event.currentTarget
+        const formData = new FormData(form);
 
-        if (image) {
-            formData.append("MyImage", image);
-        }
+        setLoading(true);
 
-        const response = await createGroupPost(groupId, formData)
-        if (response.ok) {
+        try {
+            const response = await createGroupPost(groupId, formData);
+            const result = await response.json();
+
+            if (!response.ok) {
+                setServerError(
+                    result.error || "Failed to create post."
+                )
+                return
+            }
+
             onCreated()
-            setTitle("");
-            setContent("");
-            setImage(null);
+
+            form.reset()
+
+        } catch (error) {
+            console.error(error);
+            setServerError("Unable to connect to the server.")
+
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -33,25 +45,29 @@ export default function CreateGroupPost({ groupId, onCreated }) {
         <form onSubmit={handleSubmit}>
             <input
                 type="text"
+                name="title"
                 placeholder="Post title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                required
             />
 
             <textarea
+                name="content"
                 placeholder="What's on your mind?"
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
+                required
             />
 
             <input
                 type="file"
+                name="myImage"
                 accept="image/*"
-                onChange={(e) => setImage(e.target.files[0])}
             />
 
-            <button type="submit">
-                Create Post
+            {serverError && (
+                <p>{serverError}</p>
+            )}
+
+            <button type="submit" disabled={loading}>
+                {loading ? "Creating post..." : "Create Post"}
             </button>
         </form>
     );

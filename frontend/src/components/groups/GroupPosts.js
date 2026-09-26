@@ -3,6 +3,7 @@
 import { getGroupPosts } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
 import GroupPostsForm from "./GroupPostsForm";
+import PostCard from "./PostCard";
 
 export default function GroupPosts({ groupId }) {
     const [posts, setPosts] = useState([]);
@@ -30,16 +31,18 @@ export default function GroupPosts({ groupId }) {
                 groupId={groupId}
                 onCreated={() => setRefresh((value) => value + 1)}
             />
-            
+
             {posts.length === 0
                 ? (
                     <p>No Posts Yet. </p>
                 ) : (posts.map((post) => (
-                    <article key={post.id}>
-                        <h3>{post.title}</h3>
-                        <p>{post.content}</p>
-                    </article>
-                )))}
+                    <PostCard
+                        key={post.id}
+                        groupId={groupId}
+                        post={post}
+                    />
+                ))
+                )}
 
             {page > 1 && (
                 <button onClick={() => setPage(page - 1)}>

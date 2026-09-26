@@ -2,56 +2,88 @@
 
 import { createGroup } from "@/lib/api/client/groups";
 import { useState } from "react";
-import {useRouter} from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function CreateGroupForm({ onCancel }) {
-    const [title, setTitle] = useState("");
-    const [description, setDescription] = useState("");
-    const [error,setError] = useState("")
-    const router = useRouter() 
+    const router = useRouter()
 
-    async function handleSubmit(e) {
-        e.preventDefault();
+    const [serverError, setServerError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-        const response = await createGroup(title, description)
-        const result = await response.json()
+    async function handleSubmit(event) {
+        event.preventDefault();
 
-        if (!response.ok) {
-            setError(result.error || "Failed to create group.")
-            return
+        setServerError("");
+
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+
+        setLoading(true);
+
+        try {
+            const title = formData.get("title");
+            const description = formData.get("description");
+
+            const response = await createGroup(title, description);
+            const result = await response.json();
+
+            if (!response.ok) {
+                setServerError(
+                    result.error || "Failed to create group."
+                );
+                return;
+            }
+
+            onCancel();
+            router.refresh();
+
+        } catch (error) {
+            console.error(error)
+            setServerError(
+                "Unable to connect to the server."
+            )
+
+        } finally {
+            setLoading(false);
         }
-
-        onCancel()
-        router.refresh()
     }
 
     return (
         <form onSubmit={handleSubmit}>
             <div>
                 <label htmlFor="title">Title</label>
-
                 <input
                     type="text"
                     id="title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    name="title"
+                    required
                 />
             </div>
 
             <div>
                 <label htmlFor="description">Description</label>
-
                 <textarea
                     id="description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    name="description"
                 />
             </div>
-            {error && <p>{error}</p>}
-            <button type="submit">Create Group</button>
-            <button type="button" onClick={onCancel}>
+
+            {serverError && (
+                <p>{serverError}</p>
+            )}
+
+            <button type="submit" disabled={loading}>
+                {loading ? "Creating group..." : "Create Group"}
+            </button>
+
+            <button
+                type="button"
+                onClick={onCancel}
+                disabled={loading}
+            >
                 Cancel
             </button>
         </form>
-    );
+    )
 }
+

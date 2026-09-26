@@ -44,3 +44,18 @@ export async function createGroupPost(groupId, formData) {
         body: formData,
     });
 }
+
+export async function createGroupComment(groupId, postId, formData) {
+    return apiFetch(`/api/groups/${groupId}/posts/${postId}/comments`, {
+        method: "POST",
+        body: formData,
+    });
+}
+
+export async function getGroupComments(groupId, postId, page = 1) {
+    const params = new URLSearchParams({
+        page: String(page),
+    })
+
+    return apiFetch(`/api/groups/${groupId}/posts/${postId}/comments`)
+}
