@@ -19,8 +19,8 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
 	mux.Handle("/api/auth/me", mid.AuthMiddleware(svc, http.HandlerFunc(h.Me)))         // Auth middleware
 
 	// User routes
-	mux.Handle("GET /api/users/{id}", mid.AuthMiddleware(svc, http.HandlerFunc(h.GetProfile)))             // Auth middleware
 	mux.Handle("GET /api/users/search", mid.AuthMiddleware(svc, http.HandlerFunc(h.ListUsers)))             // Auth middleware
+	mux.Handle("GET /api/users/{id}", mid.AuthMiddleware(svc, http.HandlerFunc(h.GetProfile)))             // Auth middleware
 	mux.Handle("POST /api/users/{id}/follow", mid.AuthMiddleware(svc, http.HandlerFunc(h.FollowUser)))     // Auth middleware
 	mux.Handle("DELETE /api/users/{id}/follow", mid.AuthMiddleware(svc, http.HandlerFunc(h.UnfollowUser))) // Auth middleware
 

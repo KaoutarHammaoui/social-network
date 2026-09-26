@@ -29,8 +29,6 @@ export default function FollowButton({ profile }) {
 
     //handlers
     async function handleFollow() {
-        
-        console.log("loading in Follow 1 :",loading);
         setLoading(true);
         console.log("loading in Follow 2 :",loading);
 

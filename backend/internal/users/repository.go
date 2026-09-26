@@ -152,8 +152,7 @@ func (r *UserRepository) ListUsers(ctx context.Context, id int) (*UserBasic, err
 }
 
 func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, limit, offset int) ([]UserBasic, error) {
-	// 1. Prepare query with LIKE pattern matching and pagination params.
-	// Note: Removed the trailing comma after `nickname` from your original snippet.
+	
 	query := `
 		SELECT 
 			id, 
@@ -163,21 +162,30 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 			nickname 
 		FROM users 
 		WHERE 
-			nickname LIKE ? 
-			OR first_name LIKE ? 
-			OR first_name LIKE ? 
-			OR last_name LIKE ?
-			OR last_name LIKE ?
+			nickname LIKE LOWER(?) 
+			OR (
+				LOWER(first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(last_name) LIKE LOWER(?)
+				)
+			OR (
+				LOWER(first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(last_name) LIKE LOWER(?)
+				)
 		ORDER BY id ASC
 		LIMIT ? OFFSET ?`
 
 	// 2. Format the wildcard search parameter (%query%)
 	nicknamePattern := searchQuery[0] + "%"
 	namePattern1 := searchQuery[0] + "%"
-	namePattern2 := searchQuery[1] + "%"
+	namePattern2 :=""
+	if len(searchQuery)>1{
+		namePattern2 = searchQuery[1] + "%"
+	}
 
 	// 3. Execute query with multiple rows expected
-	rows, err := r.db.QueryContext(ctx, query, nicknamePattern, namePattern1, namePattern2, namePattern1, namePattern2, limit, offset)
+	rows, err := r.db.QueryContext(ctx, query, nicknamePattern, namePattern1, namePattern2, namePattern2, namePattern1,  limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("failed to query users: %w", err)
 	}

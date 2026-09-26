@@ -374,5 +374,21 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request){
-	
+	queryParams:=r.URL.Query()
+
+	q:=strings.TrimSpace(queryParams.Get("q"))
+	page,err:=strconv.Atoi(queryParams.Get("page"))
+	if err != nil || page < 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid page number")
+		return
+	}
+
+	if len(q)<2 {
+		httputil.Error(w, http.StatusBadRequest, "minimum 2 characters")
+		return
+	}
+
+
+
+
 }
