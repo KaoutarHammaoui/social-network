@@ -4,7 +4,7 @@ import { createGroup } from "@/lib/api/client/groups";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function CreateGroupForm({ onCancel }) {
+export default function CreateGroupForm({ onCancel, onCreated }) {
     const router = useRouter()
 
     const [serverError, setServerError] = useState("");
@@ -35,7 +35,7 @@ export default function CreateGroupForm({ onCancel }) {
             }
 
             onCancel();
-            router.refresh();
+            router.push("/groups")
 
         } catch (error) {
             console.error(error)

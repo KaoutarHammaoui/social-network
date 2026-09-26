@@ -9,7 +9,6 @@ export default function GroupPosts({ groupId }) {
     const [posts, setPosts] = useState([]);
     const [page, setPage] = useState(1);
     const [hasNext, setHasNext] = useState(false)
-    const [refresh, setRefresh] = useState(0);
 
     useEffect(() => {
         async function fetchPosts() {
@@ -21,7 +20,7 @@ export default function GroupPosts({ groupId }) {
         }
 
         fetchPosts();
-    }, [groupId, page, refresh]);
+    }, [groupId, page]);
 
     return (
         <section>
@@ -29,7 +28,7 @@ export default function GroupPosts({ groupId }) {
 
             <GroupPostsForm
                 groupId={groupId}
-                onCreated={() => setRefresh((value) => value + 1)}
+                onCreated={() => setPage(1)}
             />
 
             {posts.length === 0

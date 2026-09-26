@@ -29,7 +29,6 @@ export default function CreateGroupPost({ groupId, onCreated }) {
             }
 
             onCreated()
-
             form.reset()
 
         } catch (error) {

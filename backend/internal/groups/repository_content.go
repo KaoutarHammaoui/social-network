@@ -155,11 +155,11 @@ func (r *Repository) CreateComment(ctx context.Context, comment *Comment) error 
 
 func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64, limit, offset int) ([]Comment, error) {
 	query := `SELECT c.id, c.post_id, c.user_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
-				CAST(c.content AS TEXT), COALESCE(c.image_path, ''), c.created_at
+				c.content, COALESCE(c.image_path, ''), c.created_at
 			FROM group_comments c
 			JOIN users u ON u.id = c.user_id
 			WHERE c.post_id = ?
-			ORDER BY c.created_at ASC
+			ORDER BY c.created_at DESC
 			LIMIT ? OFFSET ?`
 
 	rows, err := r.db.QueryContext(ctx, query, postID, limit, offset)

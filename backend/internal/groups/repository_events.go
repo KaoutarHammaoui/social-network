@@ -56,7 +56,7 @@ func (r *Repository) ListEventsForGroup(ctx context.Context, groupID int64) ([]E
 	}
 	defer rows.Close()
 
-	var events []Event
+	events := make([]Event, 0)
 	for rows.Next() {
 		var event Event
 		if err := rows.Scan(

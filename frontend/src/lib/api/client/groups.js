@@ -57,5 +57,5 @@ export async function getGroupComments(groupId, postId, page = 1) {
         page: String(page),
     })
 
-    return apiFetch(`/api/groups/${groupId}/posts/${postId}/comments`)
+    return apiFetch(`/api/groups/${groupId}/posts/${postId}/comments?${params}`)
 }
