@@ -40,7 +40,7 @@ func (c *CommentService) ValidateInputCreateComment(ctx context.Context, data Co
 	if !ok {
 		return "", users.ErrMissingUploadContext
 	}
-	imagePath, err := storage.SaveImage(file, header, imageExtension, "posts")
+	imagePath, err := storage.SaveImage(file, header, imageExtension, "comments")
 	if err != nil {
 		return "", err
 	}
