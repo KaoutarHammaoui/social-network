@@ -4,7 +4,7 @@ import { getGroupMembers } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
 import Search from "./PoepleSearch";
 
-export default function GroupMembers({ groupId, onClose }) {
+export default function GroupMembers({ groupId }) {
     const [members, setMembers] = useState([]);
     const [page, setPage] = useState(1)
     const [hasNext, setHasNext] = useState(false);
@@ -26,14 +26,6 @@ export default function GroupMembers({ groupId, onClose }) {
     return (
         <div>
             <div>
-
-                <div>
-                    <h2>Members</h2>
-
-                    <button onClick={onClose}>
-                        ✕
-                    </button>
-                </div>
                 <Search
                     onSearch={(value) => {
                         setSearch(value)

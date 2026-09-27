@@ -5,6 +5,7 @@ import { useState } from "react";
 import GroupsSidebar from "./GroupsSidebar";
 import GroupsList from "./GroupsList";
 import CreateGroupForm from "./CreateGroupForm";
+import Modal from "./Modal";
 
 export default function GroupsPageContent({ groups, search }) {
     const [showCreateForm, setShowCreateForm] = useState(false);
@@ -15,15 +16,15 @@ export default function GroupsPageContent({ groups, search }) {
                 onCreateGroup={() => setShowCreateForm(true)}
             />
 
-            {showCreateForm && (
-                <div className="modal-overlay">
-                    <div className="modal">
-                        <CreateGroupForm
-                            onCancel={() => setShowCreateForm(false)}
-                        />
-                    </div>
-                </div>
-            )}
+            <Modal
+                open={showCreateForm}
+                onClose={() => setShowCreateForm(false)}
+                title="Create Group"
+            >
+                <CreateGroupForm
+                    onCancel={() => setShowCreateForm(false)}
+                />
+            </Modal>
 
             {groups.length === 0 ? (
                 <p>

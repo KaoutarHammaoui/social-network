@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useState } from "react";
 import GroupMembers from "./GroupMembers";
+import Modal from "./Modal";
 
 export default function GroupHearder({ group }) {
     const [showMembers, setShowMembers] = useState(false)
@@ -19,12 +20,15 @@ export default function GroupHearder({ group }) {
             >
                 Members
             </button>
-            {showMembers && (
+            <Modal
+                open={showMembers}
+                onClose={() => setShowMembers(false)}
+                title="Members"
+            >
                 <GroupMembers
                     groupId={group.id}
-                    onClose={() => setShowMembers(false)}
                 />
-            )}
+            </Modal>
         </div>
     );
 }
