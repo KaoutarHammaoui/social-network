@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export default function MemberSearch({ onSearch }) {
+export default function Search({ onSearch }) {
     const [search, setSearch] = useState("");
 
     function handleSubmit(e) {
@@ -17,7 +17,7 @@ export default function MemberSearch({ onSearch }) {
         <form onSubmit={handleSubmit}>
             <input
                 type="text"
-                placeholder="Search members..."
+                placeholder="Search users..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
             />

@@ -55,8 +55,6 @@ export default function CreateEventForm({ groupId, onCancel, onCreated }) {
 
     return (
         <form onSubmit={handleSubmit}>
-            <h3>Create Event</h3>
-
             <div>
                 <label htmlFor="title">Title</label>
                 <input

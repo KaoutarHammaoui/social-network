@@ -2,14 +2,12 @@
 
 import { getGroupPosts } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
-import GroupPostsForm from "./GroupPostsForm";
 import PostCard from "./PostCard";
 
-export default function GroupPosts({ groupId }) {
+export default function GroupPosts({ groupId, refresh = 0 }) {
     const [posts, setPosts] = useState([]);
     const [page, setPage] = useState(1);
     const [hasNext, setHasNext] = useState(false)
-    const [refresh, setRefresh] = useState(0)
 
     useEffect(() => {
         async function fetchPosts() {
@@ -23,20 +21,9 @@ export default function GroupPosts({ groupId }) {
         fetchPosts();
     }, [groupId, page, refresh])
 
-    function handleCreated() {
-        setPage(1);
-        setRefresh(refresh + 1);
-    }
-
-
     return (
         <section>
             <h2>Posts</h2>
-
-            <GroupPostsForm
-                groupId={groupId}
-                onCreated={handleCreated}
-            />
 
             {posts.length === 0
                 ? (

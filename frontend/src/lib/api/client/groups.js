@@ -31,6 +31,28 @@ export async function getGroupMembers(groupId, search = "", page = 1) {
     return apiFetch(`/api/groups/${groupId}/members?${params.toString()}`);
 }
 
+export async function getGroupNonMembers(groupId, search = "", page = 1) {
+    const params = new URLSearchParams({
+        page: String(page),
+    });
+
+    if (search) {
+        params.set("search", search);
+    }
+
+    return apiFetch(`/api/groups/${groupId}/non-members?${params.toString()}`);
+}
+
+export async function inviteUser(groupId, userId) {
+    return apiFetch(`/api/groups/${groupId}/invite`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ userId }),
+    });
+}
+
 export async function getGroupPosts(groupId, page = 1) {
     const params = new URLSearchParams({
         page: String(page),

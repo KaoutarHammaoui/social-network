@@ -7,13 +7,16 @@ import GroupMembers from "./GroupMembers";
 export default function GroupHearder({ group }) {
     const [showMembers, setShowMembers] = useState(false)
     return (
-        <>
+        <div>
             <Link href="/groups">← Back to Groups</Link>
 
             <h1>{group.title}</h1>
             <p>{group.description}</p>
 
-            <button onClick={() => setShowMembers(true)}>
+            <button
+                type="button"
+                onClick={() => setShowMembers(true)}
+            >
                 Members
             </button>
             {showMembers && (
@@ -22,6 +25,6 @@ export default function GroupHearder({ group }) {
                     onClose={() => setShowMembers(false)}
                 />
             )}
-        </>
+        </div>
     );
 }

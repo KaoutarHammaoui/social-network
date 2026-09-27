@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { createGroupPost } from "@/lib/api/client/groups";
 
-export default function CreateGroupPost({ groupId, onCreated }) {
+export default function CreateGroupPost({ groupId, onCancel, onCreated }) {
     const [serverError, setServerError] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -64,6 +64,14 @@ export default function CreateGroupPost({ groupId, onCreated }) {
             {serverError && (
                 <p>{serverError}</p>
             )}
+
+            <button
+                type="button"
+                onClick={onCancel}
+                disabled={loading}
+            >
+                Cancel
+            </button>
 
             <button type="submit" disabled={loading}>
                 {loading ? "Creating post..." : "Create Post"}

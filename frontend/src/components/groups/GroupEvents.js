@@ -2,15 +2,12 @@
 
 import { getGroupEvents } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
-import CreateEventForm from "./CreateEventForm";
 import EventList from "./EventList";
 
-export default function GroupEvents({ groupId }) {
+export default function GroupEvents({ groupId, refresh = 0 }) {
     const [events, setEvents] = useState([])
     const [page, setPage] = useState(1)
     const [hasNext, setHasNext] = useState(false)
-    const [showForm, setShowForm] = useState(false)
-    const [refresh, setRefresh] = useState(0)
 
     useEffect(() => {
         async function fetchEvents() {
@@ -31,27 +28,9 @@ export default function GroupEvents({ groupId }) {
         fetchEvents();
     }, [groupId, page, refresh]);
 
-    function handleCreated() {
-        setShowForm(false);
-        setPage(1);
-        setRefresh(refresh + 1);
-    }
-
     return (
         <section>
             <h2>Events</h2>
-
-            {showForm ? (
-                <CreateEventForm
-                    groupId={groupId}
-                    onCancel={() => setShowForm(false)}
-                    onCreated={handleCreated}
-                />
-            ) : (
-                <button onClick={() => setShowForm(true)}>
-                    Create Event
-                </button>
-            )}
 
             <EventList groupId={groupId} events={events} />
 

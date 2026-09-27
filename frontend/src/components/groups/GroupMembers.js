@@ -2,7 +2,7 @@
 
 import { getGroupMembers } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
-import MemberSearch from "./MembersSearch";
+import Search from "./PoepleSearch";
 
 export default function GroupMembers({ groupId, onClose }) {
     const [members, setMembers] = useState([]);
@@ -24,17 +24,17 @@ export default function GroupMembers({ groupId, onClose }) {
     }, [groupId, page, search]);
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
-            <div className="bg-white p-6 rounded-lg w-96">
+        <div>
+            <div>
 
-                <div className="flex justify-between">
+                <div>
                     <h2>Members</h2>
 
                     <button onClick={onClose}>
                         ✕
                     </button>
                 </div>
-                <MemberSearch
+                <Search
                     onSearch={(value) => {
                         setSearch(value)
                         setPage(1)
