@@ -10,7 +10,7 @@ export default function InvitePeople({ groupId, onClose }) {
     const [page, setPage] = useState(1)
     const [hasNext, setHasNext] = useState(false)
     const [search, setSearch] = useState("")
-    const [invited, setInvited] = useState([])
+    const [inviteStatus, setInviteStatus] = useState({})
     const [error, setError] = useState("")
 
     useEffect(() => {
@@ -27,6 +27,13 @@ export default function InvitePeople({ groupId, onClose }) {
 
             setHasNext(data.length > 10);
             setUsers(data.slice(0, 10));
+            setInviteStatus((prev) => {
+                const next = { ...prev };
+                data.forEach((user) => {
+                    next[user.user_id] = user.invitationStatus || "";
+                });
+                return next;
+            });
         }
 
         fetchNonMembers();
@@ -42,7 +49,7 @@ export default function InvitePeople({ groupId, onClose }) {
             return
         }
 
-        setInvited((prev) => [...prev, userId]);
+        setInviteStatus((prev) => ({ ...prev, [userId]: "pending" }));
     }
 
     return (
@@ -66,8 +73,10 @@ export default function InvitePeople({ groupId, onClose }) {
                                 key={user.user_id}
                                 user={user}
                             />                            {error && <p>{error}</p>}
-                            {invited.includes(user.user_id) ? (
-                                <span>Invited</span>
+                            {inviteStatus[user.user_id] === "pending" ? (
+                                <button type="button" disabled>
+                                    ✓ Invite Sent
+                                </button>
                             ) : (
                                 <button
                                     type="button"

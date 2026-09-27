@@ -49,11 +49,12 @@ type Member struct {
 }
 
 type MemberResponse struct {
-	UserID    int64  `json:"user_id"`
-	FirstName string `json:"first_name"`
-	LastName  string `json:"last_name"`
-	Nickname  string `json:"nickname"`
-	Avatar    string `json:"avatar"`
+	UserID           int64  `json:"user_id"`
+	FirstName        string `json:"first_name"`
+	LastName         string `json:"last_name"`
+	Nickname         string `json:"nickname"`
+	Avatar           string `json:"avatar"`
+	InvitationStatus string `json:"invitationStatus,omitempty"` // set for non-members with a pending invitation
 }
 
 // GroupPost mirrors the group_posts table.

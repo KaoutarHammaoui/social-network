@@ -274,7 +274,12 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, sea
 }
 
 func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
-	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, '')
+	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+			COALESCE((
+				SELECT gi.status
+				FROM group_invitations gi
+				WHERE gi.group_id = ? AND gi.invited_user_id = u.id AND gi.status = ?
+			), '')
 			FROM users u
 			WHERE NOT EXISTS (
 					SELECT 1
@@ -286,7 +291,7 @@ func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search s
 			LIMIT ? OFFSET ?`
 
 	pattern := search + "%"
-	rows, err := r.db.QueryContext(ctx, query, groupID, search, pattern, pattern, pattern, limit, offset)
+	rows, err := r.db.QueryContext(ctx, query, groupID, statusPending, groupID, search, pattern, pattern, pattern, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list non members: %w", err)
 	}
@@ -295,7 +300,7 @@ func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search s
 	members := make([]MemberResponse, 0)
 	for rows.Next() {
 		var member MemberResponse
-		if err := rows.Scan(&member.UserID, &member.FirstName, &member.LastName, &member.Nickname, &member.Avatar); err != nil {
+		if err := rows.Scan(&member.UserID, &member.FirstName, &member.LastName, &member.Nickname, &member.Avatar, &member.InvitationStatus); err != nil {
 			return nil, fmt.Errorf("groups: scan non member: %w", err)
 		}
 		members = append(members, member)
