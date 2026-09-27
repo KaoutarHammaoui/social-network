@@ -13,7 +13,7 @@ func NewRepo(db *sql.DB) *Repositiry {
 }
 
 func (r *Repositiry) CreateMessage(senderID, receiverId int, content string) (*Message, error) {
-	query := `INSERT INTO messages (sender_id,receiver_id,content) VALUES (?,?,?,?)`
+	query := `INSERT INTO messages (sender_id,receiver_id,content) VALUES (?,?,?)`
 	res, resErr := r.db.Exec(query, senderID, receiverId, content)
 	if resErr != nil {
 		return nil, resErr
@@ -39,7 +39,7 @@ func (r *Repositiry) GetMessageByID(id int) (*Message, error) {
 func (r *Repositiry) GetConversation(fstUser, ndUser,limit,offset int)([]Message,error){
 	//THE WHERE CONDITION IS NOT DUPLICATED, TS JUST 2 CHECK BOTH USER 1 ADN USER2
 	query:=`SELECT id, sender_id, receiver_id,content,is_read,created_at FROM messages WHERE (sender_id=? AND receiver_id =?) OR (sender_id=? AND receiver_id =?) ORDER BY created_at ASC LIMIT? OFFSET?`
-	rows,resErr:=r.db.Query(query,fstUser,ndUser,limit,offset)
+	rows,resErr:=r.db.Query(query,fstUser,ndUser,ndUser,fstUser,limit,offset)
 	if resErr!=nil{
 		return nil,resErr
 	}
@@ -61,4 +61,14 @@ func (r *Repositiry) MarkASREad(msgID int)(error){
 	_,err:= r.db.Exec(query,msgID)
 	
 	return  err
+}
+
+func (r *Repositiry) GetUnreadMsgsCount (userId int) (int,error){
+	query:=`SELECT COUNT(*) FROM messages WHERE receiver_id=? AND is_read=0`
+	var count int
+	CountErr:=r.db.QueryRow(query,userId).Scan(&count)
+	if CountErr!=nil{
+		return 0,CountErr
+	}
+	return count,nil
 }
