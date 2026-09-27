@@ -243,7 +243,7 @@ func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, id int64, stat
 }
 
 func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
-	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), u.avatar_path
+	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, '')
 			FROM group_members gm
 			INNER JOIN users u ON u.id = gm.user_id
 			WHERE gm.group_id = ?
@@ -262,7 +262,7 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, sea
 	members := make([]MemberResponse, 0)
 	for rows.Next() {
 		var member MemberResponse
-		if err := rows.Scan(&member.ID, &member.FirstName, &member.LastName, &member.Username, &member.AvatarPath); err != nil {
+		if err := rows.Scan(&member.UserID, &member.FirstName, &member.LastName, &member.Nickname, &member.Avatar); err != nil {
 			return nil, fmt.Errorf("groups: scan member: %w", err)
 		}
 		members = append(members, member)
@@ -274,7 +274,7 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, sea
 }
 
 func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
-	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, '')
+	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, '')
 			FROM users u
 			WHERE NOT EXISTS (
 					SELECT 1
@@ -295,7 +295,7 @@ func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search s
 	members := make([]MemberResponse, 0)
 	for rows.Next() {
 		var member MemberResponse
-		if err := rows.Scan(&member.ID, &member.FirstName, &member.LastName, &member.Username); err != nil {
+		if err := rows.Scan(&member.UserID, &member.FirstName, &member.LastName, &member.Nickname, &member.Avatar); err != nil {
 			return nil, fmt.Errorf("groups: scan non member: %w", err)
 		}
 		members = append(members, member)
@@ -307,17 +307,18 @@ func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search s
 }
 
 func (r *Repository) GetMember(ctx context.Context, groupID, userID int64) (*MemberResponse, error) {
-	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, '')
+	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, '')
 			FROM group_members gm
 			INNER JOIN users u ON u.id = gm.user_id
 			WHERE gm.group_id = ? AND gm.user_id = ?`
 
 	var member MemberResponse
 	err := r.db.QueryRowContext(ctx, query, groupID, userID).Scan(
-		&member.ID,
+		&member.UserID,
 		&member.FirstName,
 		&member.LastName,
-		&member.Username,
+		&member.Nickname,
+		&member.Avatar,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("%w: member not found", ErrNotFound)

@@ -49,11 +49,11 @@ type Member struct {
 }
 
 type MemberResponse struct {
-	ID         int64  `json:"id"`
-	FirstName  string `json:"firstName"`
-	LastName   string `json:"lastName"`
-	Username   string `json:"username"`
-	AvatarPath string `json:"avatarPath"`
+	UserID    int64  `json:"user_id"`
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	Nickname  string `json:"nickname"`
+	Avatar    string `json:"avatar"`
 }
 
 // GroupPost mirrors the group_posts table.

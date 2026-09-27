@@ -3,6 +3,7 @@
 import { getGroupMembers } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
 import Search from "./PoepleSearch";
+import UserCard from "@/components/user/UserCard";
 
 export default function GroupMembers({ groupId }) {
     const [members, setMembers] = useState([]);
@@ -15,7 +16,7 @@ export default function GroupMembers({ groupId }) {
             const response = await getGroupMembers(groupId, search, page);
 
             const data = await response.json();
-
+            console.log(data);
             setHasNext(data.length > 10);
             setMembers(data.slice(0, 10));
         }
@@ -37,11 +38,10 @@ export default function GroupMembers({ groupId }) {
                     <p>No members found.</p>
                 ) : (
                     members.map((member) => (
-                        <div key={member.id}>
-                            <p>
-                                {member.firstName} {member.lastName}
-                            </p>
-                        </div>
+                        <UserCard
+                            key={member.user_id}
+                            user={member}
+                        />
                     ))
                 )}
 

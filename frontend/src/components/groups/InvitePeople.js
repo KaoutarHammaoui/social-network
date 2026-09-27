@@ -3,6 +3,7 @@
 import { getGroupNonMembers, inviteUser } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
 import Search from "./PoepleSearch";
+import UserCard from "@/components/user/UserCard";
 
 export default function InvitePeople({ groupId, onClose }) {
     const [users, setUsers] = useState([])
@@ -47,8 +48,8 @@ export default function InvitePeople({ groupId, onClose }) {
     return (
         <div>
             <div>
-                    <h2>Invite People</h2>
-            
+                <h2>Invite People</h2>
+
                 <Search
                     onSearch={(value) => {
                         setSearch(value);
@@ -60,18 +61,17 @@ export default function InvitePeople({ groupId, onClose }) {
                     <p>No users found.</p>
                 ) : (
                     users.map((user) => (
-                        <div key={user.id}>
-
-                            <p>
-                                {user.firstName} {user.lastName}
-                            </p>
-                            {error && <p>{error}</p>}
-                            {invited.includes(user.id) ? (
+                        <div key={user.user_id}>
+                            <UserCard
+                                key={user.user_id}
+                                user={user}
+                            />                            {error && <p>{error}</p>}
+                            {invited.includes(user.user_id) ? (
                                 <span>Invited</span>
                             ) : (
                                 <button
                                     type="button"
-                                    onClick={() => handleInvite(user.id)}
+                                    onClick={() => handleInvite(user.user_id)}
                                 >
                                     Invite
                                 </button>
