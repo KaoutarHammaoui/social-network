@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CommentList from "./GroupCommentList";
+import { getFullImageUrl } from "@/lib/api/client/api";
 
 export default function PostCard({ groupId, post }) {
     const [showComments, setShowComments] = useState(false)
@@ -14,7 +15,7 @@ export default function PostCard({ groupId, post }) {
 
             {post.imagePath && (
                 <img
-                    src={post.imagePath}
+                    src={getFullImageUrl(post.imagePath)}
                     alt={post.title}
                 />
             )}

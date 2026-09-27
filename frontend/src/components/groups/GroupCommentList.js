@@ -3,6 +3,7 @@
 import { getGroupComments } from "@/lib/api/client/groups"
 import { useEffect, useState } from "react"
 import CreateGroupComment from "./GroupCommentsForm"
+import CommentCard from "./CommentCard"
 
 export default function CommentList({ groupId, postId }) {
     const [comments, setComments] = useState([])
@@ -40,9 +41,10 @@ export default function CommentList({ groupId, postId }) {
                 <p>No comments yet.</p>
             ) : (
                 comments.map((comment) => (
-                    <article key={comment.id}>
-                        <p>{comment.content}</p>
-                    </article>
+                    <CommentCard
+                        key={comment.id}
+                        comment={comment}
+                    />
                 ))
             )}
 
