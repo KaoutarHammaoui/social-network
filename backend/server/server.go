@@ -17,6 +17,8 @@ import (
 func NewServer(db *sql.DB) http.Handler {
 	mux := http.NewServeMux()
 
+	mux.Handle("GET /uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("uploads"))))
+
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		if err := db.PingContext(r.Context()); err != nil {
 			httputil.Error(w, http.StatusServiceUnavailable, "database unreachable")
