@@ -190,6 +190,143 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+
+// FollowUser handles POST /api/users/{id}/follow.
+func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
+	pathVal := r.PathValue("id")
+	
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+	
+	action, err := h.svc.FollowUser(r.Context(), profileID)
+	if err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to follow user: "+msg)
+		return
+	}
+	
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"message": "follow action successful",
+		"action":  action,
+	})
+}
+
+// UnfollowUser handles DELETE /api/users/{id}/follow
+func (h *Handler) UnfollowUser(w http.ResponseWriter, r *http.Request) {
+	pathVal := r.PathValue("id")
+	
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+	
+	err = h.svc.UnfollowUser(r.Context(), profileID)
+	if err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to unfollow user: "+msg)
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"message": "user unfollowed successfully",
+	})
+}
+
+// AcceptRequest POST /api/users/{id}/follow-request/accept
+func (h *Handler) AcceptRequest(w http.ResponseWriter, r *http.Request) {
+	pathVal := r.PathValue("id")
+	
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+	
+	err = h.svc.AcceptFollowRequest(r.Context(), profileID)
+	if err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to accept request: "+msg)
+		return
+	}
+	
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"message": "request accepted successfully",
+	})
+}
+
+func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request) {
+	pathVal := r.PathValue("id")
+	
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+
+	err = h.svc.RejectFollowRequest(r.Context(), profileID)
+	if err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to decline request: "+msg)
+		return
+	}
+	
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"message": "request declined successfully",
+	})
+}
+
+func (h *Handler) CancelRequest(w http.ResponseWriter, r *http.Request) {
+	pathVal := r.PathValue("id")
+	
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+	
+	err = h.svc.CancelFollowRequest(r.Context(), profileID)
+	if err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to cancel request: "+msg)
+		return
+	}
+	
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"message": "request cancelled successfully",
+	})
+}
+
+// Get handles GET /api/users/{id}.
+func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
+	// TODO(users): read id := r.PathValue("id"), call Service.Get.
+	pathVal := r.PathValue("id")
+	
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+	
+	profile, err := h.svc.GetUserProfile(r.Context(), profileID)
+	if err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to get profile: "+msg)
+		return
+	}
+	
+	if profile == nil {
+		httputil.Error(w, http.StatusNotFound, "user profile not found")
+	}
+	
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"profile": profile,
+	})
+}
+
 // Create handles POST /api/users.
 func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	// TODO(users): decode CreateUserInput, call Service.Create.
@@ -236,138 +373,22 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	httputil.JSON(w, http.StatusCreated, map[string]string{"message": "user updated successfully"})
 }
 
-// FollowUser handles POST /api/users/{id}/follow.
-func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
-	pathVal := r.PathValue("id")
+func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request){
+	queryParams:=r.URL.Query()
 
-	profileID, err := strconv.Atoi(pathVal)
-	if err != nil || profileID <= 0 {
-		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+	q:=strings.TrimSpace(queryParams.Get("q"))
+	page,err:=strconv.Atoi(queryParams.Get("page"))
+	if err != nil || page < 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid page number")
 		return
 	}
 
-	action, err := h.svc.FollowUser(r.Context(), profileID)
-	if err != nil {
-		status, msg := ErrorNormalizer(err)
-		httputil.Error(w, status, "unable to follow user: "+msg)
+	if len(q)<2 {
+		httputil.Error(w, http.StatusBadRequest, "minimum 2 characters")
 		return
 	}
 
-	httputil.JSON(w, http.StatusOK, map[string]any{
-		"message": "follow action successful",
-		"action":  action,
-	})
-}
 
-// UnfollowUser handles DELETE /api/users/{id}/follow
-func (h *Handler) UnfollowUser(w http.ResponseWriter, r *http.Request) {
-	pathVal := r.PathValue("id")
 
-	profileID, err := strconv.Atoi(pathVal)
-	if err != nil || profileID <= 0 {
-		httputil.Error(w, http.StatusBadRequest, "invalid user id")
-		return
-	}
 
-	err = h.svc.UnfollowUser(r.Context(), profileID)
-	if err != nil {
-		status, msg := ErrorNormalizer(err)
-		httputil.Error(w, status, "unable to unfollow user: "+msg)
-		return
-	}
-
-	httputil.JSON(w, http.StatusOK, map[string]any{
-		"message": "user unfollowed successfully",
-	})
-}
-
-// AcceptRequest POST /api/users/{id}/follow-request/accept
-func (h *Handler) AcceptRequest(w http.ResponseWriter, r *http.Request) {
-	pathVal := r.PathValue("id")
-
-	profileID, err := strconv.Atoi(pathVal)
-	if err != nil || profileID <= 0 {
-		httputil.Error(w, http.StatusBadRequest, "invalid user id")
-		return
-	}
-
-	err = h.svc.AcceptFollowRequest(r.Context(), profileID)
-	if err != nil {
-		status, msg := ErrorNormalizer(err)
-		httputil.Error(w, status, "unable to accept request: "+msg)
-		return
-	}
-
-	httputil.JSON(w, http.StatusOK, map[string]any{
-		"message": "request accepted successfully",
-	})
-}
-
-func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request) {
-	pathVal := r.PathValue("id")
-
-	profileID, err := strconv.Atoi(pathVal)
-	if err != nil || profileID <= 0 {
-		httputil.Error(w, http.StatusBadRequest, "invalid user id")
-		return
-	}
-
-	err = h.svc.RejectFollowRequest(r.Context(), profileID)
-	if err != nil {
-		status, msg := ErrorNormalizer(err)
-		httputil.Error(w, status, "unable to decline request: "+msg)
-		return
-	}
-
-	httputil.JSON(w, http.StatusOK, map[string]any{
-		"message": "request declined successfully",
-	})
-}
-
-func (h *Handler) CancelRequest(w http.ResponseWriter, r *http.Request) {
-	pathVal := r.PathValue("id")
-
-	profileID, err := strconv.Atoi(pathVal)
-	if err != nil || profileID <= 0 {
-		httputil.Error(w, http.StatusBadRequest, "invalid user id")
-		return
-	}
-
-	err = h.svc.CancelFollowRequest(r.Context(), profileID)
-	if err != nil {
-		status, msg := ErrorNormalizer(err)
-		httputil.Error(w, status, "unable to cancel request: "+msg)
-		return
-	}
-
-	httputil.JSON(w, http.StatusOK, map[string]any{
-		"message": "request cancelled successfully",
-	})
-}
-
-// Get handles GET /api/users/{id}.
-func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
-	// TODO(users): read id := r.PathValue("id"), call Service.Get.
-	pathVal := r.PathValue("id")
-
-	profileID, err := strconv.Atoi(pathVal)
-	if err != nil || profileID <= 0 {
-		httputil.Error(w, http.StatusBadRequest, "invalid user id")
-		return
-	}
-
-	profile, err := h.svc.GetUserProfile(r.Context(), profileID)
-	if err != nil {
-		status, msg := ErrorNormalizer(err)
-		httputil.Error(w, status, "unable to get profile: "+msg)
-		return
-	}
-
-	if profile == nil {
-		httputil.Error(w, http.StatusNotFound, "user profile not found")
-	}
-
-	httputil.JSON(w, http.StatusOK, map[string]any{
-		"profile": profile,
-	})
 }

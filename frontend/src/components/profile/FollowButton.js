@@ -30,6 +30,7 @@ export default function FollowButton({ profile }) {
     //handlers
     async function handleFollow() {
         setLoading(true);
+        console.log("loading in Follow 2 :",loading);
 
         try {
             const response = await followUser(profile.user_id);
@@ -40,7 +41,9 @@ export default function FollowButton({ profile }) {
 
             const data = await response.json();
 
-            if (data.message === "following") {
+            console.log("API data in Follow: ",data);
+            
+            if (data.action === "following") {
                 setRelation((previous) => ({
                     ...previous,
                     following: true,
@@ -48,7 +51,7 @@ export default function FollowButton({ profile }) {
                 }));
             }
 
-            if (data.message === "requested") {
+            if (data.action === "requested") {
                 setRelation((previous) => ({
                     ...previous,
                     following: false,
@@ -76,6 +79,7 @@ export default function FollowButton({ profile }) {
                 ...previous,
                 following: false,
             }));
+            setHovering(false);
             
         } finally {
             setLoading(false);
@@ -97,6 +101,7 @@ export default function FollowButton({ profile }) {
                 ...previous,
                 follow_request_sent: false,
             }));
+            setHovering(false);
             
         } finally {
             setLoading(false);
