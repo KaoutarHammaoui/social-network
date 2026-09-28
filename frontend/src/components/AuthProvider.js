@@ -49,7 +49,7 @@ export function AuthProvider({children}) {
                 return;
             }
             setUser(null);
-
+            
         } catch (error) {
             console.error("Logout failed:", error);
         }
