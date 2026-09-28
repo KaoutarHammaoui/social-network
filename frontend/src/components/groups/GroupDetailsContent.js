@@ -4,7 +4,7 @@ import { useState } from "react";
 import GroupPosts from "./GroupPosts";
 import GroupEvents from "./GroupEvents";
 import GroupDetailSidebar from "./GroupDetailSidebar";
-import Modal from "./Modal";
+import Modal from "../Modal";
 import GroupPostsForm from "./GroupPostsForm";
 import CreateEventForm from "./CreateEventForm";
 

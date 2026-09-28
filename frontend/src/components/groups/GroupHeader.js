@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState } from "react";
 import GroupMembers from "./GroupMembers";
-import Modal from "./Modal";
+import Modal from "../Modal";
 
 export default function GroupHearder({ group }) {
     const [showMembers, setShowMembers] = useState(false)

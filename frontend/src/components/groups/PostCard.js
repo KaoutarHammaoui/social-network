@@ -19,7 +19,7 @@ export default function PostCard({ groupId, post }) {
                     alt={post.title}
                 />
             )}
-            <p>By {post.firstName}</p>
+            <p>By {post.firstName} {post.lastName}</p>
 
             <button
                 type="button"

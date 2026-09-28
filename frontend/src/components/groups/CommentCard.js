@@ -15,7 +15,7 @@ export default function CommentCard({ comment }) {
                     <p>
                         {comment.firstName} {comment.lastName}
                     </p>
-                    <p>@{comment.username}</p>
+                    {comment.username && <p>@{comment.username}</p>}
                 </div>
             </header>
 

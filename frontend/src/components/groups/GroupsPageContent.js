@@ -5,7 +5,7 @@ import { useState } from "react";
 import GroupsSidebar from "./GroupsSidebar";
 import GroupsList from "./GroupsList";
 import CreateGroupForm from "./CreateGroupForm";
-import Modal from "./Modal";
+import Modal from "../Modal";
 
 export default function GroupsPageContent({ groups, search }) {
     const [showCreateForm, setShowCreateForm] = useState(false);
