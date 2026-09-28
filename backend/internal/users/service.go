@@ -16,6 +16,8 @@ type Service struct {
 	repo *UserRepository
 }
 
+const LIMIT= 10
+
 var (
 	// Authentication
 	ErrInvalidSession              = errors.New("invalid or expired session")
@@ -23,7 +25,8 @@ var (
 	ErrInvalidIdentifierOrPassword = errors.New("invalid credentials")
 
 	// Resources & Access Control
-	ErrUserNotFound = errors.New("user not found")
+	ErrUserNotFound       = errors.New("user not found")
+	ErrInvalidSearchQuery = errors.New("unvalid search query")
 
 	// Follow System Rules
 	ErrSelfFollowNotAllowed  = errors.New("cannot follow or unfollow yourself")
@@ -264,14 +267,15 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	profile.Gender = userProfile.Gender
 	profile.CreatedAt = userProfile.CreatedAt
 
+	offset:=0//TODO
 	//===== Following + followers
-	followers, err := s.repo.GetFollowers(ctx, profileId)
+	followers, err := s.repo.GetFollowers(ctx, profileId,offset)
 	if err != nil {
 		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
-	followings, err := s.repo.GetFollowing(ctx, profileId)
+	followings, err := s.repo.GetFollowing(ctx, profileId,offset)
 	if err != nil {
 		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
@@ -289,8 +293,32 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	return profile, nil
 }
 
-func SearchUser(ctx context.Context, searchQuery string) ([]*UserBasic,error) {
-	return nil,nil
+func (s *Service) SearchUsers(ctx context.Context, rawQuery string, page int) ([]UserBasic,error) {
+	searchQuery:=strings.Fields(rawQuery)
+	switch len(searchQuery) {
+	case 0:
+		return nil,ErrInvalidSearchQuery
+	case 3:
+		return nil,ErrUserNotFound
+	}
+
+	if page<=0 {
+		page=1
+	}
+
+	offset:=(page-1)*LIMIT
+
+	users,err:=s.repo.SearchUsers(ctx,searchQuery,offset)
+	if err!=nil {
+		return nil,ErrDatabase
+	}
+
+	if len(users)==0 {
+		return nil,ErrUserNotFound
+	}
+
+
+	return users,nil
 }
 
 func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateRequest) (ValidationErrors, error) {
