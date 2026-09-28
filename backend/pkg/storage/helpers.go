@@ -23,21 +23,23 @@ func FileExt(fileType string) string {
 	}
 }
 
-func ImageDir(category string) (string,error) {
-	var subDir string
-
+func imageDirectory(category string) string {
 	switch category {
 	case "profile":
-		subDir = "uploads/avatars"
+		return "uploads/avatars"
 	case "posts":
-		subDir = "uploads/posts"
+		return "uploads/posts"
 	case "groups":
-		subDir = "uploads/groups"
-	case "comments":
-		subDir = "uploads/comments"
+		return "uploads/groups"
 	default:
-		subDir = "uploads"
+		return "uploads"
 	}
+}
 
-	return utils.GetAbsolutePath(subDir)
+func ImageDir(category string) (string, error) {
+	return utils.GetAbsolutePath(imageDirectory(category))
+}
+
+func UploadDir() (string, error) {
+	return utils.GetAbsolutePath("uploads")
 }
