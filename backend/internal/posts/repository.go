@@ -186,8 +186,6 @@ func (p *PostRepository) GetAllowedPostsUser(
 		userId,
 	}
 
-	// Si on a un cursor, on demande les posts
-	// qui viennent après le dernier post reçu.
 	if cursorCreatedAt != "" {
 		query += `
 	AND (
