@@ -5,13 +5,13 @@ import { useEffect, useState } from "react";
 import Search from "./PoepleSearch";
 import UserCard from "@/components/user/UserCard";
 
-export default function InvitePeople({ groupId, onClose }) {
+export default function InvitePeople({ groupId }) {
     const [users, setUsers] = useState([])
     const [page, setPage] = useState(1)
     const [hasNext, setHasNext] = useState(false)
     const [search, setSearch] = useState("")
     const [inviteStatus, setInviteStatus] = useState({})
-    const [error, setError] = useState("")
+    const [error, setError] = useState({})
 
     useEffect(() => {
 
@@ -45,9 +45,12 @@ export default function InvitePeople({ groupId, onClose }) {
         const response = await inviteUser(groupId, userId);
         const result = await response.json()
         if (!response.ok) {
-            setError(result.error)
+            setError((prev) => ({
+                [userId]: result.error
+            }))
             return
         }
+        setError({ [userId]: "" })
 
         setInviteStatus((prev) => ({ ...prev, [userId]: "pending" }));
     }
@@ -72,7 +75,10 @@ export default function InvitePeople({ groupId, onClose }) {
                             <UserCard
                                 key={user.user_id}
                                 user={user}
-                            />                            {error && <p>{error}</p>}
+                            />
+                            {error[user.user_id] && (
+                                <p>{error[user.user_id]}</p>
+                            )}
                             {inviteStatus[user.user_id] === "pending" ? (
                                 <button type="button" disabled>
                                     ✓ Invite Sent
@@ -88,6 +94,7 @@ export default function InvitePeople({ groupId, onClose }) {
 
                         </div>
                     ))
+
                 )}
 
                 {page > 1 && (
@@ -103,6 +110,6 @@ export default function InvitePeople({ groupId, onClose }) {
                 )}
 
             </div>
-        </div>
+        </div >
     );
 }
