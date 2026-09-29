@@ -54,6 +54,5 @@ export async function searchUsers(query="", page=1) {
 
     params.set("page",page)
     
-    return apiFetch(
-        `/api/users?${params.toString()}`)
+    return apiFetch(`/api/users/search?${params.toString()}`)
 }
