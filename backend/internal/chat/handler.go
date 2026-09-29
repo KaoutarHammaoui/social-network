@@ -58,29 +58,49 @@ func (h *Handler) GetConversation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	senderId := r.Context().Value(utils.UserIdContextKey).(int)
-	receiverID,reveiverIDerr :=strconv.Atoi(r.PathValue("id")) 
+	receiverID, reveiverIDerr := strconv.Atoi(r.PathValue("id"))
 
-	if reveiverIDerr!= nil {
+	if reveiverIDerr != nil {
 		http.Error(w, "error in converting receiverID", http.StatusBadRequest)
 		return
 	}
 	limit, errLim := strconv.Atoi(r.URL.Query().Get("limit"))
 	offset, errOf := strconv.Atoi(r.URL.Query().Get("offset"))
 
-	if errLim!= nil  || limit<=0{
-		limit=10
+	if errLim != nil || limit <= 0 {
+		limit = 10
 	}
-	if errOf != nil || offset<0{
-		offset=0
+	if errOf != nil || offset < 0 {
+		offset = 0
 	}
 
-	conversation,errCnv:=h.svc.GetConversation(r.Context(),senderId,receiverID,limit,offset)
-	if errCnv!=nil{
-		status,msg:=ErrorNormalizer(errCnv)
-		http.Error(w,msg,status)
+	conversation, errCnv := h.svc.GetConversation(r.Context(), senderId, receiverID, limit, offset)
+	if errCnv != nil {
+		status, msg := ErrorNormalizer(errCnv)
+		http.Error(w, msg, status)
 		return
 	}
-	w.Header().Set("Content-Type","application/json")
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(200)
 	json.NewEncoder(w).Encode(conversation)
+}
+
+func (h *Handler) MarkASRead(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPatch && r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	senderId := r.Context().Value(utils.UserIdContextKey).(int)
+	msgID, errRec := strconv.Atoi(r.PathValue("id"))
+	if errRec != nil {
+		http.Error(w, "error in converting message id", http.StatusBadRequest)
+		return
+	}
+	resError := h.svc.MArkASRead(r.Context(), msgID, senderId)
+	if resError != nil {
+		status, msg := ErrorNormalizer(resError)
+		http.Error(w, msg, status)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
