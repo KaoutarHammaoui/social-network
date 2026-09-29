@@ -376,19 +376,29 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request){
 	queryParams:=r.URL.Query()
 
-	q:=strings.TrimSpace(queryParams.Get("q"))
-	page,err:=strconv.Atoi(queryParams.Get("page"))
-	if err != nil || page < 0 {
-		httputil.Error(w, http.StatusBadRequest, "invalid page number")
+	rawQuery:=strings.TrimSpace(queryParams.Get("q"))
+	
+	page := 1
+	var err error
+	if rawPage := queryParams.Get("page"); rawPage != "" {
+		page, err = strconv.Atoi(rawPage)
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, "invalid page number")
+			return
+		}
+	}
+
+
+	users,err:= h.svc.SearchUsers(r.Context(),rawQuery,page)
+	if err!=nil {
+		status,msg:=ErrorNormalizer(err)
+		httputil.Error(w,status,"unable to search users:"+msg)
 		return
 	}
 
-	if len(q)<2 {
-		httputil.Error(w, http.StatusBadRequest, "minimum 2 characters")
-		return
-	}
-
-
+	httputil.JSON(w,http.StatusOK,map[string]any{
+		"users":users,
+	})
 
 
 }

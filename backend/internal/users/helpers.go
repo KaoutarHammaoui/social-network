@@ -147,6 +147,10 @@ func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 
 	case ErrUserNotFollowed:
 		httpStatus = http.StatusNotFound
+	
+		//Bad Request
+	case ErrInvalidSearchQuery:
+		httpStatus=http.StatusBadRequest
 
 		//Conflict
 	case ErrAlreadyFollowing:
@@ -168,7 +172,6 @@ func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 
 	default:
 		httpStatus = http.StatusInternalServerError
-
 	}
 
 	errMsg = err.Error()
