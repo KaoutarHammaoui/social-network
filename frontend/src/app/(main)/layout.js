@@ -8,7 +8,7 @@ export default function MainLayout({ children }) {
   return (
     <AuthProvider>
       <AuthGuard>
-            <Header   />
+            <Header  />
             <SideBar />
             <main>
               {children}

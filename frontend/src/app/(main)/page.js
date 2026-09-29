@@ -1,11 +1,14 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import PostsFeed from "@/components/PostsFeed";
 
 export default function HomePage() {
   return (
-      <div >
-      
-      
-      </div>
+    <div className="feed-layout">
+      <section className="feed-main">
+        <PostsFeed />
+      </section>
+
+      <aside className="feed-sidebar">
+      </aside>
+    </div>
   );
 }
