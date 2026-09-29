@@ -33,34 +33,73 @@ export default function CommentList({ groupId, postId }) {
         setRefresh(refresh + 1);
     }
 
+    /* =========================================================
+       COMMENT THREAD
+       ---------------------------------------------------------
+       PRESENTATION ONLY. The fetch effect, its dependency array, the
+       `getGroupComments` call, the slicing / `hasNext` logic, `handleCreated`,
+       the `comments.length === 0` branch, the map with its `key` and props,
+       both `setPage` handlers, the `<span> PAGE {page} </span>` text and the
+       `<CreateGroupComment ... />` props are all unchanged.
+
+       WHAT CHANGED
+       1. The existing <section> became `className="comment-list"`. Comments
+          are nested under a post, so they are deliberately *recessed*: a
+          dashed top border, tighter spacing and (on each card) a sunken
+          background with a left rule. This makes the post itself the primary
+          object in the feed and the thread visibly secondary.
+       2. `.comment-list__title` on the existing <h4>. It was an <h4> jumping
+          straight from the post's <h3>; the class gives it the small
+          uppercase "section label" treatment so it reads as a thread heading
+          rather than a content heading.
+       3. A new `.feed` wrapper around the mapped comments so they stack with
+          the same gap the post list uses.
+       4. The empty message became `.state-inline`.
+       5. `.pagination` around the two existing buttons, with
+          `.pagination__link` on each and `.pagination__page` on the existing
+          `<span>` - so the "PAGE n" indicator reads as navigation metadata
+          instead of body text.
+
+       The markup order, the text content and every handler are untouched.
+       ========================================================= */
     return (
-        <section>
-            <h4>Comments</h4>
+        <section className="comment-list">
+            <h4 className="comment-list__title">Comments</h4>
 
             {comments.length === 0 ? (
-                <p>No comments yet.</p>
+                <p className="state-inline">No comments yet.</p>
             ) : (
-                comments.map((comment) => (
-                    <CommentCard
-                        key={comment.id}
-                        comment={comment}
-                    />
-                ))
+                <div className="feed">
+                    {comments.map((comment) => (
+                        <CommentCard
+                            key={comment.id}
+                            comment={comment}
+                        />
+                    ))}
+                </div>
             )}
 
-            {page > 1 && (
-                <button onClick={() => setPage(page - 1)}>
-                    ← Previous
-                </button>
-            )}
+            <nav className="pagination" aria-label="Comments pagination">
+                {page > 1 && (
+                    <button
+                        className="pagination__link"
+                        onClick={() => setPage(page - 1)}
+                    >
+                        ← Previous
+                    </button>
+                )}
 
-            <span> PAGE {page} </span>
+                <span className="pagination__page">PAGE {page}</span>
 
-            {hasNext && (
-                <button onClick={() => setPage(page + 1)}>
-                    Next →
-                </button>
-            )}
+                {hasNext && (
+                    <button
+                        className="pagination__link"
+                        onClick={() => setPage(page + 1)}
+                    >
+                        Next →
+                    </button>
+                )}
+            </nav>
 
             <CreateGroupComment
                 groupId={groupId}

@@ -1,0 +1,388 @@
+/* ==========================================================================
+   RESPONSIVE LAYER
+   --------------------------------------------------------------------------
+   Breakpoints (max-width, mobile-last):
+
+     1120px  laptop        - tighter gutters, narrower side columns
+      960px  tablet/small  - two-column layouts collapse to one column
+      720px  large phone   - nav compresses, page type scales down
+      560px  phone         - single-column forms, full-width actions
+
+   The strategy is never "shrink the desktop layout": each step actually
+   removes a column, reduces the gutters and changes the type scale, so the
+   content gets *more* of the available width rather than less.
+
+   Everything here is pure CSS. No component changes its behaviour at any
+   width.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. LARGE LAPTOP  (max-width: 1120px)
+   Slightly narrower rails and gutters; the reading columns stay comfortable.
+   -------------------------------------------------------------------------- */
+@media (max-width: 1120px) {
+    :root {
+        --content-max: 1040px;
+        --sidebar-width: 236px;
+        --aside-width: 268px;
+    }
+
+    .app,
+    .navbar__inner {
+        padding-left: var(--space-5);
+        padding-right: var(--space-5);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   2. TABLET  (max-width: 960px)
+   THE KEY BREAKPOINT: every two-column layout becomes a single column.
+
+   Instead of just shrinking the sidebar (which would leave a useless 180px
+   strip), the column is removed from the grid entirely and the content gets
+   the full width. Sidebars that came *before* the content in reading order
+   (the groups sidebar) are also moved *after* it, so the visual order keeps
+   matching the DOM/tab order.
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+    :root {
+        --content-max: 100%;
+        --nav-height: 56px;
+    }
+
+    .app {
+        padding-top: var(--space-5);
+        padding-bottom: var(--space-12);
+    }
+
+    /* Shell with a sidebar collapses to a single column. */
+    .app:has(> .app__aside) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Sticky offsets are only meaningful while a column still exists. */
+    .app__aside,
+    .split__aside,
+    .group-detail__aside {
+        position: static;
+    }
+
+    .split,
+    .split--sidebar-first,
+    .groups-page,
+    .group-detail,
+    .chat {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-6);
+    }
+
+    /* Reading order: main content first, sidebar second. `order` is used
+       (rather than reordering the DOM) purely for presentation. */
+    .split__main,
+    .groups-page__content,
+    .group-detail__main,
+    .chat__thread {
+        order: 1;
+    }
+
+    .split__aside,
+    .groups-page > .sidebar,
+    .group-detail__aside,
+    .chat__list {
+        order: 2;
+    }
+
+    /* The conversation list becomes a horizontally scrollable strip, which is
+       the familiar pattern for picking a conversation on a narrow screen. */
+    .chat__list {
+        flex-direction: row;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x proximity;
+    }
+
+    .chat__list-title {
+            display: none;
+    }
+
+    .chat__list-item {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+    }
+
+    .chat {
+        min-height: 0;
+    }
+
+    .chat__history {
+        /* A fixed-ish viewport height keeps the composer reachable without
+           the thread growing unbounded on a tablet. */
+        min-height: 320px;
+    }
+
+    /* The scroll-fade mask is a vertical affordance; it looks wrong on a
+       horizontal strip, so it is removed. */
+    .user-list__items {
+        max-height: 300px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   3. LARGE PHONE  (max-width: 720px)
+   Type scale steps down, the identity row stacks, and card padding tightens
+   so content is not squeezed by a large frame.
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+    :root {
+        --text-2xl: 1.5rem; /* 24px */
+        --text-3xl: 1.75rem; /* 28px */
+        --text-xl: 1.25rem;
+    }
+
+    .app,
+    .navbar__inner {
+        padding-left: var(--space-4);
+        padding-right: var(--space-4);
+    }
+
+    .app {
+        padding-top: var(--space-4);
+        padding-bottom: var(--space-10);
+    }
+
+    .page,
+    .page__body,
+    .split__main,
+    .groups-page,
+    .group-detail__main {
+        gap: var(--space-4);
+    }
+
+    /* Navbar: the brand keeps its mark, the wordmark is allowed to truncate,
+       and the identity is capped so Logout is never pushed off-screen. */
+    .navbar__brand-text {
+        font-size: var(--text-sm);
+    }
+
+    .navbar__user-name,
+    .navbar__user-handle {
+        max-width: 120px;
+    }
+
+    .navbar__inner {
+        gap: var(--space-3);
+    }
+
+    /* Cards: reduce padding to reclaim horizontal space. */
+    .card__body,
+    .post,
+    .event-card,
+    .group-card,
+    .profile-info,
+    .followers,
+    .followings,
+    .group-header,
+    .modal__body {
+        padding: var(--space-4);
+    }
+
+    .profile-header {
+        padding: var(--space-4);
+        gap: var(--space-4);
+    }
+
+    /* The profile header stacks: avatar, then name/handle, then actions.
+       `margin-left: auto` from the desktop rule is cleared so the actions
+       align to the left edge with everything else. */
+    .profile-header__identity {
+        flex: 1 1 100%;
+    }
+
+    .profile-header__actions {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .profile-header__actions .btn,
+    .follow-actions {
+        flex: 1 1 auto;
+    }
+
+    /* Touch-friendly: the avatar is a tap target on the profile. */
+    .avatar--profile,
+    .avatar--xl {
+        width: 84px;
+        height: 84px;
+        font-size: var(--text-lg);
+    }
+
+    /* Grids drop to a single column; `minmax(0,1fr)` guarantees the column
+       can shrink rather than forcing a min-width. */
+    .grid--cards,
+    .grid--wide,
+    .grid--users,
+    .groups-container,
+    .people-grid,
+    .profile-info__rows,
+    .form--grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Modals become near-full-width sheets with comfortable internal
+       scrolling. */
+    .modal,
+    .modal--sm,
+    .modal--lg {
+        width: calc(100vw - var(--space-4));
+        max-height: 90dvh;
+        border-radius: var(--radius-xl);
+    }
+
+    .modal__header {
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .modal__body {
+        padding: var(--space-4);
+    }
+
+    /* Message bubbles: a little wider, since the screen is narrower. */
+    .message {
+        max-width: 84%;
+    }
+
+    .stat {
+        flex: 1 1 100%;
+        justify-content: space-between;
+    }
+
+    .auth__card {
+        padding: var(--space-5);
+        border-radius: var(--radius-xl);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. PHONE  (max-width: 560px)
+   Final compression pass: full-width actions, comfortable tap targets, and
+   no horizontal overflow anywhere.
+   -------------------------------------------------------------------------- */
+@media (max-width: 560px) {
+    :root {
+        --radius-xl: 12px;
+        --radius-2xl: 14px;
+    }
+
+    /* Actions that belong to a form go full width so they are easy to hit and
+       cannot be pushed off-screen by a long label. */
+    .form__actions,
+    .composer__actions,
+    .event-card__actions,
+    .group-card__actions,
+    .profile-editor__actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .form__actions .btn,
+    .composer__actions .btn,
+    .event-card__actions .btn,
+    .group-card__actions .btn,
+    .profile-editor__actions .btn {
+        width: 100%;
+    }
+
+    /* Inline search controls (group search, user search) stack. */
+    .search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-form .btn {
+        width: 100%;
+    }
+
+    /* Comment composer: file picker and button on separate rows. */
+    .comment-form__row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .comment-form__file {
+        max-width: none;
+    }
+
+    /* Comfortable tap targets for every control type. */
+    button,
+    .btn,
+    .pagination__link,
+    .modal__close {
+        min-height: 44px;
+    }
+
+    .btn--sm,
+    .pagination__link,
+    .modal__close {
+        min-height: 36px;
+    }
+
+    .btn--icon,
+    .modal__close {
+        width: 40px;
+        height: 40px;
+    }
+
+    /* Tabs scroll rather than wrap, so the underline stays a single edge. */
+    .tab {
+        padding: 0 var(--space-3);
+        font-size: var(--text-xs);
+    }
+
+    .feed,
+    .post,
+    .event-card,
+    .comment-list {
+        gap: var(--space-3);
+    }
+
+    .message {
+        max-width: 88%;
+    }
+
+    /* The identity block in the header becomes a compact column. */
+    .navbar__brand-text {
+        display: none;
+    }
+
+    .navbar__user-handle {
+        display: none;
+    }
+
+    .auth {
+        padding: var(--space-4);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   5. HOVER / POINTER DEVICES ONLY
+   --------------------------------------------------------------------------
+   Hover affordances are applied only where a real pointer exists. On touch
+   devices this stops elements from sticking in a "hovered" state after a tap,
+   which is a common source of accidental-looking UI.
+   -------------------------------------------------------------------------- */
+@media (hover: none) {
+    /* Cards and posts keep their static appearance on touch; the border cue
+       is enough to show grouping. */
+    .card--interactive:hover,
+    .post:hover,
+    .event-card:hover,
+    .group-card:hover {
+        box-shadow: var(--shadow-xs);
+        border-color: var(--color-border);
+    }
+
+    .event-card:hover {
+        border-left-color: var(--color-accent);
+    }
+}

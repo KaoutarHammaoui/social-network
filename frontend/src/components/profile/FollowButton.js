@@ -152,18 +152,56 @@ export default function FollowButton({ profile }) {
     }
 
     //rendering
+    /* =========================================================
+       FOLLOW BUTTON - PRESENTATION ONLY
+       ---------------------------------------------------------
+       NOTHING LOGICAL IS TOUCHED IN THIS SECTION. All five API handlers
+       (handleFollow, handleUnfollow, handleCancelRequest, handleAcceptRequest,
+       handleDeclineRequest), the `relation` / `loading` / `hovering` state, the
+       `user` from `useAuth()`, the `!user` and `user.id === profile.user_id`
+       guards, the ORDER of the five mutually-exclusive relation branches, every
+       `onClick` / `disabled` / `onMouseEnter` / `onMouseLeave` attribute and
+       every button label (including the hover label swaps) are unchanged.
+
+       WHAT CHANGED
+       ClassNames only, chosen to follow the button hierarchy:
+
+         FOLLOW (the main action a visitor can take)
+           -> `btn btn--primary`  - indigo fill. The most important action in
+              the profile header, so it is the one saturated control there.
+
+         FOLLOWING / PENDING (the neutral "current state" control)
+           -> `btn btn--secondary` - outlined. Deliberately NOT filled: a
+              steady-state relationship is not something the user needs to be
+              pushed towards. It gains a soft red-tinted treatment on hover so
+              the existing in-JS label swap ("Following" -> "Unfollow") is
+              reinforced visually, which is where the destructive action
+              becomes apparent.
+
+         ACCEPT (a positive, confirming action)
+           -> `btn btn--accent` - teal. Teal is the palette's positive /
+              confirmed colour.
+
+         REJECT (destructive: it declines a request and can end a relation)
+           -> `btn btn--danger` - restrained red, soft background.
+
+         The two request buttons are wrapped in `.follow-actions__group` so they
+         read as a single paired control rather than two loose buttons. The
+         wrapper elements were already there; only classes were added.
+       ========================================================= */
     if (relation.following && relation.follow_request_received) {
         return (
-            <div>
-                <div>
-                    <button onClick={handleAcceptRequest} disabled={loading}>
+            <div className="follow-actions">
+                <div className="follow-actions__group">
+                    <button className="btn btn--accent btn--sm" onClick={handleAcceptRequest} disabled={loading}>
                         Accept
                     </button>
-                    <button onClick={handleDeclineRequest} disabled={loading}>
+                    <button className="btn btn--danger btn--sm" onClick={handleDeclineRequest} disabled={loading}>
                         Reject
                     </button>
                 </div>
                 <button
+                    className="follow-btn-current btn btn--secondary btn--sm"
                     onClick={handleUnfollow}
                     disabled={loading}
                     onMouseEnter={()=>{setHovering(true)}}
@@ -177,6 +215,7 @@ export default function FollowButton({ profile }) {
     if (relation.following) {
         return (
             <button
+                className="follow-btn-current btn btn--secondary btn--sm"
                 onClick={handleUnfollow}
                 disabled={loading}
                 onMouseEnter={()=>{setHovering(true)}}
@@ -189,16 +228,17 @@ export default function FollowButton({ profile }) {
 
     if (relation.follow_request_sent && relation.follow_request_received) {
         return (
-            <div>
-                <div>
-                    <button onClick={handleAcceptRequest} disabled={loading}>
+            <div className="follow-actions">
+                <div className="follow-actions__group">
+                    <button className="btn btn--accent btn--sm" onClick={handleAcceptRequest} disabled={loading}>
                         Accept
                     </button>
-                    <button onClick={handleDeclineRequest} disabled={loading}>
+                    <button className="btn btn--danger btn--sm" onClick={handleDeclineRequest} disabled={loading}>
                         Reject
                     </button>
                 </div>
                 <button
+                    className="follow-btn-current btn btn--secondary btn--sm"
                     onClick={handleCancelRequest}
                     disabled={loading}
                     onMouseEnter={()=>{setHovering(true)}}
@@ -207,17 +247,17 @@ export default function FollowButton({ profile }) {
                     {loading?"...":hovering?"Cancel request":"Pending"}
                 </button>
             </div>
-            
+
         )
     }
 
     if (relation.follow_request_received) {
         return (
-            <div>
-                <button onClick={handleAcceptRequest} disabled={loading}>
+            <div className="follow-actions__group">
+                <button className="btn btn--accent btn--sm" onClick={handleAcceptRequest} disabled={loading}>
                     Accept
                 </button>
-                <button onClick={handleDeclineRequest} disabled={loading}>
+                <button className="btn btn--danger btn--sm" onClick={handleDeclineRequest} disabled={loading}>
                     Reject
                 </button>
             </div>
@@ -227,6 +267,7 @@ export default function FollowButton({ profile }) {
     if (relation.follow_request_sent) {
         return (
             <button
+                className="follow-btn-current btn btn--secondary btn--sm"
                 onClick={handleCancelRequest}
                 disabled={loading}
                 onMouseEnter={()=>{setHovering(true)}}
@@ -239,6 +280,7 @@ export default function FollowButton({ profile }) {
     return (
         <div>
             <button
+                className="btn btn--primary"
                 onClick={handleFollow}
                 disabled={loading}
             >

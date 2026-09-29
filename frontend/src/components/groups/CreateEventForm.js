@@ -53,10 +53,32 @@ export default function CreateEventForm({ groupId, onCancel, onCreated }) {
         }
     }
 
+    /* =========================================================
+       CREATE EVENT FORM (inside the "Create Event" modal)
+       ---------------------------------------------------------
+       PRESENTATION ONLY. `handleSubmit`, the `eventAt` calculation and its
+       early return, `createGroupEvent`, the exact payload shape
+       (`{ title, description, eventAt }`), the `response.ok` branch,
+       `form.reset()`, `onCreated()`, all state, the button `type` / `onClick` /
+           `disabled` attributes, and the CANCEL / CREATE button order are all
+               unchanged.
+
+       WHAT CHANGED
+       1. `.form` on the <form>.
+       2. `.field` + `.field__label` on each field. The "Date & Time" field is
+          the key input for an event, so all three get identical, consistent
+          treatment rather than the ad-hoc spacing they had before.
+       3. `.form__error` on the server-error paragraph.
+       4. `.form__actions` on a new wrapper around the two existing buttons.
+          Cancel stays first (as it already was) in neutral secondary style,
+          and "Create Event" is the filled primary button - so the most
+          important action is the one that stands out, and the button order
+          still matches the DOM order exactly.
+       ========================================================= */
     return (
-        <form onSubmit={handleSubmit}>
-            <div>
-                <label htmlFor="title">Title</label>
+        <form className="form" onSubmit={handleSubmit}>
+            <div className="field">
+                <label className="field__label" htmlFor="title">Title</label>
                 <input
                     type="text"
                     id="title"
@@ -65,16 +87,16 @@ export default function CreateEventForm({ groupId, onCancel, onCreated }) {
                 />
             </div>
 
-            <div>
-                <label htmlFor="description">Description</label>
+            <div className="field">
+                <label className="field__label" htmlFor="description">Description</label>
                 <textarea
                     id="description"
                     name="description"
                 />
             </div>
 
-            <div>
-                <label htmlFor="eventAt">Date &amp; Time</label>
+            <div className="field">
+                <label className="field__label" htmlFor="eventAt">Date &amp; Time</label>
                 <input
                     type="datetime-local"
                     id="eventAt"
@@ -84,20 +106,23 @@ export default function CreateEventForm({ groupId, onCancel, onCreated }) {
             </div>
 
             {serverError && (
-                <p>{serverError}</p>
+                <p className="form__error">{serverError}</p>
             )}
 
-            <button
-                type="button"
-                onClick={onCancel}
-                disabled={loading}
-            >
-                Cancel
-            </button>
+            <div className="form__actions">
+                <button
+                    className="btn btn--secondary"
+                    type="button"
+                    onClick={onCancel}
+                    disabled={loading}
+                >
+                    Cancel
+                </button>
 
-            <button type="submit" disabled={loading}>
-                {loading ? "Creating event..." : "Create Event"}
-            </button>
+                <button className="btn btn--primary" type="submit" disabled={loading}>
+                    {loading ? "Creating event..." : "Create Event"}
+                </button>
+            </div>
         </form>
     )
 }

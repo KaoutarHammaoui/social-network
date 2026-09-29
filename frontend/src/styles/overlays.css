@@ -1,0 +1,244 @@
+/* ==========================================================================
+   OVERLAY LAYER
+   --------------------------------------------------------------------------
+   Floating surfaces that sit above the page: modals (backed by the native
+   <dialog> element) and dropdown-style popovers.
+
+   Elevation is communicated in a fixed order:
+       dimmed backdrop  ->  modal  ->  modal title  ->  content  ->  actions
+   The backdrop is tinted with the brand navy and lightly blurred; the modal
+   itself is the brightest surface on the screen with the app's strongest
+   shadow, so the eye lands on it immediately.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. MODAL DIALOG
+   --------------------------------------------------------------------------
+   WHY RESTYLED
+   The <dialog> had no styling at all, so it rendered as a small white box
+   pinned to the top of the viewport with the default light-dim backdrop and
+   the browser's default close button sitting oddly in the flow.
+
+   Nothing about how the dialog opens, closes or traps focus changes - only
+   its appearance.
+   -------------------------------------------------------------------------- */
+.modal {
+    /* `padding: 0` so the header/body can own their own spacing and the
+       rounded corners stay crisp at the edges. */
+    padding: 0;
+    /* `calc(100vw - var(--space-12))` keeps a symmetric 1.5rem gutter between
+       the dialog and each edge of the viewport, so a modal on a phone is never
+       flush to the screen.
+       Written as `calc(100vw - 2 * var(--space-6))` this is the same value, but
+       `*` inside calc() is CSS Values Level 4: in an engine that does not
+       support it the entire `width` declaration is dropped as invalid at parse
+       time and the dialog silently falls back to its UA width. `--space-12` is
+       literally `2 x --space-6` (3rem), so subtracting one token is both
+       correct and supported everywhere. */
+    width: min(560px, calc(100vw - var(--space-12)));
+    max-width: none;
+    max-height: min(84dvh, 760px);
+    /* Native dialogs are centred by UA default (margin:auto); restated here
+       so the behaviour is explicit rather than incidental. */
+    margin: auto;
+    min-width: 0;
+
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    /* The strongest shadow in the system - this is a floating layer. */
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    /* Prevents the rounded corner from clipping the child's own corner. */
+    overscroll-behavior: contain;
+}
+
+/* Remove the inset ring UA stylesheets add to a focused dialog; focus is
+   instead communicated by the header's own visual treatment so the dialog
+   does not read as "selected". */
+.modal:focus,
+.modal:focus-visible {
+    outline: none;
+}
+
+/* The dimmed, lightly blurred layer behind the dialog.
+   A navy tint (not neutral black) plus a small blur keeps the page legible as
+   context while still pushing it behind the modal. */
+.modal::backdrop {
+    background-color: var(--color-overlay);
+    backdrop-filter: blur(2px) saturate(80%);
+    -webkit-backdrop-filter: blur(2px) saturate(80%);
+}
+
+/* Entrance animation: a short, small rise-and-fade. It is the only entrance
+   animation in the app, reserved for the one element that genuinely appears
+   over the page. Disabled under prefers-reduced-motion (see states.css). */
+.modal[open] {
+    animation: modal-in var(--duration-base) var(--ease-standard) both;
+}
+
+@keyframes modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   2. MODAL HEADER
+   --------------------------------------------------------------------------
+   Title on the left, close control on the right, with a hairline divider so
+   the content below is visually separated from the header without a heavy
+   coloured band.
+   -------------------------------------------------------------------------- */
+.modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex: 0 0 auto;
+    padding: var(--space-4) var(--space-5);
+    background-color: var(--color-surface-muted);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.modal__title {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+    min-width: 0;
+}
+
+/* Close button: a quiet icon control. It is deliberately ghost-styled so it
+   does not compete with the modal's primary action, but it gains a soft
+   surface on hover so it is still obviously interactive. */
+.modal__close {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1;
+    cursor: pointer;
+    transition: var(--transition-control);
+}
+
+.modal__close:hover {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+
+.modal__close:active {
+    background-color: var(--color-surface-active);
+    transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. MODAL BODY
+   --------------------------------------------------------------------------
+   The scrollable region. Everything inside a modal (forms, member lists,
+   comment threads) is placed here so long content scrolls *inside* the dialog
+   instead of pushing it off-screen.
+   -------------------------------------------------------------------------- */
+.modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Narrow dialogs (user pickers, confirmations) and wide ones (event/group
+   creation forms). Only the preferred width changes - the viewport gutter, the
+   radius, the shadow and the scrolling body are inherited from `.modal`, so a
+   size variant can never accidentally diverge from the base dialog.
+   Same `--space-12` gutter as the base rule, and for the same reason (no `*`
+   inside calc). */
+.modal--sm {
+    width: min(420px, calc(100vw - var(--space-12)));
+}
+
+.modal--lg {
+    width: min(760px, calc(100vw - var(--space-12)));
+}
+
+/* --------------------------------------------------------------------------
+   4. DROPDOWN / POPOVER
+   --------------------------------------------------------------------------
+   Available for any menu-style surface. Provided here so that when a
+   dropdown is added it inherits the same elevation language as the modal
+   rather than introducing a new one.
+   -------------------------------------------------------------------------- */
+.dropdown {
+    min-width: 200px;
+    padding: var(--space-2);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    transform-origin: top right;
+    animation: dropdown-in var(--duration-fast) var(--ease-standard) both;
+}
+
+@keyframes dropdown-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.dropdown__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition-control);
+}
+
+.dropdown__item:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.dropdown__item--danger {
+    color: var(--color-danger);
+}
+
+.dropdown__item--danger:hover {
+    background-color: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+.dropdown__separator {
+    height: 1px;
+    margin: var(--space-2) 0;
+    background: var(--color-border);
+    border: 0;
+}

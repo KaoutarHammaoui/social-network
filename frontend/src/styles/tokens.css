@@ -1,0 +1,376 @@
+/* ==========================================================================
+   DESIGN TOKENS
+   --------------------------------------------------------------------------
+   The single source of truth for the whole visual identity of the app.
+   Every colour, space, radius, shadow and transition used anywhere in the
+   UI is declared here once and consumed via var() everywhere else.
+
+   WHY A TOKEN LAYER?
+   Without it, every component ends up with its own slightly different grey
+   or its own ad-hoc border colour, and the product stops looking like one
+   product. Centralising the values is what makes the navbar, the feed, the
+   profile, the groups area and the chat feel like they belong together.
+
+   THE PALETTE
+   Four brand hues are provided (navy / indigo / blue / teal) but they are
+   deliberately NOT applied everywhere. They are mapped onto a semantic
+   system (background / surface / text / primary / accent / danger ...)
+   so that the interface stays mostly quiet neutral, and colour is only
+   spent where it carries meaning.
+
+   Target balance: ~70% neutrals, ~20% navy/blue structure, ~10% teal accent.
+   ========================================================================== */
+
+:root {
+    /* ------------------------------------------------------------------
+       1. RAW BRAND PALETTE
+       ------------------------------------------------------------------
+       The four colours that define the product. They are used to derive
+       every other token; components should prefer the semantic names
+       further down rather than reaching for these directly.
+       ------------------------------------------------------------------ */
+    --color-navy: #11165f;
+    --color-indigo: #29358f;
+    --color-blue: #2f6190;
+    --color-teal: #36b5ae;
+
+    /* ------------------------------------------------------------------
+       2. NEUTRAL RAMP
+       ------------------------------------------------------------------
+       Cool-tinted greys (a hint of blue) so the neutrals sit naturally
+       next to the navy/blue brand colours instead of fighting them.
+       These carry ~70% of the interface.
+       ------------------------------------------------------------------ */
+    --neutral-0: #ffffff;
+    --neutral-25: #fbfcfe;
+    --neutral-50: #f5f7fb;
+    --neutral-100: #eef2f8;
+    --neutral-150: #e5eaf3;
+    --neutral-200: #dde4ef;
+    --neutral-300: #c7d1e2;
+    --neutral-400: #9aa7bf;
+    --neutral-500: #6c7a95;
+    --neutral-600: #4d5a75;
+    --neutral-700: #36415c;
+    --neutral-800: #232b45;
+    --neutral-900: #151a30;
+
+    /* ------------------------------------------------------------------
+       3. SEMANTIC COLOUR SYSTEM (light mode - the default)
+       ------------------------------------------------------------------
+       Layered surfaces: page background -> surface -> card -> elevated.
+       Each step is only slightly lighter/whiter than the one before it,
+       which is what creates a quiet sense of depth without heavy shadows.
+       ------------------------------------------------------------------ */
+    --color-bg: var(--neutral-50);
+    --color-bg-subtle: var(--neutral-100);
+    --color-surface: var(--neutral-0);
+    --color-surface-muted: var(--neutral-25);
+    --color-surface-sunken: var(--neutral-100);
+    --color-surface-hover: var(--neutral-100);
+    --color-surface-active: var(--neutral-150);
+    --color-surface-inverse: var(--neutral-900);
+
+    --color-border: var(--neutral-200);
+    --color-border-subtle: var(--neutral-150);
+    --color-border-strong: var(--neutral-300);
+    --color-border-inverse: var(--neutral-700);
+
+    /* PRIMARY = indigo.
+       Used for the main call to action and for anything the user must
+       notice first. It is the strongest colour in the interface, so it is
+       spent sparingly. */
+    --color-primary: var(--color-indigo);
+    --color-primary-hover: #1f2973;
+    --color-primary-active: #1a2261;
+    --color-primary-contrast: #ffffff;
+    --color-primary-soft: #eceef8;
+    --color-primary-soft-hover: #e0e5f5;
+    --color-primary-border: #c6cee9;
+    --color-primary-text: #232c6b;
+
+    /* SECONDARY = blue.
+       Links and secondary/interactive affordances. Deliberately lighter
+       and cooler than primary so the two never compete. */
+    --color-secondary: var(--color-blue);
+    --color-secondary-hover: #27506f;
+    --color-secondary-soft: #ecf2f8;
+    --color-secondary-soft-hover: #dfe9f2;
+    --color-secondary-border: #c4d6e5;
+    --color-secondary-text: #23506f;
+
+    /* ACCENT = teal.
+       Reserved for positive/selected/special states: "going", "member",
+       active tab underline, unread markers. 5-10% of the interface. */
+    --color-accent: var(--color-teal);
+    --color-accent-hover: #2a9b95;
+    --color-accent-contrast: #ffffff;
+    --color-accent-soft: #e4f6f4;
+    --color-accent-soft-hover: #d2efec;
+    --color-accent-border: #a7dfd9;
+    --color-accent-text: #1b726d;
+
+    /* TEXT.
+       Primary text is a very dark navy rather than pure black so it feels
+       part of the palette. Secondary/muted text is a blue-grey - softer
+       than body text, but deliberately dark enough to stay readable
+       (WCAG AA on --color-surface). */
+    --color-text: var(--neutral-900);
+    --color-text-secondary: var(--neutral-600);
+    --color-text-muted: var(--neutral-500);
+    --color-text-faint: var(--neutral-400);
+    --color-text-inverse: #ffffff;
+    --color-text-link: var(--color-secondary-text);
+
+    /* STATUS COLOURS.
+       Restrained on purpose: these should read as "something is wrong /
+       right" without shouting across the page. */
+    --color-success: #12805c;
+    --color-success-soft: #e4f5ee;
+    --color-success-border: #a8ddc7;
+    --color-warning: #96631a;
+    --color-warning-soft: #fbf1de;
+    --color-warning-border: #e6cb99;
+    --color-danger: #b3261e;
+    --color-danger-hover: #941d17;
+    --color-danger-contrast: #ffffff;
+    --color-danger-soft: #fceceb;
+    --color-danger-soft-hover: #f8dcda;
+    --color-danger-border: #eebfbb;
+    --color-info: var(--color-secondary);
+    --color-info-soft: var(--color-secondary-soft);
+    --color-info-border: var(--color-secondary-border);
+
+    /* OVERLAY.
+       A navy-tinted scrim (not neutral black) so dimmed modals feel like
+       they belong to the brand rather than like a generic system dialog. */
+    --color-overlay: rgba(17, 22, 95, 0.5);
+    --color-overlay-soft: rgba(17, 22, 95, 0.32);
+
+    /* ------------------------------------------------------------------
+       4. TYPOGRAPHY
+       ------------------------------------------------------------------
+       A small, deliberate type scale. Hierarchy comes from size + weight +
+       colour, not from using ten different sizes.
+       ------------------------------------------------------------------ */
+    --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui,
+        -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+        Consolas, monospace;
+
+    --text-2xs: 0.6875rem; /* 11px - badges, meta */
+    --text-xs: 0.75rem; /* 12px - metadata, secondary actions */
+    --text-sm: 0.875rem; /* 14px - UI body / buttons (default UI size) */
+    --text-base: 1rem; /* 16px - long-form body copy */
+    --text-lg: 1.125rem; /* 18px - card titles */
+    --text-xl: 1.375rem; /* 22px - section titles */
+    --text-2xl: 1.75rem; /* 28px - page titles */
+    --text-3xl: 2.125rem; /* 34px - hero / profile name */
+
+    --leading-tight: 1.25;
+    --leading-snug: 1.4;
+    --leading-normal: 1.55;
+    --leading-relaxed: 1.7;
+
+    --tracking-tight: -0.022em;
+    --tracking-normal: 0;
+    --tracking-wide: 0.04em;
+
+    /* Relative weights: 400 body / 500 UI / 600 emphasis / 700 headings.
+       A narrow range keeps the type calm and avoids a "racing" look. */
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    /* ------------------------------------------------------------------
+       5. SPACING SCALE (4px base)
+       ------------------------------------------------------------------
+       Only these steps are used, so vertical rhythm is consistent
+       everywhere: the same gap token always means the same distance.
+       ------------------------------------------------------------------ */
+    --space-0: 0;
+    --space-1: 0.25rem; /* 4  */
+    --space-2: 0.5rem; /* 8  */
+    --space-3: 0.75rem; /* 12 */
+    --space-4: 1rem; /* 16 */
+    --space-5: 1.25rem; /* 20 */
+    --space-6: 1.5rem; /* 24 */
+    --space-8: 2rem; /* 32 */
+    --space-10: 2.5rem; /* 40 */
+    --space-12: 3rem; /* 48 */
+    --space-16: 4rem; /* 64 */
+    --space-20: 5rem; /* 80 */
+
+    /* ------------------------------------------------------------------
+       6. BORDER RADIUS
+       ------------------------------------------------------------------
+       Restrained values. Cards are 14px, controls 8-10px. Deliberately
+       avoiding very large "bubble" radii.
+       ------------------------------------------------------------------ */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
+    --radius-2xl: 18px;
+    --radius-pill: 999px;
+
+    /* ------------------------------------------------------------------
+       7. SHADOWS
+       ------------------------------------------------------------------
+       Elevation is communicated with soft, low-opacity, small-blur
+       shadows. Cards get almost nothing; only floating layers (modals,
+       dropdowns) get a real shadow. No coloured glows.
+       ------------------------------------------------------------------ */
+    --shadow-none: none;
+    --shadow-xs: 0 1px 2px rgba(21, 26, 48, 0.04);
+    --shadow-sm: 0 1px 2px rgba(21, 26, 48, 0.05),
+        0 2px 4px rgba(21, 26, 48, 0.04);
+    --shadow-md: 0 1px 2px rgba(21, 26, 48, 0.04),
+        0 4px 12px rgba(21, 26, 48, 0.07);
+    --shadow-lg: 0 2px 4px rgba(21, 26, 48, 0.05),
+        0 12px 32px rgba(21, 26, 48, 0.12);
+    --shadow-inset: inset 0 1px 2px rgba(21, 26, 48, 0.04);
+
+    /* Focus rings: a strong border colour plus a very soft tinted halo.
+       Enough to be obvious for keyboard users, never a glowing outline. */
+    --ring-focus: 0 0 0 3px rgba(47, 97, 144, 0.18);
+    --ring-focus-accent: 0 0 0 3px rgba(54, 181, 174, 0.22);
+    --ring-danger: 0 0 0 3px rgba(179, 38, 30, 0.15);
+
+    /* ------------------------------------------------------------------
+       8. MOTION
+       ------------------------------------------------------------------
+       Short, eased transitions for state changes only. Nothing loops,
+       nothing bounces.
+       ------------------------------------------------------------------ */
+    --duration-instant: 90ms;
+    --duration-fast: 140ms;
+    --duration-base: 200ms;
+    --duration-slow: 280ms;
+    --ease-standard: cubic-bezier(0.2, 0.7, 0.3, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --transition-control: background-color var(--duration-fast)
+            var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard),
+        color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+    --transition-transform: transform var(--duration-base)
+        var(--ease-standard);
+
+    /* ------------------------------------------------------------------
+       9. LAYOUT DIMENSIONS
+       ------------------------------------------------------------------ */
+    --nav-height: 60px;
+    --content-max: 1140px;
+    --content-narrow: 720px; /* reading-width feed column */
+    --sidebar-width: 264px;
+    --aside-width: 300px;
+
+    /* ------------------------------------------------------------------
+       10. Z-INDEX SCALE
+       ------------------------------------------------------------------ */
+    --z-base: 1;
+    --z-sticky: 20;
+    --z-nav: 30;
+    --z-dropdown: 60;
+    --z-overlay: 80;
+    --z-modal: 100;
+}
+
+/* ==========================================================================
+   DARK MODE
+   --------------------------------------------------------------------------
+   The project already respected the OS preference, so we keep doing that -
+   just properly this time. Surfaces get *lighter* as they get closer to the
+   viewer (the opposite of light mode), which is what keeps layering legible.
+   Brand hues are lightened so they remain visible on dark backgrounds.
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+    :root {
+        /* Surfaces: navy-tinted darks instead of neutral greys so the app
+           still feels on-brand in dark mode. */
+        --color-bg: #0b0e1c;
+        --color-bg-subtle: #10142a;
+        --color-surface: #141936;
+        --color-surface-muted: #171d3d;
+        --color-surface-sunken: #0e1226;
+        --color-surface-hover: #1c2348;
+        --color-surface-active: #232b56;
+        --color-surface-inverse: #e8ecf6;
+
+        /* Borders become low-contrast *light* lines on a dark surface. */
+        --color-border: #252d52;
+        --color-border-subtle: #1e2545;
+        --color-border-strong: #333c68;
+        --color-border-inverse: #cdd6ea;
+
+        /* Primary/secondary lightened for contrast on dark surfaces. */
+        --color-primary: #5a68d6;
+        --color-primary-hover: #6b78e0;
+        --color-primary-active: #4a57c4;
+        --color-primary-contrast: #ffffff;
+        --color-primary-soft: #1c2250;
+        --color-primary-soft-hover: #242b60;
+        --color-primary-border: #333c78;
+        --color-primary-text: #a9b2f0;
+
+        --color-secondary: #6fa8d4;
+        --color-secondary-hover: #8bbde2;
+        --color-secondary-soft: #16233a;
+        --color-secondary-soft-hover: #1d2c47;
+        --color-secondary-border: #27405c;
+        --color-secondary-text: #9cc8e8;
+
+        --color-accent: #45c3bc;
+        --color-accent-hover: #5fd2cc;
+        --color-accent-contrast: #06201f;
+        --color-accent-soft: #123033;
+        --color-accent-soft-hover: #193c3f;
+        --color-accent-border: #1f4f52;
+        --color-accent-text: #74d6d0;
+
+        /* Text inverted. Muted text is kept light enough to stay legible. */
+        --color-text: #eaeefa;
+        --color-text-secondary: #b3bcd6;
+        --color-text-muted: #8e98b6;
+        --color-text-faint: #6b7593;
+        --color-text-inverse: #0b0e1c;
+        --color-text-link: #9cc8e8;
+
+        --color-success: #4fc79b;
+        --color-success-soft: #10302a;
+        --color-success-border: #1d5346;
+        --color-warning: #e0ab5c;
+        --color-warning-soft: #322614;
+        --color-warning-border: #57411d;
+        --color-danger: #f0857c;
+        --color-danger-hover: #f6a099;
+        --color-danger-contrast: #2a0906;
+        --color-danger-soft: #331512;
+        --color-danger-soft-hover: #451c18;
+        --color-danger-border: #5e2823;
+        --color-info: #6fa8d4;
+        --color-info-soft: #16233a;
+        --color-info-border: #27405c;
+
+        /* Darker, more opaque scrim so the dimmed layer still reads. */
+        --color-overlay: rgba(4, 6, 18, 0.68);
+        --color-overlay-soft: rgba(4, 6, 18, 0.45);
+
+        /* Shadows in dark mode are almost invisible on dark surfaces, so
+           they are paired with a hairline border to convey elevation. */
+        --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.34),
+            0 2px 4px rgba(0, 0, 0, 0.26);
+        --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.34),
+            0 4px 12px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4),
+            0 16px 40px rgba(0, 0, 0, 0.55);
+
+        --ring-focus: 0 0 0 3px rgba(111, 168, 212, 0.28);
+        --ring-focus-accent: 0 0 0 3px rgba(69, 195, 188, 0.3);
+        --ring-danger: 0 0 0 3px rgba(240, 133, 124, 0.24);
+    }
+}

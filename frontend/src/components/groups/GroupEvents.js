@@ -28,25 +28,52 @@ export default function GroupEvents({ groupId, refresh = 0 }) {
         fetchEvents();
     }, [groupId, page, refresh]);
 
+    /* =========================================================
+       GROUP EVENTS TAB PANEL
+       ---------------------------------------------------------
+       PRESENTATION ONLY. The fetch effect, its dependency array, the
+       `getGroupEvents` call, the `!response.ok` early return, the slicing /
+       `hasNext` logic, the `refresh` prop, `<EventList groupId events />` and
+       both `setPage` handlers are all unchanged.
+
+       WHAT CHANGED
+       1. `className="group-events stack"` on the existing <section>.
+       2. `.section__head` + `.section__title` around the existing <h2>, using
+          the same shared section-heading treatment as the Posts tab - so
+          switching tabs does not change the page's structure, only its content.
+       3. `.pagination` on a new wrapper around the two existing buttons and
+          the existing `<span> PAGE {page} </span>`, which gains
+          `.pagination__page` so it reads as navigation metadata.
+       ========================================================= */
     return (
-        <section>
-            <h2>Events</h2>
+        <section className="group-events stack">
+            <div className="section__head">
+                <h2 className="section__title">Events</h2>
+            </div>
 
             <EventList groupId={groupId} events={events} />
 
-            {page > 1 && (
-                <button onClick={() => setPage(page - 1)}>
-                    ← Previous
-                </button>
-            )}
+            <nav className="pagination" aria-label="Events pagination">
+                {page > 1 && (
+                    <button
+                        className="pagination__link"
+                        onClick={() => setPage(page - 1)}
+                    >
+                        ← Previous
+                    </button>
+                )}
 
-            <span> PAGE {page} </span>
+                <span className="pagination__page">PAGE {page}</span>
 
-            {hasNext && (
-                <button onClick={() => setPage(page + 1)}>
-                    Next →
-                </button>
-            )}
+                {hasNext && (
+                    <button
+                        className="pagination__link"
+                        onClick={() => setPage(page + 1)}
+                    >
+                        Next →
+                    </button>
+                )}
+            </nav>
         </section>
     )
 }

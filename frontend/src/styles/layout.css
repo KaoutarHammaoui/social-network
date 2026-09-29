@@ -1,0 +1,563 @@
+/* ==========================================================================
+   LAYOUT LAYER
+   --------------------------------------------------------------------------
+   Owns the page skeleton: the sticky top navigation, the centred app shell,
+   the page container, the two-column "content + sidebar" split, and the
+   vertical/horizontal rhythm helpers used to space everything out.
+
+   The app already had a `.app` wrapper in `(main)/layout.js` and a
+   `.groups` wrapper in the groups layout; both are kept and styled here
+   rather than replaced.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. TOP NAVIGATION
+   --------------------------------------------------------------------------
+   WHY RESTYLED
+   The navbar previously rendered a bare `<nav>`: the site title as an `<h1>`
+   (competing with real page titles), the user's name and handle as loose
+   paragraphs, and a default grey Logout button. It now reads as a proper app
+   header, but it stays deliberately *quiet* - a light surface, a hairline
+   bottom border and a very small shadow, so it separates from the content
+   without dominating the page.
+
+   It is sticky so the identity / logout controls remain reachable while
+   scrolling a long feed.
+   -------------------------------------------------------------------------- */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-nav);
+    display: flex;
+    align-items: center;
+    min-height: var(--nav-height);
+    background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    /* Slight translucency + blur gives the header depth over scrolling
+       content without a heavy shadow. Falls back to an opaque surface
+       because the background colour above is already fully opaque-capable. */
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-xs);
+}
+
+/* Inner row: the shared max-width that lines the header up with the page
+   content below it. Logo left, identity + actions right. */
+.navbar__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 0 var(--space-6);
+}
+
+/* Brand lock-up. */
+.navbar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-text);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    transition: var(--transition-control);
+}
+
+.navbar__brand:hover {
+    text-decoration: none;
+    color: var(--color-text);
+}
+
+/* The brand mark is the one place a saturated colour is used in the header,
+   which is what makes the product instantly identifiable. */
+.navbar__brand-mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    border-radius: var(--radius-md);
+    background: linear-gradient(
+        150deg,
+        var(--color-indigo) 0%,
+        var(--color-blue) 58%,
+        var(--color-teal) 100%
+    );
+    color: var(--color-primary-contrast);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    box-shadow: var(--shadow-xs);
+}
+
+.navbar__brand-text {
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    white-space: nowrap;
+}
+
+/* Pushes everything after it to the right edge of the row. */
+.navbar__spacer {
+    flex: 1 1 auto;
+}
+
+/* The primary link row of the navbar.
+   This rule exists even though the corresponding <nav> in Navbar.js is still
+   commented out. The JSX comment there claims "classes for it already exist in
+   layout.css", so leaving the selector undefined would make that comment
+   false and would mean that any future decision to enable the nav requires CSS
+   work as well as a JSX change. Defining it now costs nothing and keeps the
+   design decision separate from the functional one: the nav stays disabled, but
+   it is already styled for the day it is enabled.
+   `gap` plus `margin-inline: auto` centres the group of links between the
+   brand and the user block, and `flex-shrink: 0` stops the links from being
+   squeezed when the username is long. */
+.navbar__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    margin-inline: auto;
+    flex-shrink: 0;
+}
+
+/* Individual navbar links, including the disabled/:hover states that a plain
+   <a> would otherwise leave looking like body text. */
+.navbar__nav a {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    padding: var(--space-2) var(--space-1);
+    border-radius: var(--radius-sm);
+    transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.navbar__nav a:hover {
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+}
+
+/* Signed-in identity: name over handle, stacked and right-aligned so the
+   block has a clear top (name) and bottom (secondary metadata) reading order. */
+.navbar__user {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    min-width: 0;
+    line-height: var(--leading-snug);
+}
+
+.navbar__user-name {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+}
+
+.navbar__user-handle {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+}
+
+/* Signed-out / loading state, so the header never looks broken while the
+   session is being resolved. */
+.navbar__status {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+
+.navbar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   2. APP SHELL
+   --------------------------------------------------------------------------
+   WHY RESTYLED
+   `.app` was an unstyled block below the navbar, so every page stretched the
+   full width of the viewport. It is now a centred, width-constrained grid.
+
+   `:has(> .app__aside)` is a purely presentational hook: if a sidebar
+   component is ever rendered as the shell's first child, the grid
+   automatically becomes "sidebar + content". With no sidebar present the
+   content simply occupies the single column, so the layout is correct today
+   and stays correct if a sidebar is added later - with no markup change.
+   -------------------------------------------------------------------------- */
+.app {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-6) var(--space-16);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-content: start;
+}
+
+.app:has(> .app__aside) {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    gap: var(--space-8);
+}
+
+.app__aside {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-6));
+    align-self: start;
+    /* The sidebar stays visually quiet: no card chrome, just structure. */
+    min-width: 0;
+}
+
+/* The single <main> landmark for authenticated pages. */
+.app__main {
+    min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. PAGE CONTAINER
+   --------------------------------------------------------------------------
+   A page is a vertical stack: header, then content sections. `.page__title` is
+   the page title (was previously competing with the navbar <h1>), and
+   `.page__subtitle` is the one line of supporting context directly under it.
+   -------------------------------------------------------------------------- */
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+}
+
+.page__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    /* Extra space below the header so the first card is clearly separated
+       from the page title rather than butting up against it. */
+    padding-bottom: var(--space-2);
+}
+
+.page__title {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+}
+
+.page__subtitle {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-snug);
+}
+
+/* A page title that needs to breathe at the top of the shell. */
+.page__title--display {
+    font-size: var(--text-3xl);
+}
+
+.page__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+}
+
+/* Narrow (reading-width) variant for feeds and single-column reading. */
+.page--narrow {
+    max-width: var(--content-narrow);
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   4. SECTIONS
+   --------------------------------------------------------------------------
+   A titled block inside a page. The heading is small-caps-ish metadata plus
+   a real section title, so a long page stays scannable.
+   -------------------------------------------------------------------------- */
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.section__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 28px;
+}
+
+.section__title {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+}
+
+.section__meta {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.section__divider {
+    height: 1px;
+    background: var(--color-border);
+    border: 0;
+    margin: var(--space-2) 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. CONTENT + SIDEBAR SPLIT
+   --------------------------------------------------------------------------
+   Used by the groups page and the group detail page. The main column grows,
+   the aside column is fixed-ish and collapses first on narrow viewports
+   (see responsive.css). `align-items: start` stops the shorter column from
+   stretching and looking like an empty card.
+   -------------------------------------------------------------------------- */
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--aside-width);
+    gap: var(--space-8);
+    align-items: start;
+    min-width: 0;
+}
+
+.split--sidebar-first {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+
+.split__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+}
+
+.split__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-6));
+    min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   6. SIDE BARBARS
+   --------------------------------------------------------------------------
+   Kept visually quiet on purpose: a plain surface, a hairline border, no
+   shadow, no fill. Sidebars are structural, so they should recede behind the
+   content they support.
+   -------------------------------------------------------------------------- */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    min-width: 0;
+}
+
+/* Borderless variant for the group-detail aside, where the components inside
+   already provide their own cards. */
+.sidebar--bare {
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    gap: var(--space-5);
+}
+
+.sidebar__title {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+}
+
+.sidebar__group-title {
+    /* Section label inside a sidebar: small, uppercase, wide-tracked, muted.
+       Classic "label" treatment - it labels a group of links without looking
+       like a heading competing with page titles. */
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   7. NAVIGATION LISTS
+   --------------------------------------------------------------------------
+   A vertical list of links. Inactive items are muted; hover gives a soft
+   surface; the active item uses the primary indigo with a soft indigo
+   background and a left accent bar, so "where am I?" is answerable instantly.
+   -------------------------------------------------------------------------- */
+.nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.nav-list__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: var(--transition-control);
+}
+
+.nav-list__link:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+/* ACTIVE NAVIGATION STATE.
+   The only saturated element in the sidebar. Inactive items stay muted so the
+   current section is unmistakably the focus. */
+.nav-list__link--active,
+.nav-list__link[aria-current="page"] {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-text);
+    border-left-color: var(--color-primary);
+    font-weight: var(--weight-semibold);
+}
+
+.nav-list__link--active:hover,
+.nav-list__link[aria-current="page"]:hover {
+    background-color: var(--color-primary-soft-hover);
+    color: var(--color-primary-text);
+    text-decoration: none;
+}
+
+.nav-list__icon {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    font-size: var(--text-sm);
+    line-height: 1;
+}
+
+.nav-list__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-list__count {
+    margin-left: auto;
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-sunken);
+    border-radius: var(--radius-pill);
+    padding: 1px var(--space-2);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   8. RHYTHM PRIMITIVES
+   --------------------------------------------------------------------------
+   Two verbs cover almost every layout in the app:
+     .stack   -> vertical flow with a consistent gap
+     .cluster -> horizontal flow with a consistent gap
+   Using scale values instead of arbitrary pixel gaps is what keeps the
+   spacing identical between, say, a group card and a profile row.
+   -------------------------------------------------------------------------- */
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.stack--xs {
+    gap: var(--space-2);
+}
+
+.stack--sm {
+    gap: var(--space-3);
+}
+
+.stack--lg {
+    gap: var(--space-6);
+}
+
+.stack--xl {
+    gap: var(--space-8);
+}
+
+.cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.cluster--sm {
+    gap: var(--space-2);
+}
+
+.cluster--tight {
+    gap: var(--space-1);
+}
+
+.cluster--between {
+    justify-content: space-between;
+}
+
+.cluster--end {
+    justify-content: flex-end;
+}
+
+.cluster--nowrap {
+    flex-wrap: nowrap;
+}
+
+/* Responsive grids for card collections. `auto-fill` + `minmax` means the
+   column count adapts to the available width instead of to the viewport, so
+   cards never get too narrow inside their column. */
+.grid {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.grid--cards {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.grid--wide {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.grid--users {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-3);
+}

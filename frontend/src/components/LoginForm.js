@@ -74,34 +74,65 @@ export default function LoginForm() {
     
     }
 
-    return (
-        <form onSubmit={handleSubmit}>
+    /* =========================================================
+       LOGIN FORM - PRESENTATION ONLY
+       ---------------------------------------------------------
+       NOT CHANGED: handleSubmit, validateLogin, the FormData read, the fetch
+       to /api/auth/login, `credentials:"include"`, the result/error branching,
+       the `errors` and `serverError` state, the `loading` state, the
+       `router.push("/")`, the `type="submit"` / `disabled={loading}` and every
+       `name` / `id` / `htmlFor` / `required` attribute. Field names must not
+       change or the API contract breaks.
 
-            <div>
-                <label htmlFor="identifier">Email or Nickname</label>
+       WHAT CHANGED (classNames only)
+       1. `.form` on the <form> - the shared vertical rhythm.
+       2. `.field` on each field wrapper, plus `.field--invalid` when that
+          field has an error. This is what turns a validation message into a
+          visibly invalid field (soft red border + soft red halo) instead of
+          an unstyled red sentence below an untouched-looking input.
+       3. `.field__label` on the labels so they read as small, uppercase
+          section labels rather than as loose body text.
+       4. `.field__error` on the per-field messages. The markup of each
+          conditional is unchanged (`errors.x && (<p>...</p>)`) - only the
+          class was added.
+       5. `.form__error` on the server-error paragraph, so it becomes a
+          contained banner above the submit button rather than loose text.
+       6. `.form__actions` on a new wrapper around the submit button, and
+          `.btn .btn--primary .btn--block` on the button itself. This is the
+          single most important action on the screen, so it gets the primary
+          weight and the full card width.
+       ========================================================= */
+    return (
+        <form className="form" onSubmit={handleSubmit}>
+
+            <div className={`field${errors.identifier ? " field--invalid" : ""}`}>
+                <label className="field__label" htmlFor="identifier">Email or Nickname</label>
                 <input type="text" id="identifier" name="identifier" required/>
                 {errors.identifier && (
-                    <p>{errors.identifier}</p>
+                    <p className="field__error">{errors.identifier}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="password">Password</label>
+            <div className={`field${errors.password ? " field--invalid" : ""}`}>
+                <label className="field__label" htmlFor="password">Password</label>
                 <input type="password" id="password" name="password" required/>
                 {errors.password && (
-                    <p>{errors.password}</p>
+                    <p className="field__error">{errors.password}</p>
                 )}
             </div>
 
-            
-
+            {/* Server-side failure (bad credentials, network down). A
+                contained banner so it is clearly attributable to the whole
+                form rather than to the field above it. */}
             {serverError && (
-                <p>{ serverError}</p>
+                <p className="form__error">{ serverError}</p>
             )}
 
-            <button type="submit" disabled={loading}>
-                {loading?"logging in...":"login"}
-            </button>
+            <div className="form__actions">
+                <button className="btn btn--primary btn--block" type="submit" disabled={loading}>
+                    {loading?"logging in...":"login"}
+                </button>
+            </div>
         </form>
     )
 }
