@@ -293,12 +293,15 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	return profile, nil
 }
 
-func (s *Service) SearchUsers(ctx context.Context, rawQuery string, page int) ([]UserBasic,error) {
+func (s *Service) SearchUsers(ctx context.Context, rawQuery string, page int) (*SearchUsersResponse,error) {
 	searchQuery:=strings.Fields(rawQuery)
-	switch len(searchQuery) {
-	case 0:
+	
+	queryLength:=len(searchQuery) 
+	
+	if queryLength==0 {
 		return nil,ErrInvalidSearchQuery
-	case 3:
+	}
+	if queryLength>2 {
 		return nil,ErrUserNotFound
 	}
 
@@ -313,12 +316,20 @@ func (s *Service) SearchUsers(ctx context.Context, rawQuery string, page int) ([
 		return nil,ErrDatabase
 	}
 
-	if len(users)==0 {
+	usersLength:= len(users)
+
+	if usersLength==0 {
 		return nil,ErrUserNotFound
 	}
+	hasMore:= usersLength >LIMIT
+	if hasMore {
+		users=users[:LIMIT]
+	}
 
-
-	return users,nil
+	return &SearchUsersResponse{
+		Users: users,
+		HasMore: hasMore,
+	},nil
 }
 
 func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateRequest) (ValidationErrors, error) {

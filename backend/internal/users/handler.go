@@ -2,6 +2,7 @@ package users
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -377,7 +378,7 @@ func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request){
 	queryParams:=r.URL.Query()
 
 	rawQuery:=strings.TrimSpace(queryParams.Get("q"))
-	
+	log.Println("LIST USERS =====================>")
 	page := 1
 	var err error
 	if rawPage := queryParams.Get("page"); rawPage != "" {
@@ -389,7 +390,7 @@ func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request){
 	}
 
 
-	users,err:= h.svc.SearchUsers(r.Context(),rawQuery,page)
+	result,err:= h.svc.SearchUsers(r.Context(),rawQuery,page)
 	if err!=nil {
 		status,msg:=ErrorNormalizer(err)
 		httputil.Error(w,status,"unable to search users:"+msg)
@@ -397,7 +398,9 @@ func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request){
 	}
 
 	httputil.JSON(w,http.StatusOK,map[string]any{
-		"users":users,
+		"users":result.Users,
+		"has_more":result.HasMore,
+		"page":page,
 	})
 
 

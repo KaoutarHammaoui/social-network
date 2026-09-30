@@ -63,10 +63,10 @@ func (r *UserRepository) GetUserById(ctx context.Context, id int) (*User, error)
 			first_name, 
 			last_name, 
 			date_of_birth, 
-			avatar_path, 
+			COALESCE("avatar_path",'') AS avatar_path, 
 			nickname, 
 			gender, 
-			about_me, 
+			COALESCE("about_me", '') AS about_me, 
 			is_public, 
 			created_at 
 		FROM users 
@@ -101,7 +101,7 @@ func (r *UserRepository) GetBasicUserById(ctx context.Context, id int) (*UserBas
 			id, 
 			first_name, 
 			last_name, 
-			avatar_path, 
+			COALESCE("avatar_path",'') AS avatar_path, 
 			nickname, 
 		FROM users 
 		WHERE id = ?`, id)
@@ -129,7 +129,7 @@ func (r *UserRepository) ListUsers(ctx context.Context, id, offset int) (*UserBa
 			id, 
 			first_name, 
 			last_name, 
-			avatar_path, 
+			COALESCE("avatar_path",'') AS avatar_path, 
 			nickname, 
 		FROM users 
 		ORDER BY id ASC
@@ -161,7 +161,7 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 			id, 
 			first_name, 
 			last_name, 
-			avatar_path, 
+			COALESCE("avatar_path",'') AS avatar_path, 
 			COALESCE(nickname,'') 
 		FROM users 
 		`
@@ -237,13 +237,14 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 	exact1:=""
 	exact2:=""
 	var rows *sql.Rows
+	var err error
 	switch len(searchQuery){
 		case 1:
 			query=selectPart+condition1+ordering1
 			pattern1=searchQuery[0]+ "%"
 			exact1=searchQuery[0]
 
-			rows, err := r.db.QueryContext(
+			rows, err = r.db.QueryContext(
 				ctx, 
 				query, 
 				pattern1, //nickname condition
@@ -255,13 +256,12 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 				pattern1, //like nickname order
 				pattern1, //first_name like
 				pattern1, //Like last_name
-				LIMIT, 
+				LIMIT+1, 
 				offset,
 			)
 			if err != nil {
 				return nil, fmt.Errorf("failed to query users: %w", err)
 			}
-			defer rows.Close()
 
 		case 2:
 			query=selectPart+condition2+ordering2
@@ -270,7 +270,7 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 			exact1=searchQuery[0]
 			exact2=searchQuery[1]
 
-			rows, err := r.db.QueryContext(
+			rows, err = r.db.QueryContext(
 				ctx, 
 				query, 
 				//nickname
@@ -296,15 +296,15 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 				pattern2,//like last_name
 				pattern2,//like first_name
 				pattern1,//like last_name
-				LIMIT, 
+				LIMIT+1, 
 				offset,
 			)
 			if err != nil {
 				return nil, fmt.Errorf("failed to query users: %w", err)
 			}
-			defer rows.Close()
-	}
-
+		}
+		
+		defer rows.Close()
 	// 3. Execute query with multiple rows expected
 	// rows, err := r.db.QueryContext(ctx, query, nicknamePattern, namePattern1, namePattern2, namePattern2, namePattern1,  limit, offset)
 	// if err != nil {

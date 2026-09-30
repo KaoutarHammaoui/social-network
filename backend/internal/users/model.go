@@ -101,3 +101,8 @@ type ProfileResponse struct {
 
 	Relation Relationship `json:"relation"`
 }
+
+type SearchUsersResponse struct{
+	Users []UserBasic
+	HasMore bool
+}
