@@ -26,3 +26,20 @@ func (h *Connetcion) Unregiste(userId int, client *Client){
 		delete(h.clients,userId)
 	}
 }
+
+func (h *Connetcion) SendToUser(userId int, msg []byte)bool{
+	h.mu.RLock()
+	client,ok:=h.clients[userId]
+	h.mu.RUnlock()
+	
+	if !ok{
+		return false
+	}
+
+	select{
+	case client.send <- msg:
+		return true
+	default:
+		return false
+	}
+}
