@@ -130,16 +130,9 @@ func (p *PostRepository) GetPostsByUserId(ctx context.Context, userId, limit, of
 	return posts, nil
 }
 
-func (p *PostRepository) GetAllowedPostsUser(
-	ctx context.Context,
-	userId int,
-	limit int,
-	cursorCreatedAt string,
-	cursorID int,
-) ([]PostResponse, error) {
+func (p *PostRepository) GetAllowedPostsUser(ctx context.Context, userId int, limit int, cursorCreatedAt string, cursorID int) ([]PostResponse, error) {
 
 	posts := []PostResponse{}
-
 	query := `
 	SELECT
 		u.nickname,

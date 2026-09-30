@@ -25,30 +25,85 @@ func (c *CommentsRepository) InsertComment(ctx context.Context, comment *Comment
 	}
 	return lastId, nil
 }
-func (c *CommentsRepository) GetCommentsByIdPost(ctx context.Context, postId, limit, offset int) ([]Comment, error) {
-	comments := []Comment{}
+
+func (c *CommentsRepository) GetCommentsByIdPost(
+	ctx context.Context,
+	postId, limit, cursorID int,
+	cursorCreatedAt string,
+) ([]CommentResponse, error) {
+
+	comments := []CommentResponse{}
 
 	query := `
-		SELECT id, postId, userId, content, image, createdAt 
-		FROM comments 
-		WHERE  postId = ? 
-		ORDER BY createdAt
-		limit ?
-		offset ? 
-	`
-	rows, err := c.db.QueryContext(ctx, query, postId, limit, offset)
+    SELECT
+        c.id,
+        c.postId,
+        c.userId,
+        u.nickname,
+        u.first_name,
+        u.last_name,
+        u.avatar_path,
+        c.content,
+        c.image,
+        c.createdAt
+    FROM comments c
+    INNER JOIN users u ON u.id = c.userId
+    WHERE c.postId = ?
+`
+
+	args := []interface{}{postId}
+
+	if cursorCreatedAt != "" {
+		query += `
+            AND (
+                datetime(c.createdAt) < datetime(?)
+                OR (
+                    datetime(c.createdAt) = datetime(?)
+                    AND c.id < ?
+                )
+            )
+        `
+
+		args = append(args, cursorCreatedAt, cursorCreatedAt, cursorID)
+	}
+
+	query += `
+        ORDER BY datetime(c.createdAt) DESC, c.id DESC
+        LIMIT ?
+    `
+
+	args = append(args, limit)
+
+	rows, err := c.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
+
 	for rows.Next() {
-		comment := Comment{}
-		if err := rows.Scan(&comment.Id, &comment.PostId, &comment.UserId, &comment.Content, &comment.Image, &comment.CreatedAt); err != nil {
+		comment := CommentResponse{}
+
+		if err := rows.Scan(
+			&comment.Id,
+			&comment.PostId,
+			&comment.UserId,
+			&comment.NickName,
+			&comment.FirstName,
+			&comment.LastName,
+			&comment.Avatar,
+			&comment.Content,
+			&comment.Image,
+			&comment.CreatedAt,
+		); err != nil {
 			return nil, err
 		}
+
 		comments = append(comments, comment)
 	}
+
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
+
 	return comments, nil
 }
