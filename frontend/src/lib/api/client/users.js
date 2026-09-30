@@ -45,7 +45,7 @@ export async function editProfile(formData) {
     )
 }
 
-export async function searchUsers(query="", page=1) {
+export async function searchUsers(query="", page=1, signal) {
     const params = new URLSearchParams();
 
     if (query.trim()) {
@@ -54,5 +54,7 @@ export async function searchUsers(query="", page=1) {
 
     params.set("page",page)
     
-    return apiFetch(`/api/users/search?${params.toString()}`)
+    return apiFetch(`/api/users/search?${params.toString()}`, {
+        signal,
+    })
 }

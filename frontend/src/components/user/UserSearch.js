@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { searchUsers } from '@/lib/api/client/users';
 import UserCard from './UserCard';
 
@@ -10,30 +10,53 @@ export default function UserSearch() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    async function handleSearch(e) {
-        e.preventDefault();
+    useEffect(() => {
+        const trimedQuery=query.trim()
 
-        setError("");
-
-        if (!query.trim()) {
+        if (!trimedQuery) {
             setUsers([]);
+            setError("");
+            setLoading(false);
             return;
         }
+        const controller = new AbortController();
+
+        const timer= setTimeout(() => {
+            handleSearch(trimedQuery,controller)
+        }, 500);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        }
+    },[query])
+
+    async function handleSearch(searchQuery,controller) {
+        setError("");
+        setLoading(true)
 
         try {
-            const response = await searchUsers(query);
+            const response = await searchUsers(searchQuery,1,controller.signal);
             console.log(response);
             
-            if (!response.ok) {
-                // setError(result.error || "Unable to search users");
-                setError( "Unable to search users");
-                return;
-            }
             const result = await response.json();
             console.log(result);
+            
+            if (response.status===404) {
+                setUsers([]);
+                return;
+            }
+            if (!response.ok) {
+                setError(result.error || "Unable to search users.");
+                return;
+            }
 
-            setUsers(result.users || []);
+            setUsers(result.users);
+
         } catch (error) {
+            if (error.name==="AbortError") {
+                return;
+            }
             console.error(error);
             setError("Unable to connect to the server.");
         } finally {
@@ -43,27 +66,22 @@ export default function UserSearch() {
 
     return (
         <div>
-            <form onSubmit={handleSearch}>
-                <input
-                    type='search'
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder='Search users...'
-                />
-
-                <button type='submit' disabled={loading}>
-                    {loading? "Searching...":"Search"}
-                </button>
-            </form>
+            <input
+                type='search'
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder='Search users...'
+            />
+            {loading && <p>Searching...</p>}
             {error && <p>{error}</p>}
             
-            {!loading && !error && query && users.length === 0 && (
+            {!loading && !error && query.trim() && users.length === 0 && (
                 <p>No users found.</p>
             )}
             <div>
                 {users.map((user) => (
                     <UserCard
-                        key={user.user_id}
+                        key={user.id}
                         user={user}
                     />
                 ))}
