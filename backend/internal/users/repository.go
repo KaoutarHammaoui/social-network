@@ -195,10 +195,10 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 	ordering1:=`
 		ORDER BY 
 		CASE 
-			WHEN nickname=? THEN 1
-			WHEN first_name=? THEN 2
-			WHEN last_name=? THEN 3
-			WHEN nickname LIKE ? THEN 4
+			WHEN nickname=LOWER(?) THEN 1
+			WHEN LOWER(first_name)=LOWER(?) THEN 2
+			WHEN LOWER(last_name)=LOWER(?) THEN 3
+			WHEN nickname LIKE LOWER(?) THEN 4
 			WHEN LOWER(first_name) LIKE LOWER(?) THEN 4
 			WHEN LOWER(last_name) LIKE LOWER(?) THEN 4
 			ELSE 5
@@ -210,12 +210,19 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 	ordering2:=`
 		ORDER BY 
 		CASE 
-			WHEN first_name=? AND last_name=? THEN 1
-			WHEN last_name=? AND first_name=?  THEN 2
-			WHEN nickname=? THEN 3
-			WHEN nickname=? THEN 3
-			WHEN LOWER(nickname) LIKE LOWER(?) THEN 4
-			WHEN LOWER(nickname) LIKE LOWER(?) THEN 4
+			WHEN LOWER(first_name)=LOWER(?) AND LOWER(last_name)=LOWER(?) THEN 1
+			WHEN LOWER(last_name)=LOWER(?) AND LOWER(first_name)=LOWER(?)  THEN 1
+
+			WHEN LOWER(first_name)=LOWER(?) AND LOWER(last_name) LIKE LOWER(?) THEN 2
+			WHEN LOWER(first_name)=LOWER(?) AND LOWER(last_name) LIKE LOWER(?) THEN 2
+
+			WHEN LOWER(last_name)=LOWER(?) AND LOWER(first_name) LIKE LOWER(?)  THEN 2
+			WHEN LOWER(last_name)=LOWER(?) AND LOWER(first_name) LIKE LOWER(?)  THEN 2
+
+			WHEN nickname=LOWER(?) THEN 3
+			WHEN nickname=LOWER(?) THEN 3
+
+			
 			WHEN (
 				LOWER(first_name) LIKE LOWER(?) 
 				AND 
@@ -226,7 +233,10 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 				AND 
 				LOWER(last_name) LIKE LOWER(?)
 				) THEN 4
-			ELSE 5
+
+			WHEN LOWER(nickname) LIKE LOWER(?) THEN 5
+			WHEN LOWER(nickname) LIKE LOWER(?) THEN 5
+			ELSE 6
 		END,
 		id ASC
 		LIMIT ? OFFSET ?
@@ -283,19 +293,40 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 				pattern1, //last_name condition
 
 				//ordering by
+				//1
 				exact1, //exact first_name order
 				exact2, //exact last_name order
-				exact2, //exact first_name order
+
 				exact1, //exact last_name order
+				exact2, //exact first_name order
+
+				//2
+				exact1, //exact first_name order
+				pattern2,//like last_name
+				exact2, //exact first_name order
+				pattern1,//like last_name
+
+				exact1, //exact last_name order
+				pattern2,//like first_name
+				exact2, //exact last_name order
+				pattern1,//like first_name
+
+
+				//3
 				exact1, //exact nickname order
 				exact2, //exact nickname order
 				
-				pattern1,//like nickname
-				pattern2,//like nickname
+				//4
 				pattern1,//like first_name
 				pattern2,//like last_name
+
 				pattern2,//like first_name
 				pattern1,//like last_name
+
+				//5
+				pattern1,//like nickname
+				pattern2,//like nickname
+
 				LIMIT+1, 
 				offset,
 			)
