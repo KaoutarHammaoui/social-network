@@ -29,3 +29,11 @@ export  async function FetchCommentsPost(limit, cursorCreatedAt="", cursorId=0, 
 
     return await res.json();
 }
+
+export async function FetchCountCommentsByPost(postId){
+    let url = `/api/comments/length/${postId}`
+    let res = await apiFetch(url, {
+        method: "GET"
+    })
+    return await res.json()
+}

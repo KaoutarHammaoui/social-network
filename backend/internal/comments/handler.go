@@ -2,6 +2,7 @@ package comments
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"social/pkg/httputil"
 	"social/pkg/utils"
@@ -128,4 +129,22 @@ func (c *Handler) GetCommentsByPostId(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httputil.JSON(w, http.StatusOK, comments)
+}
+
+func (c *Handler) GetCommentsLengthByPostId(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	n := r.PathValue("postId")
+	postId, err := strconv.Atoi(n)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Post Id")
+		return
+	}
+
+	count, err := c.svc.repo.GetCountCommentsByPost(ctx, postId)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	fmt.Println(postId, count)
+	httputil.JSON(w, http.StatusOK, map[string]int{"count": count})
 }

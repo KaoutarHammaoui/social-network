@@ -1,6 +1,7 @@
 "use client";
 
 import { FetchCommentsPost } from "@/lib/api/server/posts";
+import UpdateDate from "@/lib/utils/formatDate";
 import { useEffect, useRef, useState } from "react";
 
 export default function CommentsPost({idPost}) {
@@ -47,8 +48,6 @@ export default function CommentsPost({idPost}) {
     const observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && !loading && !end) {
         LoadingCommentsPost();
-            console.log(comments)
-
       }
     });
 
@@ -70,7 +69,8 @@ export default function CommentsPost({idPost}) {
       <div className="comments-popover-body">
           {
             comments.map((comment, index)=>{
-               const avatar = comment.avatar
+              let time = UpdateDate(comment.createdAt)
+              const avatar = comment.avatar
               ? `http://localhost:8080${comment.avatar.replaceAll("\\", "/")}`
               : "/default-avatar.png";  
                 return ( <div className="comment-item" key={index}>
@@ -79,7 +79,7 @@ export default function CommentsPost({idPost}) {
                     <div className="comment-bubble">
                       <div className="comment-meta">
                         <span className="comment-author">{comment.nickName ? comment.nickName : comment.firstName + comment.lastName}</span>
-                        <span className="comment-time">{comment.createdAt}</span>
+                        <span className="comment-time">{time}</span>
                       </div>
                       <p className="comment-text">{comment.content}</p>
                     </div>

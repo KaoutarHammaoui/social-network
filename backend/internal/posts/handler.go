@@ -2,7 +2,6 @@ package posts
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"social/pkg/httputil"
 	"social/pkg/storage"
@@ -171,8 +170,6 @@ func (h *Handler) GetPostsFeed(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	fmt.Println("CURSOR CREATED AT:", cursorCreatedAt)
-	fmt.Println("CURSOR ID:", cursorID)
 
 	posts, err := h.svc.repo.GetAllowedPostsUser(
 		ctx,

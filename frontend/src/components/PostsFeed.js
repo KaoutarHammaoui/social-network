@@ -1,10 +1,12 @@
 'use client';
 
-import FetchPostsFeed from "@/lib/api/server/posts";
+import FetchPostsFeed, { FetchCountCommentsByPost } from "@/lib/api/server/posts";
 import { useEffect, useRef, useState } from "react";
 import CommentsPost from "./CommentsPost";
+import UpdateDate from "@/lib/utils/formatDate";
 
 export default function PostsFeed() {
+  const date = new Date();
   const limit = 5;
   const refSen = useRef(null);
 
@@ -32,10 +34,20 @@ export default function PostsFeed() {
       setLoading(false);
       return;
     }
+    const postsUpdt = await Promise.all(
+        p.map(async (post) => {
+          const countComments = await FetchCountCommentsByPost(post.id);
 
-    setPosts((oldPosts) => [...oldPosts, ...p]);
-    setCursorId(p[p.length - 1].id);
-    setCursorCreatedAt(p[p.length - 1].createdAt);
+          return {
+            ...post,
+            count: countComments.count,
+          };
+        })
+      );
+    setPosts((oldPosts) => [...oldPosts, ...postsUpdt]);
+    setCursorId(postsUpdt[postsUpdt.length - 1].id);
+    setCursorCreatedAt(postsUpdt[postsUpdt.length - 1].createdAt);
+    
     setLoading(false);
   }
 
@@ -58,7 +70,7 @@ export default function PostsFeed() {
   return (
     <div className="posts-container">
       {posts.map((post, index) => {
-
+        let time = UpdateDate(post.createdAt)
         const avatar = post.avatar
           ? `http://localhost:8080${post.avatar.replaceAll("\\", "/")}`
           : "/default-avatar.png";
@@ -87,7 +99,7 @@ export default function PostsFeed() {
                 </div>
                 <div className="author-details">
                   <h3 className="author-name">{post.firstName} {post.lastName}</h3>
-                  <span className="post-time">{post.createdAt}</span>
+                  <span className="post-time">{time}</span>
                 </div>
               </div>
 
@@ -166,7 +178,7 @@ export default function PostsFeed() {
                   <svg className="action-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </svg>
-                  <span>8</span>
+                  <span>{post.count}</span>
                 </button>
               </div>
               {

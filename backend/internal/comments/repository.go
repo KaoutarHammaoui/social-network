@@ -107,3 +107,14 @@ func (c *CommentsRepository) GetCommentsByIdPost(
 
 	return comments, nil
 }
+
+func (c *CommentsRepository) GetCountCommentsByPost(ctx context.Context, postId int) (int, error) {
+	const query = `SELECT COUNT(*) FROM comments WHERE postId = ?`
+	count := 0
+
+	if err := c.db.QueryRowContext(ctx, query, postId).Scan(&count); err != nil {
+		return count, err
+	}
+	return count, nil
+
+}
