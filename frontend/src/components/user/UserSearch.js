@@ -7,6 +7,8 @@ import UserCard from './UserCard';
 export default function UserSearch() {
     const [query, setQuery] = useState("");
     const [users, setUsers] = useState([]);
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -16,13 +18,15 @@ export default function UserSearch() {
         if (!trimedQuery) {
             setUsers([]);
             setError("");
+            setPage(1);
+            setHasMore(false);
             setLoading(false);
             return;
         }
         const controller = new AbortController();
 
         const timer= setTimeout(() => {
-            handleSearch(trimedQuery,controller)
+            handleSearch(trimedQuery, 1, controller);
         }, 500);
 
         return () => {
@@ -31,23 +35,39 @@ export default function UserSearch() {
         }
     },[query])
 
-    async function handleSearch(searchQuery,controller) {
+    async function handleSearch(searchQuery,requestedPage,controller,append=false) {
         setError("");
         setLoading(true)
 
         try {
-            const response = await searchUsers(searchQuery,1,controller.signal);
+            const response = await searchUsers(searchQuery,requestedPage,controller.signal);
             console.log(response);
             
             const result = await response.json();
             console.log(result);
             
-            if (response.status===404) {
-                setUsers([]);
+            if (response.status === 404) {
+                if (!append) {
+                    setUsers([]);
+                }
+                setLoading(false);
                 return;
             }
             if (!response.ok) {
                 setError(result.error || "Unable to search users.");
+                setLoading(false);
+                return;
+            }
+            
+            setHasMore(result.has_more);
+            setPage(result.page);
+            setLoading(false);
+
+            if (append) {
+                setUsers(prev => [
+                    ...prev,
+                    ...result.users
+                ]);
                 return;
             }
 
@@ -59,9 +79,22 @@ export default function UserSearch() {
             }
             console.error(error);
             setError("Unable to connect to the server.");
-        } finally {
             setLoading(false);
+        } 
+    }
+
+    async function loadMore() {
+        if (loading || !hasMore) {
+            return;
         }
+        const nextPage = page + 1;
+
+        await handleSearch(
+            query.trim(),
+            nextPage,
+            undefined,
+            true
+        );
     }
 
     return (
@@ -86,6 +119,14 @@ export default function UserSearch() {
                     />
                 ))}
             </div>
+            {hasMore && (
+                <button
+                    onClick={loadMore}
+                    disabled={loading}
+                >
+                   {loading ? "Loading..." : "Load More"}
+                </button>
+            )}
         </div>
     )
 }
