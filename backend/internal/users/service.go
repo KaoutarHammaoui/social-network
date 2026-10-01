@@ -366,7 +366,7 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	}
 	if user.Gender != "" && !IsValidGender(user.Gender) {
 		errors["gender"] = "invalid gender format"
-	}else if (user.Gender != "" && (existingUser.Gender=="male" || existingUser.Gender=="female" )) {
+	}else if (user.Gender != "" && (existingUser.Gender=="male" || existingUser.Gender=="female" ) && strings.ToLower(user.Gender) != existingUser.Gender) {
 		errors["gender"] = "you can not change your gender"
 	}
 
