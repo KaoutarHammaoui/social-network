@@ -402,6 +402,74 @@ func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request){
 		"has_more":result.HasMore,
 		"page":page,
 	})
+}
 
+func (h *Handler) SearchFollowers(w http.ResponseWriter, r *http.Request) {
+	queryParams := r.URL.Query()
+	rawQuery := strings.TrimSpace(queryParams.Get("q"))
+	page := 1
+	var err error
 
+	if rawPage := queryParams.Get("page"); rawPage != "" {
+		page, err = strconv.Atoi(rawPage)
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, "invalid page number")
+			return
+		}
+	}
+
+	pathVal := r.PathValue("id")
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+
+	result, err := h.svc.SearchFollowers(r.Context(), rawQuery, profileID, page)
+	if err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to search followers: "+msg)
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"followers": result.Users,
+		"has_more":  result.HasMore,
+		"page":      page,
+	})
+}
+
+func (h *Handler) SearchFollowing(w http.ResponseWriter, r *http.Request) {
+	queryParams := r.URL.Query()
+	rawQuery := strings.TrimSpace(queryParams.Get("q"))
+	page := 1
+	var err error
+
+	if rawPage := queryParams.Get("page"); rawPage != "" {
+		page, err = strconv.Atoi(rawPage)
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, "invalid page number")
+			return
+		}
+	}
+
+	pathVal := r.PathValue("id")
+	profileID, err := strconv.Atoi(pathVal)
+	if err != nil || profileID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid user id")
+		return
+	}
+
+	result, err := h.svc.SearchFollowing(r.Context(), rawQuery, profileID, page)
+	if err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to search following: "+msg)
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"following": result.Users,
+		"has_more":  result.HasMore,
+		"page":      page,
+	})
 }

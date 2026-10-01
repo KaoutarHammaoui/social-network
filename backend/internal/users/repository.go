@@ -154,9 +154,347 @@ func (r *UserRepository) ListUsers(ctx context.Context, id, offset int) (*UserBa
 	return &user, nil
 }
 
-func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, offset int) ([]UserBasic, error) {
+func (r *UserRepository) GetUserByIdentifier(ctx context.Context, identifier string) (*User, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT 
+			id, 
+			email, 
+			nickname, 
+			password_hash 
+		FROM users 
+		WHERE 
+			email = ? 
+			OR 
+			nickname = ?`, identifier, identifier)
+
+	var user User
+	err := row.Scan(
+		&user.ID,
+		&user.Email,
+		&user.Nickname,
+		&user.PasswordHash,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	return &user, nil
+}
+
+func (r *UserRepository) EmailExists(ctx context.Context, email string) (bool, error) {
+	var exists bool
+	err := r.db.QueryRowContext(ctx, `
+		SELECT EXISTS(
+			SELECT 1 
+			FROM users 
+			WHERE email = ?)`, email).Scan(&exists)
+	if err != nil {
+		log.Println("DB ERR ===== ", err)
+		return false, err
+	}
+
+	return exists, nil
+}
+
+func (r *UserRepository) NicknameExists(ctx context.Context, nickname string) (bool, error) {
+	var exists bool
+	err := r.db.QueryRowContext(ctx, `
+		SELECT EXISTS(
+			SELECT 1 
+			FROM users 
+			WHERE nickname = ?)`, nickname).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
+}
+
+// TODO: Query to update user profile (nickname, avatar, privacy, about_me)
+func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int, user *User) error {
 	
-	selectPart := `
+	const query = `
+		UPDATE users
+		SET
+			email = ?,
+			first_name = ?,
+			last_name = ?,
+			password_hash = ?,
+			date_of_birth = ?,
+			gender = ?,
+			nickname = ?,
+			about_me = ?,
+			is_public = ?,
+			avatar_path = ?
+		WHERE id = ?
+	`
+	_, err := r.db.ExecContext(ctx, query,
+		user.Email,
+		user.FirstName,
+		user.LastName,
+		user.PasswordHash,
+		user.DateOfBirth,
+		user.Gender,
+		user.Nickname,
+		user.AboutMe,
+		user.IsPublic,
+		user.AvatarURL,
+		userId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to update user profile: %w", err)
+	}
+	return nil
+}
+
+// SESSION MANAGEMENT
+func (r *UserRepository) CreateSession(ctx context.Context, session *Session) error {
+	_, err := r.db.ExecContext(ctx, `
+		INSERT INTO sessions (id, user_id, expires_at) 
+		VALUES (?, ?, ?)`,
+		session.ID,
+		session.UserID,
+		session.ExpiresAt)
+
+	return err
+}
+
+func (r *UserRepository) GetSessionById(ctx context.Context, sessionId string) (*Session, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT id, user_id, expires_at 
+		FROM sessions 
+		WHERE id = ?`, sessionId)
+
+	var session Session
+
+	err := row.Scan(
+		&session.ID,
+		&session.UserID,
+		&session.ExpiresAt,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	return &session, nil
+}
+
+func (r *UserRepository) DeleteSession(ctx context.Context, userId int) error {
+	_, err := r.db.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userId)
+	return err
+}
+
+// FOLLOW_REQUEST MANAGEMENT
+func (r *UserRepository) CreateFollowRequest(ctx context.Context, senderId, receiverId int) error {
+	// Implement the logic to retrieve a user by email from the database.
+	// Use r.db to execute the SQL query.
+	_, err := r.db.ExecContext(ctx, `INSERT INTO follow_requests (sender_id,receiver_id)
+		VALUES (?, ?)`,
+		senderId,
+		receiverId,
+	)
+	return err
+}
+
+func (r *UserRepository) GetFollowRequest(ctx context.Context, senderId, receiverId int) (*FollowRequest, error) {
+	// Implement the logic to retrieve a user by email from the database.
+	// Use r.db to execute the SQL query.
+	row := r.db.QueryRowContext(ctx, `
+		SELECT id, sender_id, receiver_id, created_at 
+		FROM follow_requests 
+		WHERE sender_id = ? AND receiver_id = ?`, senderId, receiverId)
+	var followRequest FollowRequest
+	err := row.Scan(
+		&followRequest.ID,
+		&followRequest.SenderID,
+		&followRequest.ReceiverID,
+		&followRequest.CreatedAt,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &followRequest, nil
+}
+
+func (r *UserRepository) DeleteFollowRequest(ctx context.Context, senderId, receiverId int) error {
+	_, err := r.db.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, senderId, receiverId)
+	return err
+}
+
+// FOLLOW MANAGEMENT
+
+// CreateFollow uses Transactions to create the follow row and delete the request.
+// If one fail to execute the function will return an error and rollBack
+func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId, followingId int) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+
+	defer tx.Rollback()
+
+	// Insert into follows
+	_, err = tx.ExecContext(ctx, `INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
+	if err != nil {
+		return err
+	}
+
+	// Delete from follow Request
+	_, err = r.db.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
+	if err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}
+
+func (r *UserRepository) CreateFollow(ctx context.Context, followerId, followingId int) error {
+	// Insert into follows
+	_, err := r.db.ExecContext(ctx, `INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (r *UserRepository) DeleteFollow(ctx context.Context, followerId, followingId int) (bool, error) {
+	res, err := r.db.ExecContext(ctx, `DELETE FROM follows WHERE follower_id = ? AND following_id = ?`, followerId, followingId)
+	if err != nil {
+		return false, err
+	}
+
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	return rows > 0, nil
+}
+
+func (r *UserRepository) IsFollowing(ctx context.Context, followerId, followingId int) (bool, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT EXISTS( 
+		SELECT 1
+		FROM follows 
+		WHERE follower_id = ? AND following_id = ?)`, followerId, followingId)
+	var count int
+	err := row.Scan(&count)
+	if err != nil {
+		return false, err
+	}
+	if count > 0 {
+		return true, nil
+	}
+	return false, nil
+}
+
+func (r *UserRepository) IsPublic(ctx context.Context, userId int) (bool, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT is_public
+		FROM users
+		WHERE id = ?`, userId)
+	var isPublic bool
+	err := row.Scan(&isPublic)
+	if err != nil {
+		return false, err
+	}
+	return isPublic, nil
+}
+
+func (r *UserRepository) GetFollowers(ctx context.Context, userId,offset int) ([]*UserBasic, error) {
+	// Implement the logic to retrieve a user's followers from the database.
+	// Use r.db to execute the SQL query.
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
+		FROM users u
+		INNER JOIN follows f ON u.id = f.follower_id
+		WHERE f.following_id = ?
+		LIMIT ?
+		OFFSET ?
+		`, userId, LIMIT,offset)
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	followers := make([]*UserBasic, 0)
+
+	for rows.Next() {
+		var user UserBasic
+		err := rows.Scan(
+			&user.ID,
+			&user.FirstName,
+			&user.LastName,
+			&user.AvatarURL,
+			&user.Nickname,
+		)
+		if err != nil {
+			return nil, err
+		}
+		followers = append(followers, &user)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return followers, nil
+}
+
+func (r *UserRepository) GetFollowing(ctx context.Context, userId, offset int) ([]*UserBasic, error) {
+	// Implement the logic to retrieve a user's following from the database.
+	// Use r.db to execute the SQL query.
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
+		FROM users u
+		INNER JOIN follows f ON u.id = f.following_id
+		WHERE f.follower_id = ?
+		LIMIT ?
+		OFFSET ?
+		`, userId,LIMIT,offset)
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	following := make([]*UserBasic, 0)
+
+	for rows.Next() {
+		var user UserBasic
+		err := rows.Scan(
+			&user.ID,
+			&user.FirstName,
+			&user.LastName,
+			&user.AvatarURL,
+			&user.Nickname,
+		)
+		if err != nil {
+			return nil, err
+		}
+		following = append(following, &user)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return following, nil
+}
+
+func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, offset int,general bool,follow int,userId int) ([]UserBasic, error) {
+	selectPart := ``
+	if general{
+		selectPart = `
 		SELECT 
 			id, 
 			first_name, 
@@ -165,6 +503,36 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 			COALESCE(nickname,'') 
 		FROM users 
 		`
+	}else{
+		userColomn:=""
+		whereColomn:=""
+		if follow==1{
+			//followers
+			userColomn="f.follower_id"
+			whereColomn="f.following_id"
+		}else{
+			//following
+			userColomn="f.following_id"
+			whereColomn="f.follower_id"
+		}
+		
+		selectPart = `
+			SELECT 
+				u.id, 
+				u.first_name, 
+				u.last_name, 
+				u.avatar_path, 
+				u.nickname
+			FROM users u
+			INNER JOIN follows f ON u.id = `+userColomn+`
+			WHERE `+whereColomn+` = ?
+			LIMIT ?
+			OFFSET ?
+		`
+	}
+
+	
+	
 
 	condition1:=`
 		WHERE 
@@ -369,378 +737,18 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 	return users, nil
 }
 
-func (r *UserRepository) GetUserByIdentifier(ctx context.Context, identifier string) (*User, error) {
-	row := r.db.QueryRowContext(ctx, `
-		SELECT 
-			id, 
-			email, 
-			nickname, 
-			password_hash 
-		FROM users 
-		WHERE 
-			email = ? 
-			OR 
-			nickname = ?`, identifier, identifier)
-
-	var user User
-	err := row.Scan(
-		&user.ID,
-		&user.Email,
-		&user.Nickname,
-		&user.PasswordHash,
-	)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, nil
-		}
-		return nil, err
-	}
-
-	return &user, nil
+func (r *UserRepository) SearchUsersGeneral(ctx context.Context,searchQuery []string, offset int,userId int) ([]UserBasic, error) {
+	return r.SearchUsers(ctx, searchQuery, offset, true, 0, userId)
 }
 
-func (r *UserRepository) EmailExists(ctx context.Context, email string) (bool, error) {
-	var exists bool
-	err := r.db.QueryRowContext(ctx, `
-		SELECT EXISTS(
-			SELECT 1 
-			FROM users 
-			WHERE email = ?)`, email).Scan(&exists)
-	if err != nil {
-		log.Println("DB ERR ===== ", err)
-		return false, err
-	}
-
-	return exists, nil
-}
-
-func (r *UserRepository) NicknameExists(ctx context.Context, nickname string) (bool, error) {
-	var exists bool
-	err := r.db.QueryRowContext(ctx, `
-		SELECT EXISTS(
-			SELECT 1 
-			FROM users 
-			WHERE nickname = ?)`, nickname).Scan(&exists)
-	if err != nil {
-		return false, err
-	}
-
-	return exists, nil
-}
-
-// TODO: Query to update user profile (nickname, avatar, privacy, about_me)
-func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int, user *User) error {
-	// Implement the logic to update a user's profile in the database.
-	return nil
-}
-
-// SESSION MANAGEMENT
-func (r *UserRepository) CreateSession(ctx context.Context, session *Session) error {
-	_, err := r.db.ExecContext(ctx, `
-		INSERT INTO sessions (id, user_id, expires_at) 
-		VALUES (?, ?, ?)`,
-		session.ID,
-		session.UserID,
-		session.ExpiresAt)
-
-	return err
-}
-
-func (r *UserRepository) GetSessionById(ctx context.Context, sessionId string) (*Session, error) {
-	row := r.db.QueryRowContext(ctx, `
-		SELECT id, user_id, expires_at 
-		FROM sessions 
-		WHERE id = ?`, sessionId)
-
-	var session Session
-
-	err := row.Scan(
-		&session.ID,
-		&session.UserID,
-		&session.ExpiresAt,
-	)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, nil
-		}
-		return nil, err
-	}
-
-	return &session, nil
-}
-
-func (r *UserRepository) DeleteSession(ctx context.Context, userId int) error {
-	_, err := r.db.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userId)
-	return err
-}
-
-// FOLLOW_REQUEST MANAGEMENT
-func (r *UserRepository) CreateFollowRequest(ctx context.Context, senderId, receiverId int) error {
-	// Implement the logic to retrieve a user by email from the database.
-	// Use r.db to execute the SQL query.
-	_, err := r.db.ExecContext(ctx, `INSERT INTO follow_requests (sender_id,receiver_id)
-		VALUES (?, ?)`,
-		senderId,
-		receiverId,
-	)
-	return err
-}
-
-func (r *UserRepository) GetFollowRequest(ctx context.Context, senderId, receiverId int) (*FollowRequest, error) {
-	// Implement the logic to retrieve a user by email from the database.
-	// Use r.db to execute the SQL query.
-	row := r.db.QueryRowContext(ctx, `
-		SELECT id, sender_id, receiver_id, created_at 
-		FROM follow_requests 
-		WHERE sender_id = ? AND receiver_id = ?`, senderId, receiverId)
-	var followRequest FollowRequest
-	err := row.Scan(
-		&followRequest.ID,
-		&followRequest.SenderID,
-		&followRequest.ReceiverID,
-		&followRequest.CreatedAt,
-	)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, nil
-		}
-		return nil, err
-	}
-	return &followRequest, nil
-}
-
-func (r *UserRepository) DeleteFollowRequest(ctx context.Context, senderId, receiverId int) error {
-	_, err := r.db.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, senderId, receiverId)
-	return err
-}
-
-// FOLLOW MANAGEMENT
-
-// CreateFollow uses Transactions to create the follow row and delete the request.
-// If one fail to execute the function will return an error and rollBack
-func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId, followingId int) error {
-	tx, err := r.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-
-	defer tx.Rollback()
-
-	// Insert into follows
-	_, err = tx.ExecContext(ctx, `INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
-	if err != nil {
-		return err
-	}
-
-	// Delete from follow Request
-	_, err = r.db.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
-	if err != nil {
-		return err
-	}
-
-	return tx.Commit()
-}
-
-func (r *UserRepository) CreateFollow(ctx context.Context, followerId, followingId int) error {
-	// Insert into follows
-	_, err := r.db.ExecContext(ctx, `INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-func (r *UserRepository) DeleteFollow(ctx context.Context, followerId, followingId int) (bool, error) {
-	res, err := r.db.ExecContext(ctx, `DELETE FROM follows WHERE follower_id = ? AND following_id = ?`, followerId, followingId)
-	if err != nil {
-		return false, err
-	}
-
-	rows, err := res.RowsAffected()
-	if err != nil {
-		return false, err
-	}
-	return rows > 0, nil
-}
-
-func (r *UserRepository) IsFollowing(ctx context.Context, followerId, followingId int) (bool, error) {
-	row := r.db.QueryRowContext(ctx, `
-		SELECT EXISTS( 
-		SELECT 1
-		FROM follows 
-		WHERE follower_id = ? AND following_id = ?)`, followerId, followingId)
-	var count int
-	err := row.Scan(&count)
-	if err != nil {
-		return false, err
-	}
-	if count > 0 {
-		return true, nil
-	}
-	return false, nil
-}
-
-func (r *UserRepository) GetFollowers(ctx context.Context, userId,offset int) ([]*UserBasic, error) {
+func (r *UserRepository) SearchFollowers(ctx context.Context,searchQuery []string, offset,userId int) ([]UserBasic, error) {
 	// Implement the logic to retrieve a user's followers from the database.
 	// Use r.db to execute the SQL query.
-	rows, err := r.db.QueryContext(ctx, `
-		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
-		FROM users u
-		INNER JOIN follows f ON u.id = f.follower_id
-		WHERE f.following_id = ?
-		LIMIT ?
-		OFFSET ?
-		`, userId, LIMIT,offset)
-	if err != nil {
-		return nil, err
-	}
-
-	defer rows.Close()
-
-	followers := make([]*UserBasic, 0)
-
-	for rows.Next() {
-		var user UserBasic
-		err := rows.Scan(
-			&user.ID,
-			&user.FirstName,
-			&user.LastName,
-			&user.AvatarURL,
-			&user.Nickname,
-		)
-		if err != nil {
-			return nil, err
-		}
-		followers = append(followers, &user)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return followers, nil
+	return r.SearchUsers(ctx, searchQuery, offset, false, 1, userId)
 }
 
-func (r *UserRepository) GetFollowing(ctx context.Context, userId, offset int) ([]*UserBasic, error) {
+func (r *UserRepository) SearchFollowing(ctx context.Context,searchQuery []string, offset,userId  int) ([]UserBasic, error) {
 	// Implement the logic to retrieve a user's following from the database.
 	// Use r.db to execute the SQL query.
-	rows, err := r.db.QueryContext(ctx, `
-		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
-		FROM users u
-		INNER JOIN follows f ON u.id = f.following_id
-		WHERE f.follower_id = ?
-		LIMIT ?
-		OFFSET ?
-		`, userId,LIMIT,offset)
-	if err != nil {
-		return nil, err
-	}
-
-	defer rows.Close()
-
-	following := make([]*UserBasic, 0)
-
-	for rows.Next() {
-		var user UserBasic
-		err := rows.Scan(
-			&user.ID,
-			&user.FirstName,
-			&user.LastName,
-			&user.AvatarURL,
-			&user.Nickname,
-		)
-		if err != nil {
-			return nil, err
-		}
-		following = append(following, &user)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return following, nil
-}
-
-
-func (r *UserRepository) SearchFollowers(ctx context.Context, userId,offset int) ([]*UserBasic, error) {
-	// Implement the logic to retrieve a user's followers from the database.
-	// Use r.db to execute the SQL query.
-	rows, err := r.db.QueryContext(ctx, `
-		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
-		FROM users u
-		INNER JOIN follows f ON u.id = f.follower_id
-		WHERE f.following_id = ?
-		LIMIT ?
-		OFFSET ?
-		`, userId, LIMIT,offset)
-	if err != nil {
-		return nil, err
-	}
-
-	defer rows.Close()
-
-	followers := make([]*UserBasic, 0)
-
-	for rows.Next() {
-		var user UserBasic
-		err := rows.Scan(
-			&user.ID,
-			&user.FirstName,
-			&user.LastName,
-			&user.AvatarURL,
-			&user.Nickname,
-		)
-		if err != nil {
-			return nil, err
-		}
-		followers = append(followers, &user)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return followers, nil
-}
-
-func (r *UserRepository) SearchFollowing(ctx context.Context, userId, offset int) ([]*UserBasic, error) {
-	// Implement the logic to retrieve a user's following from the database.
-	// Use r.db to execute the SQL query.
-	rows, err := r.db.QueryContext(ctx, `
-		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
-		FROM users u
-		INNER JOIN follows f ON u.id = f.following_id
-		WHERE f.follower_id = ?
-		LIMIT ?
-		OFFSET ?
-		`, userId,LIMIT,offset)
-	if err != nil {
-		return nil, err
-	}
-
-	defer rows.Close()
-
-	following := make([]*UserBasic, 0)
-
-	for rows.Next() {
-		var user UserBasic
-		err := rows.Scan(
-			&user.ID,
-			&user.FirstName,
-			&user.LastName,
-			&user.AvatarURL,
-			&user.Nickname,
-		)
-		if err != nil {
-			return nil, err
-		}
-		following = append(following, &user)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return following, nil
+	return r.SearchUsers(ctx, searchQuery, offset, false, 2, userId)
 }
