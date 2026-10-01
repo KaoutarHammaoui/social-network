@@ -243,48 +243,120 @@ func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, id int64, stat
 	return nil
 }
 
-// userSearchFilter builds the WHERE condition and ORDER BY used by member and
-// non-member search. Like the users search, the raw query is split on spaces:
-// one word matches nickname/first/last name, two words match "first last" and
-// "last first". Exact name matches are ranked first. An empty query matches everyone.
 func userSearchFilter(rawQuery string) (condition, order string, args []any) {
-	words := strings.Fields(rawQuery)
+	searchQuery := strings.Fields(rawQuery)
 
-	switch len(words) {
+	switch len(searchQuery) {
 	case 0:
 		return "1 = 1", "ORDER BY u.id ASC", nil
 
 	case 1:
-		word := words[0]
-		pattern := word + "%"
+		pattern1 := searchQuery[0] + "%"
+		exact1 := searchQuery[0]
 
-		condition = "(u.nickname LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ?)"
+		condition = `(
+			u.nickname LIKE LOWER(?) 
+			OR
+			LOWER(u.first_name) LIKE LOWER(?) 
+			OR
+			LOWER(u.last_name) LIKE LOWER(?)
+		)`
 
-		order = `ORDER BY CASE
-					WHEN u.nickname = ? THEN 1
-					WHEN u.first_name = ? THEN 2
-					WHEN u.last_name = ? THEN 3
-					ELSE 4
-				END, u.id ASC`
+		order = `ORDER BY 
+		CASE 
+			WHEN u.nickname=? THEN 1
+			WHEN u.first_name=? THEN 2
+			WHEN u.last_name=? THEN 3
+			WHEN u.nickname LIKE ? THEN 4
+			WHEN LOWER(u.first_name) LIKE LOWER(?) THEN 4
+			WHEN LOWER(u.last_name) LIKE LOWER(?) THEN 4
+			ELSE 5
+		END,
+		u.id ASC`
 
-		args = []any{pattern, pattern, pattern, word, word, word}
+		args = []any{
+			pattern1, // nickname condition
+			pattern1, // first_name condition
+			pattern1, // last_name condition
+			exact1,   // exact nickname order
+			exact1,   // exact first_name order
+			exact1,   // exact last_name order
+			pattern1, // like nickname order
+			pattern1, // first_name like
+			pattern1, // like last_name
+		}
+
+	case 2:
+		pattern1 := searchQuery[0] + "%"
+		pattern2 := searchQuery[1] + "%"
+		exact1 := searchQuery[0]
+		exact2 := searchQuery[1]
+
+		condition = `(
+			u.nickname LIKE LOWER(?) 
+			OR 
+			u.nickname LIKE LOWER(?)
+			OR (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			)
+			OR (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			)
+		)`
+
+		order = `ORDER BY 
+		CASE 
+			WHEN u.first_name=? AND u.last_name=? THEN 1
+			WHEN u.last_name=? AND u.first_name=? THEN 2
+			WHEN u.nickname=? THEN 3
+			WHEN u.nickname=? THEN 3
+			WHEN LOWER(u.nickname) LIKE LOWER(?) THEN 4
+			WHEN LOWER(u.nickname) LIKE LOWER(?) THEN 4
+			WHEN (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			) THEN 4
+			WHEN (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			) THEN 4
+			ELSE 5
+		END,
+		u.id ASC`
+
+		args = []any{
+			// nickname condition
+			pattern1,
+			pattern2,
+			// name combination condition
+			pattern1,
+			pattern2,
+			pattern2,
+			pattern1,
+			// ordering by exact
+			exact1,
+			exact2,
+			exact2,
+			exact1,
+			exact1,
+			exact2,
+			// ordering by like
+			pattern1,
+			pattern2,
+			pattern1,
+			pattern2,
+			pattern2,
+			pattern1,
+		}
 
 	default:
-		first := words[0] + "%"
-		last := words[1] + "%"
-
-		condition = `((u.first_name LIKE ? AND u.last_name LIKE ?)
-					OR (u.first_name LIKE ? AND u.last_name LIKE ?)
-					OR u.nickname LIKE ? OR u.nickname LIKE ?)`
-
-		order = `ORDER BY CASE
-					WHEN u.first_name = ? AND u.last_name = ? THEN 1
-					WHEN u.last_name = ? AND u.first_name = ? THEN 2
-					WHEN u.nickname = ? THEN 3
-					ELSE 4
-				END, u.id ASC`
-
-		args = []any{first, last, last, first, first, last, words[0], words[1], words[1], words[0], words[0]}
+		return "1 = 0", "ORDER BY u.id ASC", nil
 	}
 
 	return condition, order, args
