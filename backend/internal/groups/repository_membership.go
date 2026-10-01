@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 const (
@@ -242,18 +243,67 @@ func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, id int64, stat
 	return nil
 }
 
+// userSearchFilter builds the WHERE condition and ORDER BY used by member and
+// non-member search. Like the users search, the raw query is split on spaces:
+// one word matches nickname/first/last name, two words match "first last" and
+// "last first". Exact name matches are ranked first. An empty query matches everyone.
+func userSearchFilter(rawQuery string) (condition, order string, args []any) {
+	words := strings.Fields(rawQuery)
+
+	switch len(words) {
+	case 0:
+		return "1 = 1", "ORDER BY u.id ASC", nil
+
+	case 1:
+		word := words[0]
+		pattern := word + "%"
+
+		condition = "(u.nickname LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ?)"
+
+		order = `ORDER BY CASE
+					WHEN u.nickname = ? THEN 1
+					WHEN u.first_name = ? THEN 2
+					WHEN u.last_name = ? THEN 3
+					ELSE 4
+				END, u.id ASC`
+
+		args = []any{pattern, pattern, pattern, word, word, word}
+
+	default:
+		first := words[0] + "%"
+		last := words[1] + "%"
+
+		condition = `((u.first_name LIKE ? AND u.last_name LIKE ?)
+					OR (u.first_name LIKE ? AND u.last_name LIKE ?)
+					OR u.nickname LIKE ? OR u.nickname LIKE ?)`
+
+		order = `ORDER BY CASE
+					WHEN u.first_name = ? AND u.last_name = ? THEN 1
+					WHEN u.last_name = ? AND u.first_name = ? THEN 2
+					WHEN u.nickname = ? THEN 3
+					ELSE 4
+				END, u.id ASC`
+
+		args = []any{first, last, last, first, first, last, words[0], words[1], words[1], words[0], words[0]}
+	}
+
+	return condition, order, args
+}
+
 func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
+	condition, order, searchArgs := userSearchFilter(search)
+
 	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, '')
 			FROM group_members gm
 			INNER JOIN users u ON u.id = gm.user_id
-			WHERE gm.group_id = ?
-				AND (? = '' OR u.first_name LIKE ? OR u.last_name LIKE ? OR COALESCE(u.nickname, '') LIKE ?)
-			ORDER BY u.id ASC
+			WHERE gm.group_id = ? AND ` + condition + `
+			` + order + `
 			LIMIT ? OFFSET ?`
 
-	pattern := search + "%"
+	args := append([]any{groupID}, searchArgs...)
+	args = append(args, limit, offset)
 
-	rows, err := r.db.QueryContext(ctx, query, groupID, search, pattern, pattern, pattern, limit, offset)
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list members: %w", err)
 	}
@@ -274,6 +324,8 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, sea
 }
 
 func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
+	condition, order, searchArgs := userSearchFilter(search)
+
 	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
 			COALESCE((
 				SELECT gi.status
@@ -286,12 +338,15 @@ func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search s
 					FROM group_members gm
 					WHERE gm.group_id = ? AND gm.user_id = u.id
 				)
-				AND (? = '' OR u.first_name LIKE ? OR u.last_name LIKE ? OR COALESCE(u.nickname, '') LIKE ?)
-			ORDER BY u.id ASC
+				AND ` + condition + `
+			` + order + `
 			LIMIT ? OFFSET ?`
 
-	pattern := search + "%"
-	rows, err := r.db.QueryContext(ctx, query, groupID, statusPending, groupID, search, pattern, pattern, pattern, limit, offset)
+	args := []any{groupID, statusPending, groupID}
+	args = append(args, searchArgs...)
+	args = append(args, limit, offset)
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list non members: %w", err)
 	}
