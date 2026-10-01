@@ -2,7 +2,7 @@ import { getAvatar } from "@/lib/utils/helpers";
 import Link from "next/link";
 
 export default function UserCard({ user }) {
-    const avatar = getAvatar(user.avatar_url);
+    const avatar = getAvatar(user.avatar);
     return (
         <Link href={`/profile/${user.id}`}>
 

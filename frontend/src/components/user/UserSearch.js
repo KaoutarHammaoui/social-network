@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { searchUsers } from '@/lib/api/client/users';
 import UserCard from './UserCard';
 
@@ -11,6 +11,8 @@ export default function UserSearch() {
     const [hasMore, setHasMore] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+
+    const controllerRef = useRef(null);
 
     useEffect(() => {
         const trimedQuery=query.trim()
@@ -23,21 +25,24 @@ export default function UserSearch() {
             setLoading(false);
             return;
         }
-        const controller = new AbortController();
 
         const timer= setTimeout(() => {
-            handleSearch(trimedQuery, 1, controller);
+            handleSearch(trimedQuery, 1);
         }, 500);
 
         return () => {
             clearTimeout(timer);
-            controller.abort();
+            controllerRef.current?.abort();
         }
     },[query])
 
-    async function handleSearch(searchQuery,requestedPage,controller,append=false) {
+    async function handleSearch(searchQuery,requestedPage,append=false) {
         setError("");
-        setLoading(true)
+        setLoading(true);
+        controllerRef.current?.abort();
+        const controller = new AbortController();
+
+        controllerRef.current = controller;
 
         try {
             const response = await searchUsers(searchQuery,requestedPage,controller.signal);
@@ -92,7 +97,6 @@ export default function UserSearch() {
         await handleSearch(
             query.trim(),
             nextPage,
-            undefined,
             true
         );
     }
