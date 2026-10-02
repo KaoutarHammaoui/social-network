@@ -496,6 +496,31 @@ func (r *UserRepository) GetFollowings(ctx context.Context, userId, offset int) 
 	return following, nil
 }
 
+func (r *UserRepository) GetFollowersCount(ctx context.Context, userId int) (int, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT COUNT(*) 
+		FROM follows 
+		WHERE following_id = ?`, userId)
+	var count int
+	err := row.Scan(&count)
+	if err != nil {
+		return 0, err
+	}
+	return count, nil
+}
+func (r *UserRepository) GetFollowingsCount(ctx context.Context, userId int) (int, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT COUNT(*) 
+		FROM follows 
+		WHERE follower_id = ?`, userId)
+	var count int
+	err := row.Scan(&count)
+	if err != nil {
+		return 0, err
+	}
+	return count, nil
+}
+
 func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, offset int, searchType int, userId int) ([]UserBasic, error) {
 	var(
 		selectPart string

@@ -155,7 +155,7 @@ func (s *Service) Login(ctx context.Context, identifier, password string) (*Sess
 		return nil, ErrDatabase
 	}
 	if user == nil {
-		return nil, ErrUserNotFound
+		return nil, ErrInvalidIdentifierOrPassword
 	}
 
 	if !CheckPasswordHash(password, user.PasswordHash) {
@@ -256,6 +256,7 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 		IsPublic:  userProfile.IsPublic,
 		AboutMe:   userProfile.AboutMe,
 		Relation:  relationship,
+		CanViewFullProfile: canViewFullProfile,
 	}
 
 	if !canViewFullProfile {
@@ -284,6 +285,16 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 
 	// profile.Followers = followers
 	// profile.Followings = followings
+	profile.FollowersCount,err = s.repo.GetFollowersCount(ctx,profileId)
+	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
+		return nil, ErrDatabase
+	}
+	profile.FollowingsCount ,err= s.repo.GetFollowingsCount(ctx,profileId)
+	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
+		return nil, ErrDatabase
+	}
 
 	if !isOwner {
 		return profile, nil
@@ -328,7 +339,10 @@ func (s *Service) GetFollowers(ctx context.Context, query string, page, profileI
 	}
 
 	if !isOwner && !isPublic && !UserFollowsProfile {
-		return nil, ErrUnauthorized
+		return &UsersPaginationResponse{
+			Users:   []UserBasic{},
+			HasMore: false,
+		}, nil
 	}
 
 	// Pagination
@@ -410,7 +424,10 @@ func (s *Service) GetFollowings(ctx context.Context, query string, page, profile
 	}
 
 	if !isOwner && !isPublic && !UserFollowsProfile {
-		return nil, ErrUnauthorized
+		return &UsersPaginationResponse{
+			Users:   []UserBasic{},
+			HasMore: false,
+		}, nil
 	}
 
 	if page <= 0 {
