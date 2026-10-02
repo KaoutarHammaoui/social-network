@@ -9,7 +9,7 @@ import {
     cancelFollowRequest,
 } from '@/lib/api/client/users';
 import { useAuth } from "../AuthProvider";
-import EditProfileButton from "./EdirProfileButton";
+import EditProfileButton from "./EditProfileButton";
 
 export default function FollowButton({ profile }) {
     const [relation, setRelation] = useState(profile.relation);
