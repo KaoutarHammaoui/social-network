@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 const (
@@ -242,18 +243,139 @@ func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, id int64, stat
 	return nil
 }
 
+func userSearchFilter(rawQuery string) (condition, order string, args []any) {
+	searchQuery := strings.Fields(rawQuery)
+
+	switch len(searchQuery) {
+	case 0:
+		return "1 = 1", "ORDER BY u.id ASC", nil
+
+	case 1:
+		pattern1 := searchQuery[0] + "%"
+		exact1 := searchQuery[0]
+
+		condition = `(
+			u.nickname LIKE LOWER(?) 
+			OR
+			LOWER(u.first_name) LIKE LOWER(?) 
+			OR
+			LOWER(u.last_name) LIKE LOWER(?)
+		)`
+
+		order = `ORDER BY 
+		CASE 
+			WHEN u.nickname=? THEN 1
+			WHEN u.first_name=? THEN 2
+			WHEN u.last_name=? THEN 3
+			WHEN u.nickname LIKE ? THEN 4
+			WHEN LOWER(u.first_name) LIKE LOWER(?) THEN 4
+			WHEN LOWER(u.last_name) LIKE LOWER(?) THEN 4
+			ELSE 5
+		END,
+		u.id ASC`
+
+		args = []any{
+			pattern1, // nickname condition
+			pattern1, // first_name condition
+			pattern1, // last_name condition
+			exact1,   // exact nickname order
+			exact1,   // exact first_name order
+			exact1,   // exact last_name order
+			pattern1, // like nickname order
+			pattern1, // first_name like
+			pattern1, // like last_name
+		}
+
+	case 2:
+		pattern1 := searchQuery[0] + "%"
+		pattern2 := searchQuery[1] + "%"
+		exact1 := searchQuery[0]
+		exact2 := searchQuery[1]
+
+		condition = `(
+			u.nickname LIKE LOWER(?) 
+			OR 
+			u.nickname LIKE LOWER(?)
+			OR (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			)
+			OR (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			)
+		)`
+
+		order = `ORDER BY 
+		CASE 
+			WHEN u.first_name=? AND u.last_name=? THEN 1
+			WHEN u.last_name=? AND u.first_name=? THEN 2
+			WHEN u.nickname=? THEN 3
+			WHEN u.nickname=? THEN 3
+			WHEN LOWER(u.nickname) LIKE LOWER(?) THEN 4
+			WHEN LOWER(u.nickname) LIKE LOWER(?) THEN 4
+			WHEN (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			) THEN 4
+			WHEN (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			) THEN 4
+			ELSE 5
+		END,
+		u.id ASC`
+
+		args = []any{
+			// nickname condition
+			pattern1,
+			pattern2,
+			// name combination condition
+			pattern1,
+			pattern2,
+			pattern2,
+			pattern1,
+			// ordering by exact
+			exact1,
+			exact2,
+			exact2,
+			exact1,
+			exact1,
+			exact2,
+			// ordering by like
+			pattern1,
+			pattern2,
+			pattern1,
+			pattern2,
+			pattern2,
+			pattern1,
+		}
+
+	default:
+		return "1 = 0", "ORDER BY u.id ASC", nil
+	}
+
+	return condition, order, args
+}
+
 func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
+	condition, order, searchArgs := userSearchFilter(search)
+
 	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, '')
 			FROM group_members gm
 			INNER JOIN users u ON u.id = gm.user_id
-			WHERE gm.group_id = ?
-				AND (? = '' OR u.first_name LIKE ? OR u.last_name LIKE ? OR COALESCE(u.nickname, '') LIKE ?)
-			ORDER BY u.id ASC
+			WHERE gm.group_id = ? AND ` + condition + `
+			` + order + `
 			LIMIT ? OFFSET ?`
 
-	pattern := search + "%"
+	args := append([]any{groupID}, searchArgs...)
+	args = append(args, limit, offset)
 
-	rows, err := r.db.QueryContext(ctx, query, groupID, search, pattern, pattern, pattern, limit, offset)
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list members: %w", err)
 	}
@@ -274,6 +396,8 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, sea
 }
 
 func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
+	condition, order, searchArgs := userSearchFilter(search)
+
 	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
 			COALESCE((
 				SELECT gi.status
@@ -286,12 +410,15 @@ func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search s
 					FROM group_members gm
 					WHERE gm.group_id = ? AND gm.user_id = u.id
 				)
-				AND (? = '' OR u.first_name LIKE ? OR u.last_name LIKE ? OR COALESCE(u.nickname, '') LIKE ?)
-			ORDER BY u.id ASC
+				AND ` + condition + `
+			` + order + `
 			LIMIT ? OFFSET ?`
 
-	pattern := search + "%"
-	rows, err := r.db.QueryContext(ctx, query, groupID, statusPending, groupID, search, pattern, pattern, pattern, limit, offset)
+	args := []any{groupID, statusPending, groupID}
+	args = append(args, searchArgs...)
+	args = append(args, limit, offset)
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list non members: %w", err)
 	}
