@@ -26,7 +26,7 @@ var (
 	ErrDatabase             = errors.New("internal database error")
 )
 
-func ErrorNormalizer(err error) (httpStatus int,errMsg string) {
+func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 	switch err {
 
 	//Unauthorized
@@ -66,7 +66,8 @@ func ErrorNormalizer(err error) (httpStatus int,errMsg string) {
 
 	case ErrMissingUploadContext:
 		httpStatus = http.StatusInternalServerError
-
+	case ErrNotGroupMember:
+		httpStatus = http.StatusForbidden
 	default:
 		httpStatus = http.StatusInternalServerError
 

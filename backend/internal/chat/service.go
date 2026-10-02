@@ -12,6 +12,7 @@ type UserCHekcer interface {
 type Service struct {
 	repo      *Repositiry
 	userCheck UserCHekcer
+	groupCheck GroupMembershipChecker
 }
 
 var (
@@ -20,8 +21,8 @@ var (
 )
 
 
-func NewService(repo *Repositiry, userCheck UserCHekcer) *Service {
-	return &Service{repo: repo, userCheck: userCheck}
+func NewService(repo *Repositiry, userCheck UserCHekcer, groupCheck GroupMembershipChecker) *Service {
+	return &Service{repo: repo, userCheck: userCheck,groupCheck: groupCheck}
 }
 
 func (s *Service) canMessage(ctx context.Context, fstUser, ndUser int) (bool, error) {
