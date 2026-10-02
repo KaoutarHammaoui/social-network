@@ -6,11 +6,11 @@ export default function Search({ onSearch }) {
     const [search, setSearch] = useState("");
 
     function handleSubmit(e) {
-        e.preventDefault()
+        e.preventDefault();
 
-        const value = search.trim()
+        const value = search.trim();
 
-        onSearch(value)
+        onSearch(value);
     }
 
     return (

@@ -5,7 +5,7 @@ import { useState } from "react";
 
 export default function EventCard({ groupId, event: initialEvent }) {
     const [event, setEvent] = useState(initialEvent)
-    const [myResponse, setMyResponse] = useState("")
+    const [myResponse, setMyResponse] = useState(initialEvent.myResponse || "")
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(false)
 
@@ -22,11 +22,13 @@ export default function EventCard({ groupId, event: initialEvent }) {
                 return
             }
 
+            setMyResponse(response)
             const fresh = await getGroupEvent(groupId, event.id)
             if (fresh.ok) {
-                setEvent(await fresh.json())
+                const updatedEvent = await fresh.json()
+                setEvent(updatedEvent)
+                setMyResponse(updatedEvent.myResponse || "")
             }
-            setMyResponse(response)
 
         } catch (err) {
             console.error(err)

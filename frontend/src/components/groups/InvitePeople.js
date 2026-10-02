@@ -2,7 +2,7 @@
 
 import { getGroupNonMembers, inviteUser } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
-import Search from "./PoepleSearch";
+import Search from "./PeopleSearch";
 import UserCard from "@/components/user/UserCard";
 
 export default function InvitePeople({ groupId }) {

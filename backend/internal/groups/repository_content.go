@@ -159,7 +159,7 @@ func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64, limi
 			FROM group_comments c
 			JOIN users u ON u.id = c.user_id
 			WHERE c.post_id = ?
-			ORDER BY c.created_at DESC
+			ORDER BY c.created_at DESC, c.id DESC
 			LIMIT ? OFFSET ?`
 
 	rows, err := r.db.QueryContext(ctx, query, postID, limit, offset)

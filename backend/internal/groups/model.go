@@ -117,8 +117,9 @@ type Event struct {
 	EventAt     int64  `json:"eventAt"` // unix seconds
 	CreatedAt   int64  `json:"createdAt"`
 	// Vote counts, counted from the event_responses table.
-	GoingCount    int `json:"goingCount"`
-	NotGoingCount int `json:"notGoingCount"`
+	GoingCount    int    `json:"goingCount"`
+	NotGoingCount int    `json:"notGoingCount"`
+	MyResponse    string `json:"myResponse,omitempty"`
 }
 
 // CreateEventRequest is the request body for creating a group event.

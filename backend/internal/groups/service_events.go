@@ -48,14 +48,14 @@ func (s *Service) ListEvents(ctx context.Context, groupID int64, page string) ([
 		return nil, err
 	}
 
-	return s.repo.ListEventsForGroup(ctx, groupID, limit, offset)
+	return s.repo.ListEventsForGroup(ctx, groupID, userIDFromContext(ctx), limit, offset)
 }
 
 func (s *Service) GetEvent(ctx context.Context, groupID, eventID int64) (*Event, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}
-	return s.repo.GetEventByID(ctx, groupID, eventID)
+	return s.repo.GetEventByID(ctx, groupID, eventID, userIDFromContext(ctx))
 }
 
 func (s *Service) RespondToEvent(ctx context.Context, groupID, eventID int64, req RespondEventRequest) error {
@@ -68,7 +68,7 @@ func (s *Service) RespondToEvent(ctx context.Context, groupID, eventID int64, re
 		return fmt.Errorf("%w: response must be %q or %q", ErrInvalidInput, responseGoing, responseNotGoing)
 	}
 
-	if _, err := s.repo.GetEventByID(ctx, groupID, eventID); err != nil {
+	if _, err := s.repo.GetEventByID(ctx, groupID, eventID, userIDFromContext(ctx)); err != nil {
 		return err
 	}
 

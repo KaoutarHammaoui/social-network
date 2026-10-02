@@ -11,8 +11,7 @@ export default function GroupSearch() {
     function handleSubmit(e) {
         e.preventDefault();
 
-        console.log(search);
-                const value = search.trim();
+        const value = search.trim();
 
         if (!value) {
             router.push("/groups");

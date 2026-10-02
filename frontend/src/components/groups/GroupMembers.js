@@ -2,7 +2,7 @@
 
 import { getGroupMembers } from "@/lib/api/client/groups";
 import { useEffect, useState } from "react";
-import Search from "./PoepleSearch";
+import Search from "./PeopleSearch";
 import UserCard from "@/components/user/UserCard";
 
 export default function GroupMembers({ groupId }) {
@@ -16,7 +16,6 @@ export default function GroupMembers({ groupId }) {
             const response = await getGroupMembers(groupId, search, page);
 
             const data = await response.json();
-            console.log(data);
             setHasNext(data.length > 10);
             setMembers(data.slice(0, 10));
         }
