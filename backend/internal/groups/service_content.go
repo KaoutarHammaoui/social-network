@@ -35,23 +35,23 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 		return nil, err
 	}
 
+	if !IsValidTitle(req.Title) {
+		return nil, fmt.Errorf("%w: title", ErrInvalidInput)
+	}
+
+	if strings.TrimSpace(req.Content) == "" && req.Image == nil {
+		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
+	}
+
 	imagePath, err := saveUpload(ctx, req.Image, req.ImageHeader)
 	if err != nil {
 		return nil, err
 	}
 
-	if !IsValidTitle(req.Title) {
-		return nil,fmt.Errorf("%w: title", ErrInvalidInput)
-	}
-
-	if strings.TrimSpace(req.Content) == "" && imagePath == "" {
-		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
-	}
-
 	post := &GroupPost{
 		GroupID:   groupID,
 		AuthorID:  userIDFromContext(ctx),
-		Title: req.Title,
+		Title:     req.Title,
 		Content:   req.Content,
 		ImagePath: imagePath,
 		CreatedAt: time.Now().Unix(),
@@ -95,13 +95,13 @@ func (s *Service) CreateComment(ctx context.Context, groupID, postID int64, req 
 		return nil, err
 	}
 
+	if strings.TrimSpace(req.Content) == "" && req.Image == nil {
+		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
+	}
+
 	imagePath, err := saveUpload(ctx, req.Image, req.ImageHeader)
 	if err != nil {
 		return nil, err
-	}
-
-	if strings.TrimSpace(req.Content) == "" && imagePath == "" {
-		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
 	}
 
 	comment := &Comment{

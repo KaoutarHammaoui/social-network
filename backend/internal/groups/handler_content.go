@@ -1,7 +1,6 @@
 package groups
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -21,7 +20,6 @@ func (h *Handler) CreateGroupPost(w http.ResponseWriter, r *http.Request) {
 	image, imageHeader, err := r.FormFile("myImage")
 
 	if err != nil && err != http.ErrMissingFile {
-		fmt.Println("err", err)
 		httputil.Error(w, http.StatusBadRequest, "failed to read image file")
 		return
 	}

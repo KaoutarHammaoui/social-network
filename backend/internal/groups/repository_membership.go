@@ -23,9 +23,15 @@ func (r *Repository) IsMember(ctx context.Context, groupID, userID int64) (bool,
 	return exists, nil
 }
 
-func (r *Repository) AddMember(ctx context.Context, member *Member) error {
+func (r *Repository) AddMember(ctx context.Context, tx *sql.Tx, member *Member) error {
 	query := `INSERT OR IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)`
-	if _, err := r.db.ExecContext(ctx, query, member.GroupID, member.UserID); err != nil {
+	var err error
+	if tx == nil {
+		_, err = r.db.ExecContext(ctx, query, member.GroupID, member.UserID)
+	} else {
+		_, err = tx.ExecContext(ctx, query, member.GroupID, member.UserID)
+	}
+	if err != nil {
 		return fmt.Errorf("groups: add member: %w", err)
 	}
 	return nil
@@ -131,9 +137,15 @@ func (r *Repository) ListInvitationsForUser(ctx context.Context, userID int64) (
 	return invitations, nil
 }
 
-func (r *Repository) UpdateInvitationStatus(ctx context.Context, id int64, status string) error {
+func (r *Repository) UpdateInvitationStatus(ctx context.Context, tx *sql.Tx, id int64, status string) error {
 	query := `UPDATE group_invitations SET status = ? WHERE id = ?`
-	if _, err := r.db.ExecContext(ctx, query, status, id); err != nil {
+	var err error
+	if tx == nil {
+		_, err = r.db.ExecContext(ctx, query, status, id)
+	} else {
+		_, err = tx.ExecContext(ctx, query, status, id)
+	}
+	if err != nil {
 		return fmt.Errorf("groups: update invitation: %w", err)
 	}
 	return nil
@@ -235,9 +247,15 @@ func (r *Repository) ListJoinRequestsForGroup(ctx context.Context, groupID int64
 	return requests, nil
 }
 
-func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, id int64, status string) error {
+func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, tx *sql.Tx, id int64, status string) error {
 	query := `UPDATE group_requests SET status = ? WHERE id = ?`
-	if _, err := r.db.ExecContext(ctx, query, status, id); err != nil {
+	var err error
+	if tx == nil {
+		_, err = r.db.ExecContext(ctx, query, status, id)
+	} else {
+		_, err = tx.ExecContext(ctx, query, status, id)
+	}
+	if err != nil {
 		return fmt.Errorf("groups: update join request: %w", err)
 	}
 	return nil

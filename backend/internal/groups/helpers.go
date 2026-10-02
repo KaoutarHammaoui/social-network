@@ -7,8 +7,6 @@ import (
 	"strconv"
 
 	"social/pkg/utils"
-
-	"github.com/gofrs/uuid"
 )
 
 var (
@@ -45,12 +43,4 @@ func IsValidTitle(title string) bool {
 
 func IsValidDesc(desc string) bool {
 	return descRegex.MatchString(desc)
-}
-
-func GenerateId() (string, error) {
-	id, err := uuid.NewV4()
-	if err != nil {
-		return "", err
-	}
-	return id.String(), nil
 }

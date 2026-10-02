@@ -47,12 +47,7 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 		CreatedAt:   time.Now().Unix(),
 	}
 
-	err = s.repo.CreateGroup(ctx, group)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := s.repo.AddMember(ctx, &Member{GroupID: group.ID, UserID: group.CreatorID}); err != nil {
+	if err := s.repo.CreateGroup(ctx, group); err != nil {
 		return nil, err
 	}
 

@@ -20,6 +20,12 @@ func NewRepository(db *sql.DB) *Repository {
 }
 
 func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("groups: begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
 	const query = `
 		INSERT INTO groups (
 			creator_id,
@@ -29,7 +35,7 @@ func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
 		) VALUES (?, ?, ?, ?)
 	`
 
-	result, err := r.db.ExecContext(
+	result, err := tx.ExecContext(
 		ctx,
 		query,
 		group.CreatorID,
@@ -45,14 +51,20 @@ func (r *Repository) CreateGroup(ctx context.Context, group *Group) error {
 	if err != nil {
 		return err
 	}
-
 	group.ID = id
 
+	if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)`, group.ID, group.CreatorID); err != nil {
+		return fmt.Errorf("groups: add creator as member: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("groups: commit group creation: %w", err)
+	}
 	return nil
 }
 
 func (r *Repository) GroupExists(title string) (bool, error) {
-	query := `SELECT EXISTS(SELECT 1 FROM groups WHERE title = ? )`
+	query := `SELECT EXISTS(SELECT 1 FROM groups WHERE LOWER(title) = LOWER(?))`
 	var existing bool
 	err := r.db.QueryRow(query, title).Scan(&existing)
 	if err != nil {
