@@ -71,9 +71,9 @@ export default function InvitePeople({ groupId }) {
                     <p>No users found.</p>
                 ) : (
                     users.map((user) => (
-                        <div key={user.user_id}>
+                        <div key={user.id}>
                             <UserCard
-                                key={user.user_id}
+                                key={user.id}
                                 user={user}
                             />
                             {error[user.user_id] && (

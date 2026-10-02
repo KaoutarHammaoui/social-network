@@ -39,7 +39,7 @@ export default function GroupMembers({ groupId }) {
                 ) : (
                     members.map((member) => (
                         <UserCard
-                            key={member.user_id}
+                            key={member.id}
                             user={member}
                         />
                     ))
