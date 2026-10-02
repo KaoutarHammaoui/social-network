@@ -27,6 +27,13 @@ export default function GroupContent({ groupId }) {
 
     return (
         <div>
+            
+            <GroupDetailSidebar
+                groupId={groupId}
+                onCreatePost={() => setShowPostModal(true)}
+                onCreateEvent={() => setShowEventModal(true)}
+            />
+
             <div>
                 <div>
                     <button
@@ -59,11 +66,6 @@ export default function GroupContent({ groupId }) {
                 )}
             </div>
 
-            <GroupDetailSidebar
-                groupId={groupId}
-                onCreatePost={() => setShowPostModal(true)}
-                onCreateEvent={() => setShowEventModal(true)}
-            />
 
             <Modal
                 open={showPostModal}

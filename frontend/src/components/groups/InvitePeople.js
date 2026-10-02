@@ -30,7 +30,7 @@ export default function InvitePeople({ groupId }) {
             setInviteStatus((prev) => {
                 const next = { ...prev };
                 data.forEach((user) => {
-                    next[user.user_id] = user.invitationStatus || "";
+                    next[user.id] = user.invitationStatus || "";
                 });
                 return next;
             });
@@ -76,17 +76,17 @@ export default function InvitePeople({ groupId }) {
                                 key={user.id}
                                 user={user}
                             />
-                            {error[user.user_id] && (
-                                <p>{error[user.user_id]}</p>
+                            {error[user.id] && (
+                                <p>{error[user.id]}</p>
                             )}
-                            {inviteStatus[user.user_id] === "pending" ? (
+                            {inviteStatus[user.id] === "pending" ? (
                                 <button type="button" disabled>
                                     ✓ Invite Sent
                                 </button>
                             ) : (
                                 <button
                                     type="button"
-                                    onClick={() => handleInvite(user.user_id)}
+                                    onClick={() => handleInvite(user.id)}
                                 >
                                     Invite
                                 </button>

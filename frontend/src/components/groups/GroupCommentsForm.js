@@ -40,7 +40,6 @@ export default function CreateGroupComment({ groupId, postId, onCreated }) {
                 type="text"
                 name="content"
                 placeholder="Write a comment..."
-                required
             />
 
             <input

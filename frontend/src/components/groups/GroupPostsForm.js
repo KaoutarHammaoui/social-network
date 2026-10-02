@@ -52,7 +52,6 @@ export default function CreateGroupPost({ groupId, onCancel, onCreated }) {
             <textarea
                 name="content"
                 placeholder="What's on your mind?"
-                required
             />
 
             <input

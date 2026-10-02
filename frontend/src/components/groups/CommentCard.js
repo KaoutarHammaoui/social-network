@@ -1,23 +1,10 @@
 import { getFullImageUrl } from "@/lib/api/client/api";
+import PostCommentHeader from "./PostCommentHeader";
 
 export default function CommentCard({ comment }) {
     return (
         <article className="comment-card">
-            <header>
-                {comment.avatarPath && (
-                    <img
-                        src={comment.avatarPath}
-                        alt={`${comment.firstName} ${comment.lastName}`}
-                    />
-                )}
-
-                <div>
-                    <p>
-                        {comment.firstName} {comment.lastName}
-                    </p>
-                    {comment.username && <p>@{comment.username}</p>}
-                </div>
-            </header>
+            <PostCommentHeader item={comment} />
 
             <p>{comment.content}</p>
 
@@ -27,10 +14,6 @@ export default function CommentCard({ comment }) {
                     alt="Comment attachment"
                 />
             )}
-
-            <p>
-                {new Date(comment.createdAt * 1000).toLocaleString()}
-            </p>
         </article>
     )
 }
