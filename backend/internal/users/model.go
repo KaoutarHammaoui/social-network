@@ -15,7 +15,7 @@ type User struct {
 	DateOfBirth time.Time `json:"date_of_birth"`
 
 	AvatarURL string    `json:"avatar"`
-	Nickname  *string    `json:"nickname"`//
+	Nickname  *string   `json:"nickname"` //
 	Gender    string    `json:"gender"`
 	AboutMe   string    `json:"about_me"`
 	IsPublic  bool      `json:"is_public"`
@@ -90,11 +90,11 @@ type ProfileResponse struct {
 	Nickname  string `json:"nickname"`
 	IsPublic  bool   `json:"is_public"`
 
-	AboutMe     string       `json:"about_me"`
-	DateOfBirth time.Time    `json:"date_of_birth"`
-	CreatedAt   time.Time    `json:"created_at"`
-	Followings  []*UserBasic `json:"followings"`
-	Followers   []*UserBasic `json:"followers"`
+	AboutMe     string      `json:"about_me"`
+	DateOfBirth time.Time   `json:"date_of_birth"`
+	CreatedAt   time.Time   `json:"created_at"`
+	// Followings  []UserBasic `json:"followings"`
+	// Followers   []UserBasic `json:"followers"`
 
 	Gender string `json:"gender"`
 	Email  string `json:"email"`
@@ -102,7 +102,7 @@ type ProfileResponse struct {
 	Relation Relationship `json:"relation"`
 }
 
-type SearchUsersResponse struct{
-	Users []UserBasic
+type UsersPaginationResponse struct {
+	Users   []UserBasic
 	HasMore bool
 }

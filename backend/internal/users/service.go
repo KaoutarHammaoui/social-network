@@ -16,7 +16,7 @@ type Service struct {
 	repo *UserRepository
 }
 
-const LIMIT= 10
+const LIMIT = 10
 
 var (
 	// Authentication
@@ -82,7 +82,7 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 	}
 
 	// DB conflict
-	lowerEmail:=strings.ToLower(reg.Email)
+	lowerEmail := strings.ToLower(reg.Email)
 	exist, err := s.repo.EmailExists(ctx, lowerEmail)
 	if err != nil {
 		return nil, ErrDatabase
@@ -91,7 +91,7 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 		errors["email"] = "email already exists"
 	}
 
-	lowerNickname:=strings.ToLower(reg.Nickname)
+	lowerNickname := strings.ToLower(reg.Nickname)
 	if lowerNickname != "" {
 		exist, err := s.repo.NicknameExists(ctx, lowerNickname)
 		if err != nil {
@@ -125,7 +125,7 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 			return nil, err
 		}
 	}
-	
+
 	// Create User
 	err = s.repo.CreateUser(ctx, &User{
 		Email:        lowerEmail,
@@ -267,22 +267,23 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	profile.Gender = userProfile.Gender
 	profile.CreatedAt = userProfile.CreatedAt
 
-	offset:=0//TODO
-	//===== Following + followers
-	followers, err := s.repo.GetFollowers(ctx, profileId,offset)
-	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
-		return nil, ErrDatabase
-	}
+	// // TODO: REMOVE followers and followings from profile (create different endpoint for it)
+	// offset := 0 // TODO
+	// //===== Following + followers
+	// followers, err := s.repo.GetFollowers(ctx, profileId, offset)
+	// if err != nil {
+	// 	log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
+	// 	return nil, ErrDatabase
+	// }
 
-	followings, err := s.repo.GetFollowing(ctx, profileId,offset)
-	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
-		return nil, ErrDatabase
-	}
+	// followings, err := s.repo.GetFollowings(ctx, profileId, offset)
+	// if err != nil {
+	// 	log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
+	// 	return nil, ErrDatabase
+	// }
 
-	profile.Followers = followers
-	profile.Followings = followings
+	// profile.Followers = followers
+	// profile.Followings = followings
 
 	if !isOwner {
 		return profile, nil
@@ -293,43 +294,206 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	return profile, nil
 }
 
-func (s *Service) SearchUsers(ctx context.Context, rawQuery string, page int) (*SearchUsersResponse,error) {
-	searchQuery:=strings.Fields(rawQuery)
-	
-	queryLength:=len(searchQuery) 
-	
-	if queryLength==0 {
-		return nil,ErrInvalidSearchQuery
-	}
-	if queryLength>2 {
-		return nil,ErrUserNotFound
+func (s *Service) GetFollowers(ctx context.Context, query string, page, profileId int) (*UsersPaginationResponse, error) {
+	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
+	if !ok {
+		log.Println("Erroooooooooooooooooooooooooor: no userId", ok)
+		return nil, ErrUnauthorized
 	}
 
-	if page<=0 {
-		page=1
+	// check if profile exists
+	userProfile, err := s.repo.GetUserById(ctx, profileId)
+	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
+		return nil, ErrDatabase
+	}
+	if userProfile == nil {
+		log.Println("Erroooooooooooooooooooooooooor: No user Profile")
+		return nil, ErrUserNotFound
 	}
 
-	offset:=(page-1)*LIMIT
+	// check if user can view followers
+	isOwner := userId == profileId
 
-	users,err:=s.repo.SearchUsersGeneral(ctx,searchQuery,offset,0)
-	if err!=nil {
-		return nil,ErrDatabase
+	isPublic, err := s.repo.IsPublic(ctx, profileId)
+	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor isPublic: ", err.Error())
+		return nil, ErrDatabase
 	}
 
-	usersLength:= len(users)
-
-	if usersLength==0 {
-		return nil,ErrUserNotFound
+	UserFollowsProfile, err := s.repo.IsFollowing(ctx, userId, profileId)
+	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor UserFollowsProfile: ", err.Error())
+		return nil, ErrDatabase
 	}
-	hasMore:= usersLength >LIMIT
+
+	if !isOwner && !isPublic && !UserFollowsProfile {
+		return nil, ErrUnauthorized
+	}
+
+	// Pagination
+	if page <= 0 {
+		page = 1
+	}
+
+	offset := (page - 1) * LIMIT
+
+	// check ACTION : SEARCH or GET
+	searchQuery := strings.Fields(query)
+	queryLength := len(searchQuery)
+
+	if queryLength > 2 {
+		return nil, ErrUserNotFound
+	}
+
+	var followers []UserBasic
+	if queryLength > 0 {
+		followers, err = s.repo.SearchFollowers(ctx, searchQuery, offset, profileId)
+		if err != nil {
+			log.Println("Erroooooooooooooooooooooooooor SearchFollowers: ", err.Error())
+			return nil, ErrDatabase
+		}
+	} else {
+		followers, err = s.repo.GetFollowers(ctx, profileId, offset)
+		if err != nil {
+			log.Println("Erroooooooooooooooooooooooooor GetFollowers: ", err.Error())
+			return nil, ErrDatabase
+		}
+	}
+
+	followersLength := len(followers)
+
+	if followersLength == 0 {
+		followers = []UserBasic{}
+	}
+
+	hasMore := followersLength > LIMIT
 	if hasMore {
-		users=users[:LIMIT]
+		followers = followers[:LIMIT]
 	}
 
-	return &SearchUsersResponse{
-		Users: users,
+	return &UsersPaginationResponse{
+		Users:   followers,
 		HasMore: hasMore,
-	},nil
+	}, nil
+}
+
+func (s *Service) GetFollowings(ctx context.Context, query string, page, profileId int) (*UsersPaginationResponse, error) {
+	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
+	if !ok {
+		log.Println("Erroooooooooooooooooooooooooor: no userId", ok)
+		return nil, ErrUnauthorized
+	}
+
+	// get profile from db
+	userProfile, err := s.repo.GetUserById(ctx, profileId)
+	if err != nil {
+		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
+		return nil, ErrDatabase
+	}
+	if userProfile == nil {
+		log.Println("Erroooooooooooooooooooooooooor: No user Profile")
+		return nil, ErrUserNotFound
+	}
+
+	// check if user can view followers
+	isOwner := userId == profileId
+
+	isPublic, err := s.repo.IsPublic(ctx, profileId)
+	if err != nil {
+		return nil, ErrDatabase
+	}
+
+	UserFollowsProfile, err := s.repo.IsFollowing(ctx, userId, profileId)
+	if err != nil {
+		return nil, ErrDatabase
+	}
+
+	if !isOwner && !isPublic && !UserFollowsProfile {
+		return nil, ErrUnauthorized
+	}
+
+	if page <= 0 {
+		page = 1
+	}
+
+	offset := (page - 1) * LIMIT
+
+	// check action
+	searchQuery := strings.Fields(query)
+	queryLength := len(searchQuery)
+
+	if queryLength > 2 {
+		return nil, ErrUserNotFound
+	}
+
+	var following []UserBasic
+	if queryLength > 0 {
+		following, err = s.repo.SearchFollowings(ctx, searchQuery, offset, profileId)
+		if err != nil {
+			return nil, ErrDatabase
+		}
+	} else {
+		following, err = s.repo.GetFollowings(ctx, profileId, offset)
+		if err != nil {
+			return nil, ErrDatabase
+		}
+	}
+
+	followingLength := len(following)
+
+	if followingLength == 0 {
+		following = []UserBasic{}
+	}
+
+	hasMore := followingLength > LIMIT
+	if hasMore {
+		following = following[:LIMIT]
+	}
+
+	return &UsersPaginationResponse{
+		Users:   following,
+		HasMore: hasMore,
+	}, nil
+}
+
+func (s *Service) SearchUsers(ctx context.Context, rawQuery string, page int) (*UsersPaginationResponse, error) {
+	searchQuery := strings.Fields(rawQuery)
+
+	queryLength := len(searchQuery)
+
+	if queryLength == 0 {
+		return nil, ErrInvalidSearchQuery
+	}
+	if queryLength > 2 {
+		return nil, ErrUserNotFound
+	}
+
+	if page <= 0 {
+		page = 1
+	}
+
+	offset := (page - 1) * LIMIT
+
+	users, err := s.repo.SearchUsersGeneral(ctx, searchQuery, offset, 0)
+	if err != nil {
+		return nil, ErrDatabase
+	}
+
+	usersLength := len(users)
+
+	if usersLength == 0 {
+		users = []UserBasic{}
+	}
+	hasMore := usersLength > LIMIT
+	if hasMore {
+		users = users[:LIMIT]
+	}
+
+	return &UsersPaginationResponse{
+		Users:   users,
+		HasMore: hasMore,
+	}, nil
 }
 
 func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateRequest) (ValidationErrors, error) {
@@ -366,10 +530,9 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	}
 	if user.Gender != "" && !IsValidGender(user.Gender) {
 		errors["gender"] = "invalid gender format"
-	}else if (user.Gender != "" && (existingUser.Gender=="male" || existingUser.Gender=="female" ) && strings.ToLower(user.Gender) != existingUser.Gender) {
+	} else if user.Gender != "" && (existingUser.Gender == "male" || existingUser.Gender == "female") && strings.ToLower(user.Gender) != existingUser.Gender {
 		errors["gender"] = "you can not change your gender"
 	}
-
 
 	var dob time.Time
 	if user.DateOfBirth != "" {
@@ -388,8 +551,8 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	}
 
 	// Check DB for Uniqueness
-	lowerEmail:=strings.ToLower(user.Email)
-	if lowerEmail != "" &&  lowerEmail!= existingUser.Email {
+	lowerEmail := strings.ToLower(user.Email)
+	if lowerEmail != "" && lowerEmail != existingUser.Email {
 		exist, err := s.repo.EmailExists(ctx, lowerEmail)
 		if err != nil {
 			return nil, ErrDatabase
@@ -398,10 +561,10 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 			errors["email"] = "email already exists"
 		}
 	}
-	
+
 	prevNickname := strings.ToLower(derefString(existingUser.Nickname))
 
-	lowerNickname:=strings.ToLower(user.Nickname)
+	lowerNickname := strings.ToLower(user.Nickname)
 	if lowerNickname != "" && prevNickname != lowerNickname {
 		exist, err := s.repo.NicknameExists(ctx, lowerNickname)
 		if err != nil {
@@ -416,7 +579,6 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 		return errors, nil
 	}
 
-
 	// apply changes
 	if user.Email != "" {
 		existingUser.Email = lowerEmail
@@ -430,7 +592,7 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	if !dob.IsZero() {
 		existingUser.DateOfBirth = dob
 	}
-	
+
 	existingUser.Gender = strings.ToLower(user.Gender)
 	existingUser.Nickname = &lowerNickname
 	existingUser.AboutMe = user.AboutMe
@@ -473,125 +635,123 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	return nil, nil
 }
 
-func (s *Service) SearchFollowers(ctx context.Context, query string, profileId int, page int) (*SearchUsersResponse, error) {
-	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
-	if !ok {
-		return nil, ErrUnauthorized
-	}
+// func (s *Service) SearchFollowers(ctx context.Context, query string, profileId int, page int) (*UsersPaginationResponse, error) {
+// 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
+// 	if !ok {
+// 		return nil, ErrUnauthorized
+// 	}
 
-	isOwner := userId == profileId
+// 	isOwner := userId == profileId
 
-	isPublic, err := s.repo.IsPublic(ctx, profileId)
-	if err != nil {
-		return nil, ErrDatabase
-	}
+// 	isPublic, err := s.repo.IsPublic(ctx, profileId)
+// 	if err != nil {
+// 		return nil, ErrDatabase
+// 	}
 
-	UserFollowProfile, err := s.repo.IsFollowing(ctx, userId, profileId)
-	if err != nil {
-		return nil, ErrDatabase
-	}
-	
-	if !isOwner && !isPublic && !UserFollowProfile {
-		return nil, ErrUnauthorized
-	}
+// 	UserFollowsProfile, err := s.repo.IsFollowing(ctx, userId, profileId)
+// 	if err != nil {
+// 		return nil, ErrDatabase
+// 	}
 
-	searchQuery := strings.Fields(query)
-	queryLength:=len(searchQuery) 
-	
-	if queryLength==0 {
-		return nil,ErrInvalidSearchQuery
-	}
-	if queryLength>2 {
-		return nil,ErrUserNotFound
-	}
+// 	if !isOwner && !isPublic && !UserFollowsProfile {
+// 		return nil, ErrUnauthorized
+// 	}
 
-	if page<=0 {
-		page=1
-	}
+// 	searchQuery := strings.Fields(query)
+// 	queryLength := len(searchQuery)
 
-	offset:=(page-1)*LIMIT
+// 	if queryLength == 0 {
+// 		return nil, ErrInvalidSearchQuery
+// 	}
+// 	if queryLength > 2 {
+// 		return nil, ErrUserNotFound
+// 	}
 
-	followers,err:=s.repo.SearchFollowers(ctx,searchQuery,offset,profileId)
-	if err!=nil {
-		return nil,ErrDatabase
-	}
+// 	if page <= 0 {
+// 		page = 1
+// 	}
 
-	followersLength:= len(followers)
+// 	offset := (page - 1) * LIMIT
 
-	if followersLength==0 {
-		return nil,ErrUserNotFound
-	}
-	hasMore:= followersLength >LIMIT
-	if hasMore {
-		followers=followers[:LIMIT]
-	}
+// 	followers, err := s.repo.SearchFollowers(ctx, searchQuery, offset, profileId)
+// 	if err != nil {
+// 		return nil, ErrDatabase
+// 	}
 
-	return &SearchUsersResponse{
-		Users: followers,
-		HasMore: hasMore,
-	},nil
+// 	followersLength := len(followers)
 
-}
+// 	if followersLength == 0 {
+// 		return nil, ErrUserNotFound
+// 	}
+// 	hasMore := followersLength > LIMIT
+// 	if hasMore {
+// 		followers = followers[:LIMIT]
+// 	}
 
-func (s *Service) SearchFollowing(ctx context.Context, query string, profileId int, page int) (*SearchUsersResponse, error) {
-	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
-	if !ok {
-		return nil, ErrUnauthorized
-	}
+// 	return &UsersPaginationResponse{
+// 		Users:   followers,
+// 		HasMore: hasMore,
+// 	}, nil
+// }
 
-	isOwner := userId == profileId
+// func (s *Service) SearchFollowing(ctx context.Context, query string, profileId int, page int) (*UsersPaginationResponse, error) {
+// 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
+// 	if !ok {
+// 		return nil, ErrUnauthorized
+// 	}
 
-	isPublic, err := s.repo.IsPublic(ctx, profileId)
-	if err != nil {
-		return nil, ErrDatabase
-	}
+// 	isOwner := userId == profileId
 
-	UserFollowProfile, err := s.repo.IsFollowing(ctx, userId, profileId)
-	if err != nil {
-		return nil, ErrDatabase
-	}
-	
-	if !isOwner && !isPublic && !UserFollowProfile {
-		return nil, ErrUnauthorized
-	}
+// 	isPublic, err := s.repo.IsPublic(ctx, profileId)
+// 	if err != nil {
+// 		return nil, ErrDatabase
+// 	}
 
-	searchQuery := strings.Fields(query)
-	queryLength:=len(searchQuery) 
-	
-	if queryLength==0 {
-		return nil,ErrInvalidSearchQuery
-	}
-	if queryLength>2 {
-		return nil,ErrUserNotFound
-	}
+// 	UserFollowsProfile, err := s.repo.IsFollowing(ctx, userId, profileId)
+// 	if err != nil {
+// 		return nil, ErrDatabase
+// 	}
 
-	if page<=0 {
-		page=1
-	}
+// 	if !isOwner && !isPublic && !UserFollowsProfile {
+// 		return nil, ErrUnauthorized
+// 	}
 
-	offset:=(page-1)*LIMIT
+// 	searchQuery := strings.Fields(query)
+// 	queryLength := len(searchQuery)
 
-	followings,err:=s.repo.SearchFollowing(ctx,searchQuery,offset,profileId)
-	if err!=nil {
-		return nil,ErrDatabase
-	}
+// 	if queryLength == 0 {
+// 		return nil, ErrInvalidSearchQuery
+// 	}
+// 	if queryLength > 2 {
+// 		return nil, ErrUserNotFound
+// 	}
 
-	followingsLength:= len(followings)
+// 	if page <= 0 {
+// 		page = 1
+// 	}
 
-	if followingsLength==0 {
-		return nil,ErrUserNotFound
-	}
-	hasMore:= followingsLength >LIMIT
-	if hasMore {
-		followings=followings[:LIMIT]
-	}
+// 	offset := (page - 1) * LIMIT
 
-	return &SearchUsersResponse{
-		Users: followings,
-		HasMore: hasMore,
-	},nil
+// 	followings, err := s.repo.SearchFollowings(ctx, searchQuery, offset, profileId)
+// 	if err != nil {
+// 		return nil, ErrDatabase
+// 	}
 
-}
+// 	followingsLength := len(followings)
+
+// 	if followingsLength == 0 {
+// 		return nil, ErrUserNotFound
+// 	}
+// 	hasMore := followingsLength > LIMIT
+// 	if hasMore {
+// 		followings = followings[:LIMIT]
+// 	}
+
+// 	return &UsersPaginationResponse{
+// 		Users:   followings,
+// 		HasMore: hasMore,
+// 	}, nil
+// }
 
 func (s *Service) FollowUser(ctx context.Context, followingId int) (string, error) {
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
