@@ -5,19 +5,11 @@ import { notFound, redirect } from "next/navigation"
 
 export default async function GroupPage({ params }) {
     const { id } = await params
-    const groupId = Number(id);
-
-    if (!Number.isInteger(groupId) || groupId <= 0) {
-        notFound();
-    }
 
     const response = await getGroupDetails(id)
 
     if (response.status === 404) {
         notFound()
-    }
-    if (response.status === 403) {
-        redirect("/groups")
     }
 
     if (!response.ok) {

@@ -74,6 +74,10 @@ func (s *Service) ListGroups(ctx context.Context, search, page string, mine bool
 }
 
 func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error) {
+	group, err := s.repo.GetGroupByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
 	userID := userIDFromContext(ctx)
 	isMember, err := s.repo.IsMember(ctx, id, userID)
 	if err != nil {
@@ -82,7 +86,7 @@ func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error)
 	if !isMember {
 		return nil, fmt.Errorf("%w: only the group members can see the group", ErrForbidden)
 	}
-	return s.repo.GetGroupByID(ctx, id)
+	return group, nil
 }
 
 func (s *Service) requireMember(ctx context.Context, groupID int64) (*Group, error) {
