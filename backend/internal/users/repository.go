@@ -3,6 +3,7 @@ package users
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"log"
 )
 
@@ -62,10 +63,10 @@ func (r *UserRepository) GetUserById(ctx context.Context, id int) (*User, error)
 			first_name, 
 			last_name, 
 			date_of_birth, 
-			avatar_path, 
+			COALESCE("avatar_path",'') AS avatar_path, 
 			nickname, 
 			gender, 
-			about_me, 
+			COALESCE("about_me", '') AS about_me, 
 			is_public, 
 			created_at 
 		FROM users 
@@ -83,6 +84,65 @@ func (r *UserRepository) GetUserById(ctx context.Context, id int) (*User, error)
 		&user.AboutMe,
 		&user.IsPublic,
 		&user.CreatedAt,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	return &user, nil
+}
+
+func (r *UserRepository) GetBasicUserById(ctx context.Context, id int) (*UserBasic, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT 
+			id, 
+			first_name, 
+			last_name, 
+			COALESCE("avatar_path",'') AS avatar_path, 
+			nickname, 
+		FROM users 
+		WHERE id = ?`, id)
+	var user UserBasic
+	err := row.Scan(
+		&user.ID,
+		&user.FirstName,
+		&user.LastName,
+		&user.AvatarURL,
+		&user.Nickname,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	return &user, nil
+}
+
+func (r *UserRepository) ListUsers(ctx context.Context, id, offset int) (*UserBasic, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT 
+			id, 
+			first_name, 
+			last_name, 
+			COALESCE("avatar_path",'') AS avatar_path, 
+			nickname, 
+		FROM users 
+		ORDER BY id ASC
+		LIMIT ?
+		OFFSET ?
+		`,LIMIT,offset)
+	var user UserBasic
+	err := row.Scan(
+		&user.ID,
+		&user.FirstName,
+		&user.LastName,
+		&user.AvatarURL,
+		&user.Nickname,
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -155,7 +215,38 @@ func (r *UserRepository) NicknameExists(ctx context.Context, nickname string) (b
 
 // TODO: Query to update user profile (nickname, avatar, privacy, about_me)
 func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int, user *User) error {
-	// Implement the logic to update a user's profile in the database.
+	
+	const query = `
+		UPDATE users
+		SET
+			email = ?,
+			first_name = ?,
+			last_name = ?,
+			password_hash = ?,
+			date_of_birth = ?,
+			gender = ?,
+			nickname = ?,
+			about_me = ?,
+			is_public = ?,
+			avatar_path = ?
+		WHERE id = ?
+	`
+	_, err := r.db.ExecContext(ctx, query,
+		user.Email,
+		user.FirstName,
+		user.LastName,
+		user.PasswordHash,
+		user.DateOfBirth,
+		user.Gender,
+		user.Nickname,
+		user.AboutMe,
+		user.IsPublic,
+		user.AvatarURL,
+		userId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to update user profile: %w", err)
+	}
 	return nil
 }
 
@@ -243,7 +334,7 @@ func (r *UserRepository) DeleteFollowRequest(ctx context.Context, senderId, rece
 
 // CreateFollow uses Transactions to create the follow row and delete the request.
 // If one fail to execute the function will return an error and rollBack
-func (r *UserRepository) CreateFollow(ctx context.Context, followerId, followingId int) error {
+func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId, followingId int) error {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -264,6 +355,15 @@ func (r *UserRepository) CreateFollow(ctx context.Context, followerId, following
 	}
 
 	return tx.Commit()
+}
+
+func (r *UserRepository) CreateFollow(ctx context.Context, followerId, followingId int) error {
+	// Insert into follows
+	_, err := r.db.ExecContext(ctx, `INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`, followerId, followingId)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 func (r *UserRepository) DeleteFollow(ctx context.Context, followerId, followingId int) (bool, error) {
@@ -296,21 +396,37 @@ func (r *UserRepository) IsFollowing(ctx context.Context, followerId, followingI
 	return false, nil
 }
 
-func (r *UserRepository) GetFollowers(ctx context.Context, userId int) ([]*UserBasic, error) {
+func (r *UserRepository) IsPublic(ctx context.Context, userId int) (bool, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT is_public
+		FROM users
+		WHERE id = ?`, userId)
+	var isPublic bool
+	err := row.Scan(&isPublic)
+	if err != nil {
+		return false, err
+	}
+	return isPublic, nil
+}
+
+func (r *UserRepository) GetFollowers(ctx context.Context, userId,offset int) ([]*UserBasic, error) {
 	// Implement the logic to retrieve a user's followers from the database.
 	// Use r.db to execute the SQL query.
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
 		FROM users u
 		INNER JOIN follows f ON u.id = f.follower_id
-		WHERE f.following_id = ?`, userId)
+		WHERE f.following_id = ?
+		LIMIT ?
+		OFFSET ?
+		`, userId, LIMIT,offset)
 	if err != nil {
 		return nil, err
 	}
 
 	defer rows.Close()
 
-	followers :=make([]*UserBasic,0)
+	followers := make([]*UserBasic, 0)
 
 	for rows.Next() {
 		var user UserBasic
@@ -328,27 +444,30 @@ func (r *UserRepository) GetFollowers(ctx context.Context, userId int) ([]*UserB
 	}
 
 	if err := rows.Err(); err != nil {
-        return nil, err
-    }
+		return nil, err
+	}
 
 	return followers, nil
 }
 
-func (r *UserRepository) GetFollowing(ctx context.Context, userId int) ([]*UserBasic, error) {
+func (r *UserRepository) GetFollowing(ctx context.Context, userId, offset int) ([]*UserBasic, error) {
 	// Implement the logic to retrieve a user's following from the database.
 	// Use r.db to execute the SQL query.
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
 		FROM users u
 		INNER JOIN follows f ON u.id = f.following_id
-		WHERE f.follower_id = ?`, userId)
+		WHERE f.follower_id = ?
+		LIMIT ?
+		OFFSET ?
+		`, userId,LIMIT,offset)
 	if err != nil {
 		return nil, err
 	}
 
 	defer rows.Close()
 
-	following :=make([]*UserBasic,0)
+	following := make([]*UserBasic, 0)
 
 	for rows.Next() {
 		var user UserBasic
@@ -366,8 +485,270 @@ func (r *UserRepository) GetFollowing(ctx context.Context, userId int) ([]*UserB
 	}
 
 	if err := rows.Err(); err != nil {
-        return nil, err
-    }
+		return nil, err
+	}
 
 	return following, nil
+}
+
+func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, offset int,general bool,follow int,userId int) ([]UserBasic, error) {
+	selectPart := ``
+	if general{
+		selectPart = `
+		SELECT 
+			id, 
+			first_name, 
+			last_name, 
+			COALESCE("avatar_path",'') AS avatar_path, 
+			COALESCE(nickname,'') 
+		FROM users 
+		`
+	}else{
+		userColomn:=""
+		whereColomn:=""
+		if follow==1{
+			//followers
+			userColomn="f.follower_id"
+			whereColomn="f.following_id"
+		}else{
+			//following
+			userColomn="f.following_id"
+			whereColomn="f.follower_id"
+		}
+		
+		selectPart = `
+			SELECT 
+				u.id, 
+				u.first_name, 
+				u.last_name, 
+				u.avatar_path, 
+				u.nickname
+			FROM users u
+			INNER JOIN follows f ON u.id = `+userColomn+`
+			WHERE `+whereColomn+` = ?
+			LIMIT ?
+			OFFSET ?
+		`
+	}
+
+	
+	
+
+	condition1:=`
+		WHERE 
+			nickname LIKE LOWER(?) 
+			OR
+			LOWER(first_name) LIKE LOWER(?) 
+			OR
+			LOWER(last_name) LIKE LOWER(?)
+	`
+
+	condition2:=`
+		WHERE 
+			nickname LIKE LOWER(?) 
+			OR 
+			nickname LIKE LOWER(?)
+			OR (
+				LOWER(first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(last_name) LIKE LOWER(?)
+				)
+			OR (
+				LOWER(first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(last_name) LIKE LOWER(?)
+				)
+	`
+
+	ordering1:=`
+		ORDER BY 
+		CASE 
+			WHEN nickname=LOWER(?) THEN 1
+			WHEN LOWER(first_name)=LOWER(?) THEN 2
+			WHEN LOWER(last_name)=LOWER(?) THEN 3
+			WHEN nickname LIKE LOWER(?) THEN 4
+			WHEN LOWER(first_name) LIKE LOWER(?) THEN 4
+			WHEN LOWER(last_name) LIKE LOWER(?) THEN 4
+			ELSE 5
+		END,
+		id ASC
+		LIMIT ? OFFSET ?
+	`
+
+	ordering2:=`
+		ORDER BY 
+		CASE 
+			WHEN LOWER(first_name)=LOWER(?) AND LOWER(last_name)=LOWER(?) THEN 1
+			WHEN LOWER(last_name)=LOWER(?) AND LOWER(first_name)=LOWER(?)  THEN 1
+
+			WHEN LOWER(first_name)=LOWER(?) AND LOWER(last_name) LIKE LOWER(?) THEN 2
+			WHEN LOWER(first_name)=LOWER(?) AND LOWER(last_name) LIKE LOWER(?) THEN 2
+
+			WHEN LOWER(last_name)=LOWER(?) AND LOWER(first_name) LIKE LOWER(?)  THEN 2
+			WHEN LOWER(last_name)=LOWER(?) AND LOWER(first_name) LIKE LOWER(?)  THEN 2
+
+			WHEN nickname=LOWER(?) THEN 3
+			WHEN nickname=LOWER(?) THEN 3
+
+			
+			WHEN (
+				LOWER(first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(last_name) LIKE LOWER(?)
+				) THEN 4
+			WHEN (
+				LOWER(first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(last_name) LIKE LOWER(?)
+				) THEN 4
+
+			WHEN LOWER(nickname) LIKE LOWER(?) THEN 5
+			WHEN LOWER(nickname) LIKE LOWER(?) THEN 5
+			ELSE 6
+		END,
+		id ASC
+		LIMIT ? OFFSET ?
+	`
+	query:=""
+	pattern1:=""
+	pattern2:=""
+	exact1:=""
+	exact2:=""
+	var rows *sql.Rows
+	var err error
+	switch len(searchQuery){
+		case 1:
+			query=selectPart+condition1+ordering1
+			pattern1=searchQuery[0]+ "%"
+			exact1=searchQuery[0]
+
+			rows, err = r.db.QueryContext(
+				ctx, 
+				query, 
+				pattern1, //nickname condition
+				pattern1, //first_name condition
+				pattern1, //last_name condition
+				exact1,   //exact nickname order
+				exact1,   //exact first_name order
+				exact1,   //exact last_name order
+				pattern1, //like nickname order
+				pattern1, //first_name like
+				pattern1, //Like last_name
+				LIMIT+1, 
+				offset,
+			)
+			if err != nil {
+				return nil, fmt.Errorf("failed to query users: %w", err)
+			}
+
+		case 2:
+			query=selectPart+condition2+ordering2
+			pattern1=searchQuery[0]+ "%"
+			pattern2=searchQuery[1]+ "%"
+			exact1=searchQuery[0]
+			exact2=searchQuery[1]
+
+			rows, err = r.db.QueryContext(
+				ctx, 
+				query, 
+				//nickname
+				pattern1, //nickname condition
+				pattern2, //nickname condition
+				//name combination
+				pattern1, //first_name condition
+				pattern2, //last_name condition
+				pattern2, //first_name condition
+				pattern1, //last_name condition
+
+				//ordering by
+				//1
+				exact1, //exact first_name order
+				exact2, //exact last_name order
+
+				exact1, //exact last_name order
+				exact2, //exact first_name order
+
+				//2
+				exact1, //exact first_name order
+				pattern2,//like last_name
+				exact2, //exact first_name order
+				pattern1,//like last_name
+
+				exact1, //exact last_name order
+				pattern2,//like first_name
+				exact2, //exact last_name order
+				pattern1,//like first_name
+
+
+				//3
+				exact1, //exact nickname order
+				exact2, //exact nickname order
+				
+				//4
+				pattern1,//like first_name
+				pattern2,//like last_name
+
+				pattern2,//like first_name
+				pattern1,//like last_name
+
+				//5
+				pattern1,//like nickname
+				pattern2,//like nickname
+
+				LIMIT+1, 
+				offset,
+			)
+			if err != nil {
+				return nil, fmt.Errorf("failed to query users: %w", err)
+			}
+		}
+		
+		defer rows.Close()
+	// 3. Execute query with multiple rows expected
+	// rows, err := r.db.QueryContext(ctx, query, nicknamePattern, namePattern1, namePattern2, namePattern2, namePattern1,  limit, offset)
+	// if err != nil {
+	// 	return nil, fmt.Errorf("failed to query users: %w", err)
+	// }
+	// defer rows.Close()
+
+	users:=make([]UserBasic, 0)
+
+	// 4. Iterate through result rows
+	for rows.Next() {
+		var user UserBasic
+		err := rows.Scan(
+			&user.ID,
+			&user.FirstName,
+			&user.LastName,
+			&user.AvatarURL,
+			&user.Nickname,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan user row: %w", err)
+		}
+		users = append(users, user)
+	}
+
+	// 5. Check for any iteration error
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error during row iteration: %w", err)
+	}
+
+	return users, nil
+}
+
+func (r *UserRepository) SearchUsersGeneral(ctx context.Context,searchQuery []string, offset int,userId int) ([]UserBasic, error) {
+	return r.SearchUsers(ctx, searchQuery, offset, true, 0, userId)
+}
+
+func (r *UserRepository) SearchFollowers(ctx context.Context,searchQuery []string, offset,userId int) ([]UserBasic, error) {
+	// Implement the logic to retrieve a user's followers from the database.
+	// Use r.db to execute the SQL query.
+	return r.SearchUsers(ctx, searchQuery, offset, false, 1, userId)
+}
+
+func (r *UserRepository) SearchFollowing(ctx context.Context,searchQuery []string, offset,userId  int) ([]UserBasic, error) {
+	// Implement the logic to retrieve a user's following from the database.
+	// Use r.db to execute the SQL query.
+	return r.SearchUsers(ctx, searchQuery, offset, false, 2, userId)
 }

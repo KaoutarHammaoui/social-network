@@ -57,10 +57,6 @@ func (s *Service) ListMyInvitations(ctx context.Context) ([]Invitation, error) {
 	return s.repo.ListInvitationsForUser(ctx, userIDFromContext(ctx))
 }
 
-func (s *Service) ListMyGroups(ctx context.Context) ([]Group, error) {
-	return s.repo.ListMyGroups(ctx, userIDFromContext(ctx))
-}
-
 func (s *Service) AcceptInvitation(ctx context.Context, invitationID int64) error {
 	inv, err := s.repo.GetInvitationByID(ctx, invitationID)
 	if err != nil {
@@ -75,10 +71,20 @@ func (s *Service) AcceptInvitation(ctx context.Context, invitationID int64) erro
 		return fmt.Errorf("%w: invitation already handled", ErrInvalidInput)
 	}
 
-	if err := s.repo.UpdateInvitationStatus(ctx, invitationID, statusAccepted); err != nil {
+	tx, err := s.repo.db.BeginTx(ctx, nil)
+	if err != nil {
 		return err
 	}
-	return s.repo.AddMember(ctx, &Member{GroupID: inv.GroupID, UserID: userID})
+	defer tx.Rollback()
+
+	if err := s.repo.UpdateInvitationStatus(ctx, tx, invitationID, statusAccepted); err != nil {
+		return err
+	}
+	if err := s.repo.AddMember(ctx, tx, &Member{GroupID: inv.GroupID, UserID: userID}); err != nil {
+		return err
+	}
+
+	return tx.Commit()
 }
 
 func (s *Service) RefuseInvitation(ctx context.Context, invitationID int64) error {
@@ -94,7 +100,7 @@ func (s *Service) RefuseInvitation(ctx context.Context, invitationID int64) erro
 		return fmt.Errorf("%w: invitation already handled", ErrInvalidInput)
 	}
 
-	return s.repo.UpdateInvitationStatus(ctx, invitationID, statusRefused)
+	return s.repo.UpdateInvitationStatus(ctx, nil, invitationID, statusRefused)
 }
 
 func (s *Service) RequestToJoin(ctx context.Context, groupID int64) error {
@@ -156,10 +162,20 @@ func (s *Service) AcceptJoinRequest(ctx context.Context, groupID, requestID int6
 		return fmt.Errorf("%w: join request already handled", ErrInvalidInput)
 	}
 
-	if err := s.repo.UpdateJoinRequestStatus(ctx, requestID, statusAccepted); err != nil {
+	tx, err := s.repo.db.BeginTx(ctx, nil)
+	if err != nil {
 		return err
 	}
-	return s.repo.AddMember(ctx, &Member{GroupID: groupID, UserID: req.UserID})
+	defer tx.Rollback()
+
+	if err := s.repo.UpdateJoinRequestStatus(ctx, tx, requestID, statusAccepted); err != nil {
+		return err
+	}
+	if err := s.repo.AddMember(ctx, tx, &Member{GroupID: groupID, UserID: req.UserID}); err != nil {
+		return err
+	}
+
+	return tx.Commit()
 }
 
 func (s *Service) RefuseJoinRequest(ctx context.Context, groupID, requestID int64) error {
@@ -178,17 +194,36 @@ func (s *Service) RefuseJoinRequest(ctx context.Context, groupID, requestID int6
 		return fmt.Errorf("%w: join request already handled", ErrInvalidInput)
 	}
 
-	return s.repo.UpdateJoinRequestStatus(ctx, requestID, statusRefused)
+	return s.repo.UpdateJoinRequestStatus(ctx, nil, requestID, statusRefused)
 }
 
-func (s *Service) ListMembers(ctx context.Context, groupID int64) ([]Member, error) {
+func (s *Service) ListMembers(ctx context.Context, groupID int64, search, page string) ([]MemberResponse, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}
-	return s.repo.ListMembersForGroup(ctx, groupID)
+
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.ListMembersForGroup(ctx, groupID, search, limit, offset)
 }
 
-func (s *Service) GetMember(ctx context.Context, groupID, userID int64) (*Member, error) {
+func (s *Service) ListNonMembers(ctx context.Context, groupID int64, search, page string) ([]MemberResponse, error) {
+	if _, err := s.requireMember(ctx, groupID); err != nil {
+		return nil, err
+	}
+
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.ListNonMembers(ctx, groupID, search, limit, offset)
+}
+
+func (s *Service) GetMember(ctx context.Context, groupID, userID int64) (*MemberResponse, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}

@@ -47,27 +47,46 @@ func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) 
 		CreatedAt:   time.Now().Unix(),
 	}
 
-	err = s.repo.CreateGroup(ctx, group)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := s.repo.AddMember(ctx, &Member{GroupID: group.ID, UserID: group.CreatorID}); err != nil {
+	if err := s.repo.CreateGroup(ctx, group); err != nil {
 		return nil, err
 	}
 
 	return group, nil
 }
 
-func (s *Service) ListGroups(ctx context.Context, search string) ([]Group, error) {
-	if search == "" {
-		return s.repo.ListGroups(ctx)
+func (s *Service) ListGroups(ctx context.Context, search, page string, mine bool) ([]Group, error) {
+	userID := userIDFromContext(ctx)
+
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
 	}
-	return s.repo.SearchGroups(ctx, search)
+
+	if mine {
+		return s.repo.ListMyGroups(ctx, userID, limit, offset)
+	}
+
+	if search == "" {
+		return s.repo.ListGroups(ctx, userID, limit, offset)
+	}
+
+	return s.repo.SearchGroups(ctx, search, userID, limit, offset)
 }
 
 func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error) {
-	return s.repo.GetGroupByID(ctx, id)
+	group, err := s.repo.GetGroupByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	userID := userIDFromContext(ctx)
+	isMember, err := s.repo.IsMember(ctx, id, userID)
+	if err != nil {
+		return nil, err
+	}
+	if !isMember {
+		return nil, fmt.Errorf("%w: only the group members can see the group", ErrForbidden)
+	}
+	return group, nil
 }
 
 func (s *Service) requireMember(ctx context.Context, groupID int64) (*Group, error) {

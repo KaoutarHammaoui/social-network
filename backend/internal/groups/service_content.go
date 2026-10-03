@@ -35,23 +35,23 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 		return nil, err
 	}
 
+	if !IsValidTitle(req.Title) {
+		return nil, fmt.Errorf("%w: title", ErrInvalidInput)
+	}
+
+	if strings.TrimSpace(req.Content) == "" && req.Image == nil {
+		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
+	}
+
 	imagePath, err := saveUpload(ctx, req.Image, req.ImageHeader)
 	if err != nil {
 		return nil, err
 	}
 
-	if !IsValidTitle(req.Title) {
-		return nil,fmt.Errorf("%w: title", ErrInvalidInput)
-	}
-
-	if strings.TrimSpace(req.Content) == "" && imagePath == "" {
-		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
-	}
-
 	post := &GroupPost{
 		GroupID:   groupID,
 		AuthorID:  userIDFromContext(ctx),
-		Title: req.Title,
+		Title:     req.Title,
 		Content:   req.Content,
 		ImagePath: imagePath,
 		CreatedAt: time.Now().Unix(),
@@ -65,11 +65,17 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 	return post, nil
 }
 
-func (s *Service) ListGroupPosts(ctx context.Context, groupID int64) ([]GroupPost, error) {
+func (s *Service) ListGroupPosts(ctx context.Context, groupID int64, page string) ([]GroupPost, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}
-	return s.repo.ListGroupPosts(ctx, groupID)
+
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.ListGroupPosts(ctx, groupID, limit, offset)
 }
 
 func (s *Service) GetGroupPost(ctx context.Context, groupID, postID int64) (*GroupPost, error) {
@@ -89,13 +95,13 @@ func (s *Service) CreateComment(ctx context.Context, groupID, postID int64, req 
 		return nil, err
 	}
 
+	if strings.TrimSpace(req.Content) == "" && req.Image == nil {
+		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
+	}
+
 	imagePath, err := saveUpload(ctx, req.Image, req.ImageHeader)
 	if err != nil {
 		return nil, err
-	}
-
-	if strings.TrimSpace(req.Content) == "" && imagePath == "" {
-		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
 	}
 
 	comment := &Comment{
@@ -114,7 +120,7 @@ func (s *Service) CreateComment(ctx context.Context, groupID, postID int64, req 
 	return comment, nil
 }
 
-func (s *Service) ListComments(ctx context.Context, groupID, postID int64) ([]Comment, error) {
+func (s *Service) ListComments(ctx context.Context, groupID, postID int64, page string) ([]Comment, error) {
 	if _, err := s.requireMember(ctx, groupID); err != nil {
 		return nil, err
 	}
@@ -123,5 +129,10 @@ func (s *Service) ListComments(ctx context.Context, groupID, postID int64) ([]Co
 		return nil, err
 	}
 
-	return s.repo.ListCommentsForPost(ctx, postID)
+	limit, offset, err := parsePagination(page)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.ListCommentsForPost(ctx, postID, limit, offset)
 }

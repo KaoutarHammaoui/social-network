@@ -77,6 +77,7 @@ func IsValidNickname(nickname string) bool {
 	return false
 }
 
+//A valid password must have a lowercase uppercase and a digit
 func IsValidPassword(password string) bool {
 	if !passwordRegex.MatchString(password) {
 		return false
@@ -97,6 +98,7 @@ func IsValidPassword(password string) bool {
 	return hasUpper && hasLower && hasDigit
 }
 
+//Checks whether the gender is female or male
 func IsValidGender(gender string) bool {
 	switch gender {
 	case "male", "female":
@@ -106,6 +108,7 @@ func IsValidGender(gender string) bool {
 	}
 }
 
+//IsValidAge Checks whether the age is more than 13 years old
 func IsValidAge(dob time.Time) bool {
 	if dob.After(time.Now()) {
 		return false
@@ -119,6 +122,9 @@ func IsValidAboutMe(aboutMe string) bool {
 }
 
 // Errors
+
+//ErrorNormalizer takes an error and based on it's name 
+//returns an http status and the error message
 func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 
 	switch err {
@@ -141,6 +147,10 @@ func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 
 	case ErrUserNotFollowed:
 		httpStatus = http.StatusNotFound
+	
+		//Bad Request
+	case ErrInvalidSearchQuery:
+		httpStatus=http.StatusBadRequest
 
 		//Conflict
 	case ErrAlreadyFollowing:
@@ -162,7 +172,6 @@ func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 
 	default:
 		httpStatus = http.StatusInternalServerError
-
 	}
 
 	errMsg = err.Error()
@@ -170,6 +179,8 @@ func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 	return httpStatus, errMsg
 }
 
+//derefString Extract the value of the pointer to a string
+//if the pointer is nil it returns an empty string "".
 func derefString(s *string) string {
     if s == nil {
         return ""

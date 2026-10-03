@@ -42,29 +42,44 @@ func (r *Repository) CreateEvent(ctx context.Context, event *Event) error {
 	return nil
 }
 
-func (r *Repository) ListEventsForGroup(ctx context.Context, groupID int64) ([]Event, error) {
-	query := `SELECT id, group_id, creator_id, title, description, event_datetime, created_at
-			FROM events
-			WHERE group_id = ?
-			ORDER BY event_datetime ASC`
+const eventCounts = `,
+			(SELECT COUNT(*) FROM event_responses r WHERE r.event_id = e.id AND r.response = 'going') AS going_count,
+			(SELECT COUNT(*) FROM event_responses r WHERE r.event_id = e.id AND r.response = 'not_going') AS not_going_count`
 
-	rows, err := r.db.QueryContext(ctx, query, groupID)
+func (r *Repository) ListEventsForGroup(ctx context.Context, groupID, userID int64, limit, offset int) ([]Event, error) {
+	query := `SELECT e.id, e.group_id, e.creator_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				e.title, e.description, e.event_datetime, e.created_at` + eventCounts + `,
+				COALESCE((SELECT response FROM event_responses WHERE event_id = e.id AND user_id = ?), '')
+			FROM events e
+			JOIN users u ON u.id = e.creator_id
+			WHERE e.group_id = ?
+			ORDER BY e.event_datetime DESC
+			LIMIT ? OFFSET ?`
+
+	rows, err := r.db.QueryContext(ctx, query, userID, groupID, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list events: %w", err)
 	}
 	defer rows.Close()
 
-	var events []Event
+	events := make([]Event, 0)
 	for rows.Next() {
 		var event Event
 		if err := rows.Scan(
 			&event.ID,
 			&event.GroupID,
 			&event.CreatorID,
+			&event.FirstName,
+			&event.LastName,
+			&event.Username,
+			&event.AvatarPath,
 			&event.Title,
 			&event.Description,
 			&event.EventAt,
 			&event.CreatedAt,
+			&event.GoingCount,
+			&event.NotGoingCount,
+			&event.MyResponse,
 		); err != nil {
 			return nil, fmt.Errorf("groups: scan event: %w", err)
 		}
@@ -76,20 +91,30 @@ func (r *Repository) ListEventsForGroup(ctx context.Context, groupID int64) ([]E
 	return events, nil
 }
 
-func (r *Repository) GetEventByID(ctx context.Context, groupID, eventID int64) (*Event, error) {
-	query := `SELECT id, group_id, creator_id, title, description, event_datetime, created_at
-			FROM events
-			WHERE group_id = ? AND id = ?`
+func (r *Repository) GetEventByID(ctx context.Context, groupID, eventID, userID int64) (*Event, error) {
+	query := `SELECT e.id, e.group_id, e.creator_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				e.title, e.description, e.event_datetime, e.created_at` + eventCounts + `,
+				COALESCE((SELECT response FROM event_responses WHERE event_id = e.id AND user_id = ?), '')
+			FROM events e
+			JOIN users u ON u.id = e.creator_id
+			WHERE e.group_id = ? AND e.id = ?`
 
 	var event Event
-	err := r.db.QueryRowContext(ctx, query, groupID, eventID).Scan(
+	err := r.db.QueryRowContext(ctx, query, userID, groupID, eventID).Scan(
 		&event.ID,
 		&event.GroupID,
 		&event.CreatorID,
+		&event.FirstName,
+		&event.LastName,
+		&event.Username,
+		&event.AvatarPath,
 		&event.Title,
 		&event.Description,
 		&event.EventAt,
 		&event.CreatedAt,
+		&event.GoingCount,
+		&event.NotGoingCount,
+		&event.MyResponse,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("%w: event not found", ErrNotFound)

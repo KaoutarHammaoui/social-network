@@ -14,7 +14,7 @@ type User struct {
 	LastName    string    `json:"last_name"`
 	DateOfBirth time.Time `json:"date_of_birth"`
 
-	AvatarURL string    `json:"avatar_url"`
+	AvatarURL string    `json:"avatar"`
 	Nickname  *string    `json:"nickname"`//
 	Gender    string    `json:"gender"`
 	AboutMe   string    `json:"about_me"`
@@ -100,4 +100,9 @@ type ProfileResponse struct {
 	Email  string `json:"email"`
 
 	Relation Relationship `json:"relation"`
+}
+
+type SearchUsersResponse struct{
+	Users []UserBasic
+	HasMore bool
 }
