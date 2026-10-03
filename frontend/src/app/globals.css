@@ -908,9 +908,9 @@ main {
 
 .comments-popover {
   position: absolute;
-  top: 0;
-  left: calc(100% + 12px);
-  width: 320px;
+  top: -210;
+  left: calc(100% + 30px);
+  width: 400px;
   max-height: 400px;
   background-color: #16181f;
   border: 1px solid #2a2d3a;
@@ -926,7 +926,13 @@ main {
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
 }
-
+/* Garder le popover visible quand la checkbox est cochée */
+.toggle-comments-checkbox:checked ~ .comments-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+}
 .comments-popover::after {
   content: "";
   position: absolute;
@@ -939,7 +945,59 @@ main {
   border-bottom: 1px solid #2a2d3a;
   transform: rotate(45deg);
 }
+/* ==========================================================================
+   ENRICHISSEMENT SECTION COMMENTAIRES (IMAGE & BOUTON '+')
+   ========================================================================== */
 
+/* Image intégrée dans un commentaire */
+.comment-image-wrapper {
+  margin-top: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+  max-height: 180px;
+  width: 100%;
+  border: 1px solid #2a2e3d;
+  background-color: #12141a;
+}
+
+.comment-image {
+  width: 100%;
+  height: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Bouton d'ajout d'image (+ / trombone) dans le champ de saisie */
+.comment-attach-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  cursor: pointer;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
+.comment-attach-btn:hover {
+  color: #A89723;
+  background-color: rgba(168, 151, 35, 0.15);
+  transform: scale(1.08);
+}
+
+.comment-attach-btn:active {
+  transform: scale(0.95);
+}
+
+/* Ajustement du champ de texte pour faire de la place aux boutons */
+.comment-input-box {
+  gap: 6px;
+  padding: 4px 6px 4px 8px;
+}
 .actions-right:focus-within .comments-popover {
   opacity: 1;
   visibility: visible;

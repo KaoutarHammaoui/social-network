@@ -10,7 +10,15 @@ export async function InsertPost(data){
         body: data
     })
     let result = await res.json()
-    console.log(result)
     return result
  
+}
+export async function InsertCommentByPost(data){
+    let url = `/api/comments`
+    let res = await apiFetch(url, {
+            method: "POST", 
+            body: data
+    })
+    
+    return await res.json()
 }

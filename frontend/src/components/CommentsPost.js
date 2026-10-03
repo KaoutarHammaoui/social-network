@@ -1,50 +1,49 @@
 "use client";
 
+import { InsertCommentByPost } from "@/lib/api/client/posts";
 import { FetchCommentsPost } from "@/lib/api/server/posts";
 import UpdateDate from "@/lib/utils/formatDate";
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "./AuthProvider";
 
-export default function CommentsPost({idPost}) {
-    const limit = 2
-    let [comments, setComments] = useState([])
-    let [loading, setLoading] = useState(false)
-    let [end, setEnd] = useState(false)
-    let [cursorId, setCursorId] = useState(0)
-    let [cursorCreatedAt, setCursorCreatedAt] = useState("")
-    var refSen = useRef(null)
+export default function CommentsPost({ idPost }) {
+  const { user, l, logout } = useAuth();
 
-    async function LoadingCommentsPost(){
-        if (loading) {
-          return
-        }
-        setLoading(true)
-        let c = await FetchCommentsPost(limit, cursorCreatedAt, cursorId, idPost)
-        if (c.error) {
-          setEnd(true)
-          setLoading(false);
+  const limit = 2;
+  let [comments, setComments] = useState([]);
+  let [loading, setLoading] = useState(false);
+  let [end, setEnd] = useState(false);
+  let [cursorId, setCursorId] = useState(0);
+  let [cursorCreatedAt, setCursorCreatedAt] = useState("");
+  var refSen = useRef(null);
+  const [error, setError] = useState("")
+  const [image, setImage] = useState(null)
+  const [content, setContent] = useState("")
 
-          return
-        }
-        if (!c || c.error) {
-    setEnd(true);
-    setLoading(false);
-    return;
-  }
-
-  // Aucun commentaire supplémentaire
-  if (c.length === 0) {
-    setEnd(true);
-    setLoading(false);
-    return;
-  }
-        setComments((prev)=>[...prev, ...c])
-       setCursorId(c[c.length - 1].id)
-       setCursorCreatedAt(c[c.length - 1].createdAt)
-       setLoading(false)
-
+  async function LoadingCommentsPost() {
+    if (loading) {
+      return;
+    }
+    setLoading(true);
+    let c = await FetchCommentsPost(limit, cursorCreatedAt, cursorId, idPost);
+    if (!c || c.error) {
+      setEnd(true);
+      setLoading(false);
+      return;
     }
 
-   useEffect(() => {
+    if (c.length === 0) {
+      setEnd(true);
+      setLoading(false);
+      return;
+    }
+    setComments((prev) => [...prev, ...c]);
+    setCursorId(c[c.length - 1].id);
+    setCursorCreatedAt(c[c.length - 1].createdAt);
+    setLoading(false);
+  }
+
+  useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && !loading && !end) {
         LoadingCommentsPost();
@@ -59,7 +58,31 @@ export default function CommentsPost({idPost}) {
       observer.disconnect();
     };
   }, [loading, end, cursorId, cursorCreatedAt]);
-    
+
+  const InsertComment = async (data) => {
+    let res = await InsertCommentByPost(data)
+    if (res.error) {
+      setError(res.error)
+      return
+    }
+    setContent(""); setImage(null)
+  }
+  const CreateComment = () => {
+    if (content.length == "" || content.length > 100) {
+      setError("Content Invalid : required && <100")
+      return
+    }
+    let data = new FormData()
+    data.append("content", content)
+
+   if (image) {
+            data.append("myImage", image)
+    }
+
+    data.append("postId", idPost)
+    InsertComment(data)
+  }
+
   return (
     <div className="comments-popover">
       <div className="comments-popover-header">
@@ -67,38 +90,59 @@ export default function CommentsPost({idPost}) {
       </div>
 
       <div className="comments-popover-body">
-          {
-            comments.map((comment, index)=>{
-              let time = UpdateDate(comment.createdAt)
-              const avatar = comment.avatar
-              ? `http://localhost:8080${comment.avatar.replaceAll("\\", "/")}`
-              : "/default-avatar.png";  
-                return ( <div className="comment-item" key={index}>
-                  
-                    <img src={avatar} alt="Avatar" className="comment-avatar" />
-                    <div className="comment-bubble">
-                      <div className="comment-meta">
-                        <span className="comment-author">{comment.nickName ? comment.nickName : comment.firstName + comment.lastName}</span>
-                        <span className="comment-time">{time}</span>
-                      </div>
-                      <p className="comment-text">{comment.content}</p>
-                    </div>
-                  </div>)
-            })
-          }
-          <div ref={refSen}></div>
+        {comments.map((comment, index) => {
+          let time = UpdateDate(comment.createdAt);
+          const avatar = comment.avatar
+            ? `http://localhost:8080${comment.avatar.replaceAll("\\", "/")}`
+            : "/default-avatar.png";
 
+          const commentImg = comment.image
+            ? `http://localhost:8080${comment.image.replaceAll("\\", "/")}`
+            : null;
+
+          return (
+            <div className="comment-item" key={index}>
+              <img src={avatar} alt="Avatar" className="comment-avatar" />
+              <div className="comment-bubble">
+                <div className="comment-meta">
+                  <span className="comment-author">
+                    {comment.nickName
+                      ? comment.nickName
+                      : comment.firstName + " " + comment.lastName}
+                  </span>
+                  <span className="comment-time">{time}</span>
+                </div>
+                <p className="comment-text">{comment.content}</p>
+                {commentImg && (
+                  <div className="comment-image-wrapper">
+                    <img src={commentImg} alt="Pièce jointe" className="comment-image" />
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        <div ref={refSen}></div>
       </div>
 
       <div className="comments-popover-footer">
-        <img src="/default-avatar.png" alt="Avatar" className="comment-avatar-small" />
+        {user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
+        }
         <div className="comment-input-box">
-          <input
-            type="text"
-            className="comment-input"
-            placeholder="Écrire un commentaire..."
-          />
-          <button type="button" className="comment-send-btn">
+
+          <label htmlFor={`comment-file-${idPost}`} className="comment-attach-btn" title="Ajouter une image">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </label>
+          <input type="file" className="file-input-hidden" onChange={(e) => setImage(e.target.files[0])} id={`comment-file-${idPost}`} />
+
+          <input type="text" className="comment-input" placeholder="Comment..." onChange={(e) => setContent(e.target.value)} />
+
+          <button type="button" className="comment-send-btn"
+            onClick={CreateComment}
+          >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="22" y1="2" x2="11" y2="13" />
               <polygon points="22 2 15 22 11 13 2 9 22 2" />
@@ -106,7 +150,6 @@ export default function CommentsPost({idPost}) {
           </button>
         </div>
       </div>
-
     </div>
   );
-}
+} 
