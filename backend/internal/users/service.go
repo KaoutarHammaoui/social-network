@@ -184,6 +184,25 @@ func (s *Service) GetAuthenticatedUser(ctx context.Context) (*User, error) {
 	return user, nil
 }
 
+func (s *Service) IsFollowing(ctx context.Context, followerID, followingID int) (bool, error) {
+	isFollowing, err := s.repo.IsFollowing(ctx, followerID, followingID)
+	if err != nil {
+		return false, ErrDatabase
+	}
+	return isFollowing, nil
+}
+
+func (s *Service) IsPublicProfile(ctx context.Context, userID int) (bool, error) {
+	user, err := s.repo.GetUserById(ctx, userID)
+	if err != nil {
+		return false, ErrDatabase
+	}
+	if user == nil {
+		return false, ErrUserNotFound
+	}
+	return user.IsPublic, nil
+}
+
 func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileResponse, error) {
 	// get userID from context
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
