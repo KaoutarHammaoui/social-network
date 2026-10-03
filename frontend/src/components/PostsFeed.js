@@ -4,10 +4,10 @@ import FetchPostsFeed, { FetchCountCommentsByPost } from "@/lib/api/server/posts
 import { useEffect, useRef, useState } from "react";
 import CommentsPost from "./CommentsPost";
 import UpdateDate from "@/lib/utils/formatDate";
+import CreatePostFeed from "./CreatePostFeed";
 
 export default function PostsFeed() {
-  const date = new Date();
-  const limit = 5;
+  const limit = 2;
   const refSen = useRef(null);
 
   const [posts, setPosts] = useState([]);
@@ -35,19 +35,19 @@ export default function PostsFeed() {
       return;
     }
     const postsUpdt = await Promise.all(
-        p.map(async (post) => {
-          const countComments = await FetchCountCommentsByPost(post.id);
+      p.map(async (post) => {
+        const countComments = await FetchCountCommentsByPost(post.id);
 
-          return {
-            ...post,
-            count: countComments.count,
-          };
-        })
-      );
+        return {
+          ...post,
+          count: countComments.count,
+        };
+      })
+    );
     setPosts((oldPosts) => [...oldPosts, ...postsUpdt]);
     setCursorId(postsUpdt[postsUpdt.length - 1].id);
     setCursorCreatedAt(postsUpdt[postsUpdt.length - 1].createdAt);
-    
+
     setLoading(false);
   }
 
@@ -61,139 +61,147 @@ export default function PostsFeed() {
     if (refSen.current) {
       observer.observe(refSen.current);
     }
-
     return () => {
       observer.disconnect();
     };
   }, [loading, end, cursorId, cursorCreatedAt]);
 
   return (
-    <div className="posts-container">
-      {posts.map((post, index) => {
-        let time = UpdateDate(post.createdAt)
-        const avatar = post.avatar
-          ? `http://localhost:8080${post.avatar.replaceAll("\\", "/")}`
-          : "/default-avatar.png";
+    <>
+      <div className="posts-container">
+        <CreatePostFeed />
+        {(loading && posts.length != 0) && (
+          <p>Loading Posts ...</p>
+        )}
+        {
+          (!loading && posts.length === 0) && (
 
-        const image = post.image
-          ? `http://localhost:8080${post.image.replaceAll("\\", "/")}`
-          : null;
-
-        const MAX_LIMIT = 100;
-        const isLongContent = post.content && post.content.length > MAX_LIMIT;
-        const isExpanded = checkDetailsPost[index] || false;
-
-        const displayedContent =
-          isLongContent && !isExpanded
-            ? `${post.content.slice(0, MAX_LIMIT)}...`
-            : post.content;
-
-
-        return (
-          <article className="post-card" key={post.id}>
-            <header className="post-header">
-              <div className="author-info">
-                <div className="avatar-wrapper">
-                  <img src={avatar} alt="Avatar" className="avatar" />
-                  <span className="online-badge"></span>
-                </div>
-                <div className="author-details">
-                  <h3 className="author-name">{post.firstName} {post.lastName}</h3>
-                  <span className="post-time">{time}</span>
-                </div>
-              </div>
-
-              <button className="icon-action-btn" aria-label="Plus d'options">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <circle cx="5" cy="12" r="2" />
-                  <circle cx="12" cy="12" r="2" />
-                  <circle cx="19" cy="12" r="2" />
-                </svg>
+            <div className="empty-state">
+              <svg className="empty-feed-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A7001E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+                <path d="M18 14h-8" />
+                <path d="M15 18h-5" />
+                <path d="M10 6h8v4h-8V6Z" />
+              </svg>
+              <h3>No Posts Found</h3>
+              <p>There are no posts to display right now.</p>
+              <button className="empty-state-btn" onClick={() => window.location.reload()}>
+                Refresh Feed
               </button>
-            </header>
-
-            <div className="post-body" style={{ maxHeight: isExpanded ? '300px' : 'none', overflowY: isExpanded ? 'auto' : 'none', paddingRight: isExpanded ? '6px' : '0' }}>
-              <p className="post-text">
-                {displayedContent}
-                {isLongContent && (
-                  <button
-                   onClick={() =>
-                      setCheckDetailsPost((prev) => {
-                      if (!prev[index]){
-                          for (let key of Object.keys(prev)) {
-                            prev[key] = false
-                          }
-                      }
-                      return {...prev,
-                        [index]: !prev[index],
-                      }
-                 })
-                    }
-
-                    className="see-more-btn"
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#7AA95C',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                      padding: '0 4px',
-                      fontSize: '13px',
-                      textDecoration: 'none'
-                    }}
-                  >
-                    {isExpanded ? "see less" : "see more"}
-
-                  </button>
-                )}
-              </p>
-
-              {image && (
-                <div className="post-image-wrapper">
-                  <img src={image}  className="post-image" />
-                  <div className="image-overlay"></div>
-                </div>
-              )}
             </div>
 
-            <footer className="post-footer">
-              <div className="actions-left">
-               
-              </div>
-              <div className="actions-right">
-                <button className="action-btn comment-btn" 
-                 onClick={() =>
-                      setShowComments((prev) => {
-                      if (!prev[index]){
-                          for (let key of Object.keys(prev)) {
-                            prev[key] = false
-                          }
-                      }
-                      return {...prev,
-                        [index]: !prev[index],
-                      }
-                 })
-                    }
-                >
-                  <svg className="action-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                  </svg>
-                  <span>{post.count}</span>
-                </button>
-              </div>
-              {
-                showComments[index] && (
-                  <CommentsPost idPost={post.id}/>
-                )
-              }
-            </footer>
-             
-          </article>
-        );
-      })}
-      
+          )
+        }
+        {posts.map((post, index) => {
+          const time = UpdateDate(post.createdAt)
+          const avatar = post.avatar ? `http://localhost:8080${post.avatar.replaceAll("\\", "/")}` : false
+          const image = post.image ? `http://localhost:8080${post.image.replaceAll("\\", "/")}` : false
+          const MAX_LIMIT = 100;
+          const isLongContent = post.content && post.content.length > MAX_LIMIT;
+          const isExpanded = checkDetailsPost[index] || false;
+          const displayedContent = isLongContent && !isExpanded ? `${post.content.slice(0, MAX_LIMIT)}...` : post.content;
 
-      <div ref={refSen} style={{ height: '20px', margin: '10px 0' }}></div>
-    </div>
+          return (
+
+            <article className="post-card" key={post.id}>
+              <header className="post-header">
+                <div className="author-info">
+                  <div className="avatar-wrapper">
+                    {
+                      avatar ? (<img src={avatar} alt="Avatar" className="avatar" />) : (<svg className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
+                    }
+                    <span className="online-badge"></span>
+                  </div>
+                  <div className="author-details">
+                    <h3 className="author-name">{post.firstName} {post.lastName}</h3>
+                    <span className="post-time">{time}</span>
+                  </div>
+                </div>
+                <div className="state-menu-wrapper">
+                  <button className="icon-action-btn" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="5" cy="12" r="2" />
+                      <circle cx="12" cy="12" r="2" />
+                      <circle cx="19" cy="12" r="2" />
+                    </svg>
+                  </button>
+
+                  <div id="state" className="state-floating-badge">
+                    <p>
+                      {post.state === 0
+                        ? "Public Post"
+                        : post.state === 1
+                          ? "Almost Private Post"
+                          : "Private Post"}
+                    </p>
+                  </div>
+                </div>
+              </header>
+
+              <div className="post-body" style={{ maxHeight: isExpanded ? '300px' : 'none', overflowY: isExpanded ? 'auto' : 'none', paddingRight: isExpanded ? '6px' : '0' }}>
+                <p className="post-text">
+                  {displayedContent}
+                  {isLongContent && (
+                    <button
+                      onClick={() =>
+                        setCheckDetailsPost((prev) => {
+                          if (!prev[index]) {
+                            for (let key of Object.keys(prev)) {
+                              prev[key] = false
+                            }
+                          }
+                          return {
+                            ...prev,
+                            [index]: !prev[index],
+                          }
+                        })
+                      }
+
+                      className="see-more-btn"
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#7AA95C',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        padding: '0 4px',
+                        fontSize: '13px',
+                        textDecoration: 'none'
+                      }}
+                    >
+                      {isExpanded ? "see less" : "see more"}
+
+                    </button>
+                  )}
+                </p>
+
+                {image && (
+                  <div className="post-image-wrapper">
+                    <img src={image} className="post-image" />
+                    <div className="image-overlay"></div>
+                  </div>
+                )}
+              </div>
+
+              <footer className="post-footer">
+                <div className="actions-left">
+
+                </div>
+                <div className="actions-right" tabIndex={0}>
+                  <button className="action-btn comment-btn" type="button">
+                    <svg className="action-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>{post.count}</span>
+                  </button>
+                  <CommentsPost idPost={post.id} />
+                </div>
+              </footer>
+
+            </article>
+          );
+        })}
+        <div ref={refSen} style={{ height: '20px', margin: '10px 0' }}></div>
+      </div></>
   );
 }
