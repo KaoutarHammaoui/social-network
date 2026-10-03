@@ -7,6 +7,7 @@ import (
 
 type GroupMembershipChecker interface {
 	IsMember(ctx context.Context, groupID, userID int64) (bool, error)
+	ListMemberIDs(ctx context.Context, groupID int64) ([]int, error)
 }
 
 var ErrNotGroupMember = errors.New("not a member of this group")
