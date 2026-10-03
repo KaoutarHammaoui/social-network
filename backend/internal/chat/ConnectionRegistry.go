@@ -50,3 +50,9 @@ func (h *Connetcion) ISOnline(userId int) bool {
 	_, ok := h.clients[userId]
 	return ok
 }
+
+func (h *Connetcion) SendToGroup(memberIDs []int, msg []byte) {
+	for _, id := range memberIDs {
+		h.SendToUser(id, msg)
+	}
+}
