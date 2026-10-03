@@ -4,10 +4,9 @@ import FetchPostsFeed, { FetchCountCommentsByPost } from "@/lib/api/server/posts
 import { useEffect, useRef, useState } from "react";
 import CommentsPost from "./CommentsPost";
 import UpdateDate from "@/lib/utils/formatDate";
-import CreatePostFeed from "./CreatePostFeed";
 
-export default function PostsFeed() {
-  const limit = 2;
+export default function PostsFeed({refresh, setRefreshP}) {
+  const limit = 10;
   const refSen = useRef(null);
 
   const [posts, setPosts] = useState([]);
@@ -15,9 +14,14 @@ export default function PostsFeed() {
   const [cursorId, setCursorId] = useState(0);
   const [loading, setLoading] = useState(false);
   const [end, setEnd] = useState(false);
-  const [showComments, setShowComments] = useState({})
-
   const [checkDetailsPost, setCheckDetailsPost] = useState({});
+
+  useEffect(()=>{
+      if (refresh) {
+        setPosts([]); setCursorCreatedAt(''); setCursorId(0); setLoading(false); setEnd(false);
+        setRefreshP(false);
+      }
+  }, [refresh])
 
   async function loadingPosts() {
     if (loading || end) return;
@@ -69,7 +73,6 @@ export default function PostsFeed() {
   return (
     <>
       <div className="posts-container">
-        <CreatePostFeed />
         {(loading && posts.length != 0) && (
           <p>Loading Posts ...</p>
         )}
@@ -139,6 +142,7 @@ export default function PostsFeed() {
               </header>
 
               <div className="post-body" style={{ maxHeight: isExpanded ? '300px' : 'none', overflowY: isExpanded ? 'auto' : 'none', paddingRight: isExpanded ? '6px' : '0' }}>
+                <h2 className="post-title">{post.title}</h2>
                 <p className="post-text">
                   {displayedContent}
                   {isLongContent && (

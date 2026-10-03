@@ -349,9 +349,9 @@ main {
   position: absolute;
   bottom: 0;
   right: 0;
-  width: 100%;
+  width: 30%;
   height: 10px;
-  background: #10B981;
+  background: #53b910;
   border: 2px solid var(--color-white);
   border-radius: 50%;
 }
@@ -430,6 +430,18 @@ main {
   width: 100%;
   margin: 0 auto;
 }
+.post-title {
+  font-size: 1.15rem;
+  font-weight: 200;
+  font-style: italic;
+  color: #18534F;
+  margin: 0 0 8px 0;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+  transition: color 0.2s ease;
+}
+
 
 /* ==========================================================================
    CREATE POST CONTAINER
@@ -1481,4 +1493,401 @@ main {
     width: 26px;
     height: 26px;
   }
+}
+/* ==========================================================================
+   PANNEAU FLOTTANT EXTERNE (SITUÉ HORIZONTALEMENT À CÔTÉ DE LA CARTE)
+   ========================================================================== */
+
+/* Rend le conteneur parent propice au positionnement relatif */
+.create-post-card {
+  position: relative; /* Indispensable pour l'absolu */
+  overflow: visible !important; /* Permet au composant flottant de déborder */
+}
+.floating-followers-sidebar {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 16px); /* Positionne la section à droite du bloc principal */
+  width: 290px;
+  background: var(--dock-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--dock-border);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--dock-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 40;
+  animation: floatInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes floatInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* En-tête du panneau */
+.followers-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.followers-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-dark);
+}
+
+.followers-panel-title svg {
+  color: var(--color-orange);
+}
+
+.followers-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-white);
+  background: var(--active-gradient);
+  padding: 3px 9px;
+  border-radius: 99px;
+  box-shadow: var(--active-glow);
+}
+
+/* Recherche */
+.followers-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(20, 32, 62, 0.04);
+  border: 1px solid rgba(20, 32, 62, 0.08);
+  border-radius: 10px;
+  padding: 7px 12px;
+  transition: all 0.2s ease;
+}
+
+.followers-search-box:focus-within {
+  background: var(--color-white);
+  border-color: var(--color-orange);
+  box-shadow: 0 0 0 3px rgba(167, 0, 30, 0.12);
+}
+
+.followers-search-box svg {
+  color: rgba(20, 32, 62, 0.4);
+}
+
+.followers-search-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--color-dark);
+  width: 100%;
+}
+
+.followers-search-input::placeholder {
+  color: rgba(20, 32, 62, 0.45);
+}
+
+/* LISTE VERTICALE DES UTILISATEURS */
+.followers-vertical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Custom Scrollbar */
+.followers-vertical-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.followers-vertical-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.followers-vertical-list::-webkit-scrollbar-thumb {
+  background: rgba(20, 32, 62, 0.15);
+  border-radius: 4px;
+}
+
+.followers-vertical-list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-orange);
+}
+
+/* Ligne Utilisateur */
+.follower-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(20, 32, 62, 0.02);
+  border: 1px solid rgba(20, 32, 62, 0.05);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.follower-card-row:hover {
+  background: var(--color-white);
+  border-color: rgba(167, 0, 30, 0.2);
+  transform: translateX(2px);
+  box-shadow: 0 4px 12px rgba(20, 32, 62, 0.05);
+}
+
+.follower-card-row.selected {
+  background: rgba(167, 0, 30, 0.04);
+  border-color: rgba(167, 0, 30, 0.22);
+}
+
+.follower-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.follower-avatar-wrapper {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.follower-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.online-status {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  background: #10B981;
+  border: 1.5px solid var(--color-white);
+  border-radius: 50%;
+}
+
+.follower-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.follower-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.follower-handle {
+  font-size: 11px;
+  color: rgba(20, 32, 62, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bouton de coche (Check Button) */
+.check-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(20, 32, 62, 0.2);
+  background: var(--color-white);
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.check-btn:hover {
+  border-color: var(--color-orange);
+  transform: scale(1.06);
+}
+
+.check-btn.checked,
+.follower-card-row.selected .check-btn {
+  background: var(--active-gradient);
+  border-color: transparent;
+  color: var(--color-white);
+  box-shadow: var(--active-glow);
+}
+
+/* Adaptabilité aux écrans réduits */
+@media (max-width: 1200px) {
+  .floating-followers-sidebar {
+    position: static;
+    width: 100%;
+    margin-top: 14px;
+    animation: fadeInError 0.3s ease;
+  }
+}
+/* ==========================================================================
+   SEARCH DROPDOWN & CHECK/UNCHECK BUTTON STATES
+   ========================================================================== */
+
+.followers-search-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Menu déroulant des résultats de recherche */
+.search-dropdown-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: rgb(255, 255, 255);;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--dock-border);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 10px 25px -5px rgba(20, 32, 62, 0.15);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+  animation: dropdownFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.search-dropdown-results::-webkit-scrollbar {
+  width: 4px;
+}
+.search-dropdown-results::-webkit-scrollbar-thumb {
+  background: rgba(20, 32, 62, 0.15);
+  border-radius: 4px;
+}
+
+/* Élément individuel du menu déroulant */
+.dropdown-user-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dropdown-user-item:hover {
+  background: rgba(167, 0, 30, 0.06);
+}
+
+.dropdown-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.dropdown-user-info {
+  display: flex;
+  flex-direction: column;
+  margin-left: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dropdown-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-handle {
+  font-size: 10.5px;
+  color: rgba(20, 32, 62, 0.5);
+}
+
+.add-action-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-orange);
+  background: rgba(167, 0, 30, 0.08);
+  padding: 3px 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.dropdown-user-item:hover .add-action-text {
+  background: var(--color-orange);
+  color: var(--color-white);
+}
+
+/* ÉTATS DU BOUTON : COCHÉ / DÉCOCHÉ */
+
+/* 1. Bouton Décoché (Défaut) */
+.check-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(20, 32, 62, 0.2);
+  background: var(--color-white);
+  color: transparent; /* L'icône SVG reste cachée tant qu'elle n'est pas cochée */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.check-btn:hover {
+  border-color: var(--color-orange);
+  color: rgba(167, 0, 30, 0.4); /* Aperçu léger de l'icône au survol */
+  transform: scale(1.06);
+}
+
+/* 2. Bouton Coché (Checked) */
+.check-btn.checked {
+  background: var(--active-gradient);
+  border-color: transparent;
+  color: var(--color-white);
+  box-shadow: var(--active-glow);
+}
+
+.check-btn.checked:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(167, 0, 30, 0.4);
 }

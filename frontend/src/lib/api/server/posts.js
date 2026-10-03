@@ -39,3 +39,11 @@ export async function FetchCountCommentsByPost(postId){
 }
 
 
+
+export async function FetchFollowersByCurrentUser(idUser, value, page){
+    let url = `/api/users/${idUser}/followers?q=${value}&page=${page}`
+    let res = await apiFetch(url, {
+        method: "GET"
+    })
+    return await res.json()
+}

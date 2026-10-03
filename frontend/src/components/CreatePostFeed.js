@@ -1,16 +1,18 @@
 'use client';
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PostsFeed from "./PostsFeed";
 import { InsertPost } from "@/lib/api/client/posts";
+import ChooseUsersOfPrivatePost from "./ChooseUsersOfPrivatePost";
 
-export default function CreatePostFeed() {
+export default function CreatePostFeed({setRefreshP}) {
     const [error, setError] = useState("");
     const [title, setTitle] = useState("")
     const [content, setContent] = useState("")
     const [state, setState] = useState("0")
     const [image, setImage] = useState(null)
-
+    const [users, setUsers] = useState([])
+  
     const InsertPostFeed = async (data) => {
         let res = await InsertPost(data)
         console.log(res)
@@ -18,7 +20,8 @@ export default function CreatePostFeed() {
             setError(res.error)
             return
         } else {
-            setTitle(""); setContent(""); setState(""); setImage(null)
+            setTitle(""); setContent(""); setState("0"); setImage(null)
+            setRefreshP(true)
         }
     }
 
@@ -123,6 +126,7 @@ export default function CreatePostFeed() {
                                 <option value="1">🔑 Almost-Private</option>
                                 <option value="2">🔒 Private</option>
                             </select>
+                           
                         </div>
                     </div>
                     {error && (
@@ -144,6 +148,11 @@ export default function CreatePostFeed() {
                         </button>
                     </div>
                 </form>
+                 {
+                                state === "2" && (
+                                    <ChooseUsersOfPrivatePost users = {users} setUsers = {setUsers} />
+                                )
+                            }
             </div>
         </div>
     );
