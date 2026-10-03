@@ -1,16 +1,14 @@
-import Image from "next/image";
-import styles from "./page.module.css";
-import UserSearch from '@/components/user/UserSearch';
+import PostsFeed from "@/components/PostsFeed";
 
 export default function HomePage() {
   return (
-      <main >
-        <h1>Home</h1>
-        <UserSearch />
-        <section>
-          <h2>Latest posts</h2>
+    <div className="feed-layout">
+      <section className="feed-main">
+        <PostsFeed />
+      </section>
 
-        </section>
-      </main>
+      <aside className="feed-sidebar">
+      </aside>
+    </div>
   );
 }

@@ -18,4 +18,5 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB, Authentification func(http.H
 
 	mux.Handle("POST /api/comments", Authentification(middleware.UploadsMiddleware(http.HandlerFunc(h.CreateCommentHandler))))
 	mux.Handle("GET /api/post/{id}/comments", Authentification(http.HandlerFunc(h.GetCommentsByPostId)))
+	mux.Handle("GET /api/comments/length/{postId}", Authentification(http.HandlerFunc(h.GetCommentsLengthByPostId)))
 }
