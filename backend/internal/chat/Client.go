@@ -17,8 +17,10 @@ type Client struct {
 }
 
 type incomingMsg struct {
+	Type       string `json:"type"`
 	ReceiverId int    `json:"receiver_id"`
 	Content    string `json:"content"`
+	GroupId    int64  `json:"group_id,omitempty"`
 }
 
 func (c *Client) writeWS() {
@@ -48,17 +50,40 @@ func (c *Client) ReadFromWs() {
 		if parsingErr != nil {
 			continue
 		}
+		typeMsg := parsed.Type
+		if typeMsg == "private" {
+			savedMsg, SavedMSgErr := c.service.SendMsg(context.Background(), c.userId, parsed.ReceiverId, parsed.Content)
+			if SavedMSgErr != nil {
+				log.Println("error in sending msg", SavedMSgErr)
+				continue
+			}
 
-		savedMsg, SavedMSgErr := c.service.SendMsg(context.Background(), c.userId, parsed.ReceiverId, parsed.Content)
-		if SavedMSgErr != nil {
-			log.Println("error in sending msg", SavedMSgErr)
+			pl, plErr := json.Marshal(savedMsg)
+			if plErr != nil {
+				continue
+			}
+			c.hub.SendToUser(parsed.ReceiverId, pl)
+		} else if typeMsg == "group" {
+			grpMsg, err := c.service.SendGroupMsg(context.Background(), parsed.GroupId, c.userId, parsed.Content)
+			if err != nil {
+				log.Println("error in sending msg", err)
+				continue
+			}
+			pl, plErr := json.Marshal(grpMsg)
+			if plErr != nil {
+				log.Println("error encoding group message", plErr)
+				continue
+			}
+			memberIDs, err := c.service.groupCheck.ListMemberIDs(context.Background(), parsed.GroupId)
+			if err != nil {
+				log.Println("error listing group members", err)
+				continue
+			}
+			c.hub.SendToGroup(memberIDs, pl)
+		} else {
+			log.Println("no type ws defined")
 			continue
 		}
 
-		pl, plErr := json.Marshal(savedMsg)
-		if plErr != nil {
-			continue
-		}
-		c.hub.SendToUser(parsed.ReceiverId, pl)
 	}
 }
