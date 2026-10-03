@@ -59,21 +59,13 @@ export async function searchUsers(query="", page=1, signal) {
     })
 }
 
-export async function getFollowers(userId,page=1) {
-    const params = new URLSearchParams();
+// export async function getFollowers(userId,page=1) {
+//     const params = new URLSearchParams();
 
-    params.set("page", page);
+//     params.set("page", page);
     
-    return apiFetch(`/api/users/${userId}/followers?${params.toString()}`);
-}
-
-export async function getFollowings(userId,page=1) {
-    const params = new URLSearchParams();
-
-    params.set("page", page);
-    
-    return apiFetch(`/api/users/${userId}/followings?${params.toString()}`);
-}
+//     return apiFetch(`/api/users/${userId}/followers?${params.toString()}`);
+// }
 
 export async function searchFollowers(userId, query="", page=1, signal) {
     const params = new URLSearchParams();
@@ -88,6 +80,16 @@ export async function searchFollowers(userId, query="", page=1, signal) {
         signal,
     })
 }
+
+export async function getFollowings(userId,page=1) {
+    const params = new URLSearchParams();
+
+    params.set("page", page);
+    
+    return apiFetch(`/api/users/${userId}/followings?${params.toString()}`);
+}
+
+
 
 export async function searchFollowings(userId, query="", page=1, signal) {
     const params = new URLSearchParams();
