@@ -70,6 +70,22 @@ func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error)
 	return s.repo.GetGroupByID(ctx, id)
 }
 
+func (s *Service) IsMember(ctx context.Context, groupID, userID int64) (bool, error) {
+	return s.repo.IsMember(ctx, groupID, userID)
+}
+
+func (s *Service) ListMemberIDs(ctx context.Context, groupID int64) ([]int, error) {
+	members, err := s.repo.ListMembersForGroup(ctx, groupID)
+	if err != nil {
+		return nil, err
+	}
+	memberIDs := make([]int, 0, len(members))
+	for _, member := range members {
+		memberIDs = append(memberIDs, int(member.UserID))
+	}
+	return memberIDs, nil
+}
+
 func (s *Service) requireMember(ctx context.Context, groupID int64) (*Group, error) {
 	group, err := s.repo.GetGroupByID(ctx, groupID)
 	if err != nil {
