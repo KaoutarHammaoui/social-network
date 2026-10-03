@@ -3,6 +3,8 @@ package chat
 import (
 	"errors"
 	"net/http"
+
+	"social/internal/users"
 )
 
 var (
@@ -68,6 +70,12 @@ func ErrorNormalizer(err error) (httpStatus int, errMsg string) {
 		httpStatus = http.StatusInternalServerError
 	case ErrNotGroupMember:
 		httpStatus = http.StatusForbidden
+	case ErrCantMsg:
+		httpStatus = http.StatusForbidden
+	case Err401:
+		httpStatus = http.StatusUnauthorized
+	case users.ErrUserNotFound:
+		httpStatus = http.StatusNotFound
 	default:
 		httpStatus = http.StatusInternalServerError
 
