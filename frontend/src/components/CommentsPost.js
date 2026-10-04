@@ -8,7 +8,6 @@ import { useAuth } from "./AuthProvider";
 
 export default function CommentsPost({ idPost }) {
   const { user } = useAuth();
-  const [refresh, setRefresh] = useState(false)
 
   const limit = 2;
   let [comments, setComments] = useState([]);
@@ -20,7 +19,6 @@ export default function CommentsPost({ idPost }) {
   const [error, setError] = useState("")
   const [image, setImage] = useState(null)
   const [content, setContent] = useState("")
-
 
   async function LoadingCommentsPost() {
     if (loading) {
@@ -59,7 +57,8 @@ export default function CommentsPost({ idPost }) {
     return () => {
       observer.disconnect();
     };
-  }, [loading, end, cursorId, cursorCreatedAt, refresh]);
+  }, [loading, end, cursorId, cursorCreatedAt]);
+
 
   const InsertComment = async (data) => {
     let res = await InsertCommentByPost(data)
@@ -91,6 +90,7 @@ export default function CommentsPost({ idPost }) {
 
     if (image) {
       data.append("myImage", image)
+
     }
 
     data.append("postId", idPost)
@@ -140,7 +140,6 @@ export default function CommentsPost({ idPost }) {
       </div>
 
       <div className="comments-popover-footer">
-
         {user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
         }
         <div className="comment-input-box">
