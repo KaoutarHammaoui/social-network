@@ -1177,10 +1177,9 @@ main {
 }
 
 @media (max-width: 768px) {
-  /* Repositionnement du popover de commentaires sous le bouton/carte */
   .comments-popover {
     position: absolute;
-    top: calc(100% + 12px); /* Se place en dessous des boutons d'action */
+    top: calc(100% + 12px); 
     left: auto;
     right: 0;               /* S'aligne à droite par rapport au bouton */
     width: min(340px, 85vw);/* S'adapte à la largeur de l'écran mobile */
