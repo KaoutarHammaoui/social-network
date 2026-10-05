@@ -83,7 +83,7 @@ type Relationship struct {
 }
 
 type ProfileResponse struct {
-	ID        int    `json:"user_id"`
+	ID        int    `json:"id"`
 	FirstName string `json:"first_name"`
 	LastName  string `json:"last_name"`
 	AvatarURL string `json:"avatar"`
@@ -93,8 +93,7 @@ type ProfileResponse struct {
 	AboutMe     string    `json:"about_me"`
 	DateOfBirth time.Time `json:"date_of_birth"`
 	CreatedAt   time.Time `json:"created_at"`
-	// Followings  []UserBasic `json:"followings"`
-	// Followers   []UserBasic `json:"followers"`
+	
 	FollowingsCount int `json:"followings_count"`
 	FollowersCount       int `json:"followers_count"`
 

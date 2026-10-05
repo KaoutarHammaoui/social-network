@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import ProfileStats from "./ProfileStats";
-import FollowersList from "./FollowersList";
-import FollowingsList from './FollowingList';
+import FollowList from "./FollowList";
 
-export default function ProfileLists({followersCount,followingsCount,followers,followings}) {
+export default function ProfileLists({followersCount,followingsCount,profileId}) {
     const [activeList, setActiveList] = useState(null);
 
     return (
@@ -17,10 +16,10 @@ export default function ProfileLists({followersCount,followingsCount,followers,f
             />
 
             {activeList === "followers" && (
-                <FollowersList followers={followers} />
+                <FollowList profileId={profileId} type="followers" />
             )}
             {activeList === "followings" && (
-                <FollowingsList followings={followings} />
+                <FollowList profileId={profileId} type="following"/>
             )}
         </>
     )

@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import UserCard from "../user/UserCard";import { searchFollowers } from "@/lib/api/client/users";
+import UserCard from "../user/UserCard";
+import { searchFollowList} from "@/lib/api/client/users";
+import { capitalize } from "@/lib/utils/helpers";
 
-export default function FollowersList({profileId}) {
+export default function FollowList({profileId,type}) {
 
-    const [followers, setFollowers] = useState([]);
+    const [followList, setFollowList] = useState([]);
     const [query, setQuery] = useState("");
     const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(false);
@@ -14,30 +16,23 @@ export default function FollowersList({profileId}) {
     const controllerRef = useRef(null);
 
     useEffect(() => {
-        const trimedQuery = query.trim();
+        const trimmedQuery = query.trim();
 
-        if (!trimedQuery) {
-            setError("");
-            setLoading(false);
-            setHasMore(false);
-            fetchFollowers("", 1);
-            return;
-        }
         const timer = setTimeout(() => {
-            fetchFollowers(trimedQuery, 1);
-        }, 500);
+            fetchFollowList(trimmedQuery, 1);
+        }, trimmedQuery? 500 : 0);
 
         return () => {
             clearTimeout(timer);
             controllerRef.current?.abort();
         }
-    }, [query]);
+    }, [query, profileId]);
 
-    async function fetchFollowers(searchQuery,requestedPage,append=false) {
+    async function fetchFollowList(searchQuery,requestedPage,append=false) {
         setError("");
         setLoading(true);
         if (!append) {
-            setFollowers([]);
+            setFollowList([]);
         }
 
         controllerRef.current?.abort();
@@ -46,7 +41,7 @@ export default function FollowersList({profileId}) {
         controllerRef.current = controller;
 
         try {
-            const response = await searchFollowers(profileId, searchQuery, requestedPage, controller.signal);
+            const response = await searchFollowList(profileId, type, searchQuery, requestedPage, controller.signal);
             console.log(response);
 
             const result = await response.json();
@@ -54,7 +49,7 @@ export default function FollowersList({profileId}) {
 
             if (response.status === 404) {
                 if (!append) {
-                    setFollowers([]);
+                    setFollowList([]);
                     setPage(1);
                 }
                 setHasMore(false);
@@ -62,7 +57,7 @@ export default function FollowersList({profileId}) {
                 return;
             }
             if (!response.ok) {
-                setError(result.error || "Unable to search followers.");
+                setError(result.error || "Unable to search "+type+".");
                 setLoading(false);
                 return;
             }
@@ -71,16 +66,17 @@ export default function FollowersList({profileId}) {
             setLoading(false);
 
             if (append) {
-                setFollowers(prev => [
+                setFollowList(prev => [
                     ...prev,
-                    ...result.followers
+                    ...result[type]
                 ]);
                 return;
             }
             
-            setFollowers(result.followers);
+            setFollowList(result[type]);
         } catch (error) {
-            if (error.name==="AbortError") {
+            if (error.name === "AbortError") {
+                setLoading(false);
                 return;
             }
             console.error(error);
@@ -95,7 +91,7 @@ export default function FollowersList({profileId}) {
         }
         const nextPage = page + 1;
 
-        await fetchFollowers(
+        await fetchFollowList(
             query.trim(),
             nextPage,
             true
@@ -103,9 +99,9 @@ export default function FollowersList({profileId}) {
     }
 
     return (
-        <section className="followers">
-            <h2>Followers</h2>
-            {/* search followers
+        <section className="followList">
+            <h2>{ capitalize(type)}</h2>
+            {/* search followList
                 add search bar and error
             */}
             <div>
@@ -118,15 +114,15 @@ export default function FollowersList({profileId}) {
                 {loading && <p>Searching...</p>}
                 {error && <p>{error}</p>}
                 
-                {!loading && !error && query.trim() && followers.length === 0 && (
+                {!loading && !error && query.trim() && followList.length === 0 && (
                     <p>No users found.</p>
                 )}
             </div>
             <div>
-            {followers.length === 0 && !query.trim()? (
-                <p>No followers yet.</p>
+            {followList.length === 0 && !query.trim()? (
+                <p>No {type} yet.</p>
             ) : (
-                    followers.map((user) => (
+                    followList.map((user) => (
                         <UserCard
                             key={user.id}
                             user={user}
