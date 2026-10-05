@@ -14,15 +14,16 @@ export default function Search({ onSearch }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="groups-search-form" onSubmit={handleSubmit}>
             <input
+                className="groups-search-input"
                 type="text"
                 placeholder="Search users..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
             />
 
-            <button type="submit">
+            <button className="groups-secondary-btn" type="submit">
                 Search
             </button>
         </form>
