@@ -1,15 +1,15 @@
 "use client";
 
 import { InsertCommentByPost } from "@/lib/api/client/posts";
-import { FetchCommentsPost } from "@/lib/api/server/posts";
+import { FetchCommentsPost, FetchCountCommentsByPost } from "@/lib/api/server/posts";
 import UpdateDate from "@/lib/utils/formatDate";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
 
-export default function CommentsPost({ idPost }) {
-  const { user, l, logout } = useAuth();
+export default function CommentsPost({ idPost, setPosts }) {
+  const { user } = useAuth();
 
-  const limit = 2;
+  const limit = 10;
   let [comments, setComments] = useState([]);
   let [loading, setLoading] = useState(false);
   let [end, setEnd] = useState(false);
@@ -41,6 +41,15 @@ export default function CommentsPost({ idPost }) {
     setCursorId(c[c.length - 1].id);
     setCursorCreatedAt(c[c.length - 1].createdAt);
     setLoading(false);
+    let count = await FetchCountCommentsByPost(idPost);
+
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === idPost
+          ? { ...post, count: count.count }
+          : post
+      )
+    );
   }
 
   useEffect(() => {
@@ -59,24 +68,38 @@ export default function CommentsPost({ idPost }) {
     };
   }, [loading, end, cursorId, cursorCreatedAt]);
 
+
   const InsertComment = async (data) => {
     let res = await InsertCommentByPost(data)
     if (res.error) {
       setError(res.error)
       return
     }
-    setContent(""); setImage(null)
+    setComments([]);setLoading(false);setEnd(false);setCursorId(0);setCursorCreatedAt("");
+    setError('');
+    setContent(""); 
+    setImage(null)
+
   }
   const CreateComment = () => {
-    if (content.length == "" || content.length > 100) {
-      setError("Content Invalid : required && <100")
+    let data = new FormData()
+    if (content.length == "" && !image) {
+      setError("Content or image is required")
       return
     }
-    let data = new FormData()
-    data.append("content", content)
 
-   if (image) {
-            data.append("myImage", image)
+    if (content){
+      if (content.length > 100) {
+        setError("Content is too long (max 100 characters)")
+        return
+      }
+      data.append("content", content)
+    }
+
+
+    if (image) {
+      data.append("myImage", image)
+
     }
 
     data.append("postId", idPost)
@@ -136,9 +159,9 @@ export default function CommentsPost({ idPost }) {
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </label>
-          <input type="file" className="file-input-hidden" onChange={(e) => setImage(e.target.files[0])} id={`comment-file-${idPost}`} />
+          <input type="file" className="file-input-hidden"   onChange={(e) => setImage(e.target.files[0])} id={`comment-file-${idPost}`} />
 
-          <input type="text" className="comment-input" placeholder="Comment..." onChange={(e) => setContent(e.target.value)} />
+          <input type="text" className="comment-input" placeholder="Comment..." value={content} onChange={(e) => setContent(e.target.value)} />
 
           <button type="button" className="comment-send-btn"
             onClick={CreateComment}
@@ -150,6 +173,7 @@ export default function CommentsPost({ idPost }) {
           </button>
         </div>
       </div>
+      <p style={{ color: "red" }}>{error}</p>
     </div>
   );
 } 
