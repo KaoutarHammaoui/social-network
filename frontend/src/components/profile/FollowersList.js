@@ -55,10 +55,10 @@ export default function FollowersList({profileId}) {
             if (response.status === 404) {
                 if (!append) {
                     setFollowers([]);
+                    setPage(1);
                 }
                 setHasMore(false);
                 setLoading(false);
-                setPage(1);
                 return;
             }
             if (!response.ok) {
