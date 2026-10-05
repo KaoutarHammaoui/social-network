@@ -1,23 +1,32 @@
 import UserCard from "../user/UserCard";
+import LoadMoreButton from "./LoadMoreButton";
 
-export default function FollowingList({ followings }) {
-    if (!followings) {
+export default function FollowingsList({ followings }) {
+    const list = followings.following;
+    if (!list) {
         return
     }
     return (
-        <section className="followings">
+        <section className="following">
             <h2>Following</h2>
-
-            {followings.length === 0 ? (
-                <p>Not following anyone yet.</p>
-            ) : (
-                    followings.map((user) => (
+            <div>
+                {list.length === 0 ? (
+                    <p>Not following anyone yet.</p>
+                ) : (
+                    list.map((user) => (
                         <UserCard
-                            key={user.user_id}
+                            key={user.id}
                             user={user}
                         />
                     ))
-            )}
+                )}
+            </div>
+            {followings.has_more && 
+                <LoadMoreButton
+                    type="followings"    
+                    data={followings}
+                />
+            }
         </section>
     )
 }

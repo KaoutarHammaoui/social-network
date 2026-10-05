@@ -1,38 +1,38 @@
-export default function ProfileStats({ profile }) {
-    if (!profile.followers && !profile.followings) {
+export default function ProfileStats({followers, followings, onShowList }) {
+    if (!followers && !followings) {
         return
     }
     
-    if (!profile.followings) {
+    if (!followings) {
         return (
             <section className="profile-stats">
-            <div>
-                <strong>{profile.followers.length}</strong>
+            <button onClick={()=>onShowList("followers")}>
+                <strong>{followers.length}</strong>
                 <span>Followers</span>
-            </div>
+            </button>
         </section>
         )
     }
-    if (!profile.followers) {
+    if (!followers) {
         return (
             <section className="profile-stats">
-            <div>
-                <strong>{profile.followings.length}</strong>
+            <button onClick={()=>onShowList("followings")}>
+                <strong>{followings.length}</strong>
                 <span>Following</span>
-            </div>
+            </button>
         </section>
         )
     }
     return (
         <section className="profile-stats">
-            <div>
-                <strong>{profile.followers.length}</strong>
+            <button onClick={()=>onShowList("followers")}>
+                <strong>{followers.length}</strong>
                 <span>Followers</span>
-            </div>
-            <div>
-                <strong>{profile.followings.length}</strong>
+            </button>
+            <button onClick={()=>onShowList("followings")}>
+                <strong>{followings.length}</strong>
                 <span>Following</span>
-            </div>
+            </button>
         </section>
     )
 }
