@@ -20,23 +20,25 @@ export default function GroupCard({ group }) {
 
     return (
         <div className="group-card">
-            <h2>{group.title}</h2>
-            <p>{group.description}</p>
-            {error && <p>{error}</p>}
-            {btnState === "member" ? (
-                <Link href={`/groups/${group.id}`}>
-                    View Group
-                </Link>
-            ) : btnState === "pending" ? (
-                <button disabled>
-                    ✓ Request Sent
-                </button>
-            ) : (
-                <button onClick={() => handleJoinRequest(group.id)}>
-                    Send request
-                </button>
+            <h2 className="group-card-title">{group.title}</h2>
+            <p className="group-card-desc">{group.description}</p>
+            {error && <p className="error-form">{error}</p>}
+            <div className="group-card-actions">
+                {btnState === "member" ? (
+                    <Link className="groups-primary-btn" href={`/groups/${group.id}`}>
+                        View Group
+                    </Link>
+                ) : btnState === "pending" ? (
+                    <button className="groups-primary-btn" disabled>
+                        ✓ Request Sent
+                    </button>
+                ) : (
+                    <button className="groups-primary-btn" onClick={() => handleJoinRequest(group.id)}>
+                        Send request
+                    </button>
 
-            )}
+                )}
+            </div>
         </div>
     )
 } 

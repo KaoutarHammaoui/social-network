@@ -22,12 +22,12 @@ export default function GroupPosts({ groupId, refresh = 0 }) {
     }, [groupId, page, refresh])
 
     return (
-        <section>
-            <h2>Posts</h2>
+        <section className="group-posts">
+            <h2 className="group-section-title">Posts</h2>
 
             {posts.length === 0
                 ? (
-                    <p>No Posts Yet. </p>
+                    <p className="group-empty-text">No Posts Yet. </p>
                 ) : (posts.map((post) => (
                     <PostCard
                         key={post.id}
@@ -37,17 +37,19 @@ export default function GroupPosts({ groupId, refresh = 0 }) {
                 ))
                 )}
 
-            {page > 1 && (
-                <button onClick={() => setPage(page - 1)}>
-                    ← Previous
-                </button>
-            )}
+            <div className="groups-pagination">
+                {page > 1 && (
+                    <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                        ← Previous
+                    </button>
+                )}
 
-            {hasNext && (
-                <button onClick={() => setPage(page + 1)}>
-                    Next →
-                </button>
-            )}
+                {hasNext && (
+                    <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                        Next →
+                    </button>
+                )}
+            </div>
         </section>
     );
 }

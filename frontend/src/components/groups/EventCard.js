@@ -40,36 +40,44 @@ export default function EventCard({ groupId, event: initialEvent }) {
     }
 
     return (
-        <article>
-            <h3>{event.title}</h3>
-            <p>{event.description}</p>
-            <p>{new Date(event.eventAt * 1000).toLocaleString()}</p>
-            <p>By {event.firstName}</p>
-            <p>
+        <article className="event-card">
+            <h3 className="event-card-title">{event.title}</h3>
+            <p className="event-card-desc">{event.description}</p>
+
+            <div className="event-card-meta">
+                <span>🗓 {new Date(event.eventAt * 1000).toLocaleString()}</span>
+                <span>By {event.firstName}</span>
+            </div>
+
+            <p className="event-card-counts">
                 ✓ {event.goingCount} going
                 {" · "}
                 ✗ {event.notGoingCount} not going
             </p>
 
             {error && (
-                <p>{error}</p>
+                <div className="error-form" role="alert">{error}</div>
             )}
 
-            <button
-                type="button"
-                onClick={() => handleRespond("going")}
-                disabled={loading}
-            >
-                {myResponse === "going" ? "✓ Going" : "Going"}
-            </button>
+            <div className="event-card-actions">
+                <button
+                    className={`groups-secondary-btn event-card-btn ${myResponse === "going" ? "active" : ""}`}
+                    type="button"
+                    onClick={() => handleRespond("going")}
+                    disabled={loading}
+                >
+                    {myResponse === "going" ? "✓ Going" : "Going"}
+                </button>
 
-            <button
-                type="button"
-                onClick={() => handleRespond("not_going")}
-                disabled={loading}
-            >
-                {myResponse === "not_going" ? "✓ Not going" : "Not going"}
-            </button>
+                <button
+                    className={`groups-secondary-btn event-card-btn ${myResponse === "not_going" ? "active" : ""}`}
+                    type="button"
+                    onClick={() => handleRespond("not_going")}
+                    disabled={loading}
+                >
+                    {myResponse === "not_going" ? "✓ Not going" : "Not going"}
+                </button>
+            </div>
         </article>
     )
 }

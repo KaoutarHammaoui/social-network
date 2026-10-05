@@ -29,24 +29,26 @@ export default function GroupEvents({ groupId, refresh = 0 }) {
     }, [groupId, page, refresh]);
 
     return (
-        <section>
-            <h2>Events</h2>
+        <section className="group-events">
+            <h2 className="group-section-title">Events</h2>
 
             <EventList groupId={groupId} events={events} />
 
-            {page > 1 && (
-                <button onClick={() => setPage(page - 1)}>
-                    ← Previous
-                </button>
-            )}
+            <div className="groups-pagination">
+                {page > 1 && (
+                    <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                        ← Previous
+                    </button>
+                )}
 
-            <span> PAGE {page} </span>
+                <span className="pagination-page"> PAGE {page} </span>
 
-            {hasNext && (
-                <button onClick={() => setPage(page + 1)}>
-                    Next →
-                </button>
-            )}
+                {hasNext && (
+                    <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                        Next →
+                    </button>
+                )}
+            </div>
         </section>
     )
 }

@@ -24,7 +24,7 @@ export default function GroupMembers({ groupId }) {
     }, [groupId, page, search]);
 
     return (
-        <div>
+        <div className="group-members">
             <div>
                 <Search
                     onSearch={(value) => {
@@ -33,28 +33,32 @@ export default function GroupMembers({ groupId }) {
                     }}
                 />
 
-                {members.length === 0 ? (
-                    <p>No members found.</p>
-                ) : (
-                    members.map((member) => (
-                        <UserCard
-                            key={member.id}
-                            user={member}
-                        />
-                    ))
-                )}
+                <div className="group-members-list">
+                    {members.length === 0 ? (
+                        <p className="group-empty-text">No members found.</p>
+                    ) : (
+                        members.map((member) => (
+                            <UserCard
+                                key={member.id}
+                                user={member}
+                            />
+                        ))
+                    )}
+                </div>
 
-                {page > 1 && (
-                    <button onClick={() => setPage(page - 1)}>
-                        ←
-                    </button>
-                )}
+                <div className="groups-pagination">
+                    {page > 1 && (
+                        <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                            ←
+                        </button>
+                    )}
 
-                {hasNext && (
-                    <button onClick={() => setPage(page + 1)}>
-                        →
-                    </button>
-                )}
+                    {hasNext && (
+                        <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                            →
+                        </button>
+                    )}
+                </div>
 
             </div>
         </div>

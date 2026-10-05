@@ -56,9 +56,9 @@ export default function InvitePeople({ groupId }) {
     }
 
     return (
-        <div>
+        <div className="invite-people">
             <div>
-                <h2>Invite People</h2>
+                <h2 className="sidebar-title">Invite People</h2>
 
                 <Search
                     onSearch={(value) => {
@@ -67,47 +67,52 @@ export default function InvitePeople({ groupId }) {
                     }}
                 />
 
-                {users.length === 0 ? (
-                    <p>No users found.</p>
-                ) : (
-                    users.map((user) => (
-                        <div key={user.id}>
-                            <UserCard
-                                key={user.id}
-                                user={user}
-                            />
-                            {error[user.id] && (
-                                <p>{error[user.id]}</p>
-                            )}
-                            {inviteStatus[user.id] === "pending" ? (
-                                <button type="button" disabled>
-                                    ✓ Invite Sent
-                                </button>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={() => handleInvite(user.id)}
-                                >
-                                    Invite
-                                </button>
-                            )}
+                <div className="invite-people-list">
+                    {users.length === 0 ? (
+                        <p className="group-empty-text">No users found.</p>
+                    ) : (
+                        users.map((user) => (
+                            <div className="invite-user-row" key={user.id}>
+                                <UserCard
+                                    key={user.id}
+                                    user={user}
+                                />
+                                {error[user.id] && (
+                                    <p className="error-form">{error[user.id]}</p>
+                                )}
+                                {inviteStatus[user.id] === "pending" ? (
+                                    <button className="groups-primary-btn" type="button" disabled>
+                                        ✓ Invite Sent
+                                    </button>
+                                ) : (
+                                    <button
+                                        className="groups-primary-btn"
+                                        type="button"
+                                        onClick={() => handleInvite(user.id)}
+                                    >
+                                        Invite
+                                    </button>
+                                )}
 
-                        </div>
-                    ))
+                            </div>
+                        ))
 
-                )}
+                    )}
+                </div>
 
-                {page > 1 && (
-                    <button onClick={() => setPage(page - 1)}>
-                        ←
-                    </button>
-                )}
+                <div className="groups-pagination">
+                    {page > 1 && (
+                        <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                            ←
+                        </button>
+                    )}
 
-                {hasNext && (
-                    <button onClick={() => setPage(page + 1)}>
-                        →
-                    </button>
-                )}
+                    {hasNext && (
+                        <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                            →
+                        </button>
+                    )}
+                </div>
 
             </div>
         </div >

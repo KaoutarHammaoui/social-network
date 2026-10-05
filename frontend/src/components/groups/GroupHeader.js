@@ -8,18 +8,21 @@ import Modal from "../Modal";
 export default function GroupHearder({ group }) {
     const [showMembers, setShowMembers] = useState(false)
     return (
-        <div>
-            <Link href="/groups">← Back to Groups</Link>
+        <div className="group-header">
+            <Link className="groups-back-link" href="/groups">← Back to Groups</Link>
 
-            <h1>{group.title}</h1>
-            <p>{group.description}</p>
+            <h1 className="group-header-title">{group.title}</h1>
+            <p className="group-header-desc">{group.description}</p>
 
-            <button
-                type="button"
-                onClick={() => setShowMembers(true)}
-            >
-                Members
-            </button>
+            <div className="group-header-actions">
+                <button
+                    className="groups-secondary-btn"
+                    type="button"
+                    onClick={() => setShowMembers(true)}
+                >
+                    Members
+                </button>
+            </div>
             <Modal
                 open={showMembers}
                 onClose={() => setShowMembers(false)}

@@ -27,7 +27,7 @@ export default async function GroupsPage({ searchParams }) {
 
     if (errorMessage) {
         return (
-            <main className="groups-page">
+            <main className="groups-error-state">
                 <p>Error: {errorMessage}</p>
             </main>
         )
@@ -37,7 +37,7 @@ export default async function GroupsPage({ searchParams }) {
         console.error(`Failed to fetch groups. Status: ${response.status}`)
 
         return (
-            <main className="groups-page">
+            <main className="groups-error-state">
                 <p>Unable to load groups (Error {response.status}).</p>
             </main>
         )
@@ -50,25 +50,27 @@ export default async function GroupsPage({ searchParams }) {
     const displayedGroups = groups.slice(0, 10)
 
     return (
-        <main>
+        <main className="groups-list-page">
             <GroupsPageContent
                 groups={displayedGroups}
                 search={search}
             />
 
-            {hasPrev && (
-                <Link href={prevURL}>
-                    ← Previous
-                </Link>
-            )}
+            <div className="groups-pagination">
+                {hasPrev && (
+                    <Link href={prevURL} className="group-page-btn">
+                        ← Previous
+                    </Link>
+                )}
 
-            <p>PAGE {page}</p>
+                <p className="pagination-page">PAGE {page}</p>
 
-            {hasNext && (
-                <Link href={nextURL}>
-                    Next →
-                </Link>
-            )}
+                {hasNext && (
+                    <Link href={nextURL} className="group-page-btn">
+                        Next →
+                    </Link>
+                )}
+            </div>
         </main>
     );
 }

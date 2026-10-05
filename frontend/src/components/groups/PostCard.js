@@ -9,20 +9,22 @@ export default function PostCard({ groupId, post }) {
     const [showComments, setShowComments] = useState(false)
 
     return (
-        <article>
+        <article className="post-card">
             <PostCommentHeader item={post} />
-            <h3>{post.title}</h3>
+            <h3 className="post-title">{post.title}</h3>
 
-            <p>{post.content}</p>
+            <p className="post-text">{post.content}</p>
 
             {post.imagePath && (
                 <img
+                    className="group-post-image"
                     src={getFullImageUrl(post.imagePath)}
                     alt={post.title}
                 />
             )}
 
             <button
+                className="groups-secondary-btn"
                 type="button"
                 onClick={() => setShowComments(!showComments)}
             >

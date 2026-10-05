@@ -34,11 +34,11 @@ export default function CommentList({ groupId, postId }) {
     }
 
     return (
-        <section>
-            <h4>Comments</h4>
+        <section className="group-comments">
+            <h4 className="group-section-title">Comments</h4>
 
             {comments.length === 0 ? (
-                <p>No comments yet.</p>
+                <p className="group-empty-text">No comments yet.</p>
             ) : (
                 comments.map((comment) => (
                     <CommentCard
@@ -48,19 +48,21 @@ export default function CommentList({ groupId, postId }) {
                 ))
             )}
 
-            {page > 1 && (
-                <button onClick={() => setPage(page - 1)}>
-                    ← Previous
-                </button>
-            )}
+            <div className="groups-pagination">
+                {page > 1 && (
+                    <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                        ← Previous
+                    </button>
+                )}
 
-            <span> PAGE {page} </span>
+                <span className="pagination-page"> PAGE {page} </span>
 
-            {hasNext && (
-                <button onClick={() => setPage(page + 1)}>
-                    Next →
-                </button>
-            )}
+                {hasNext && (
+                    <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                        Next →
+                    </button>
+                )}
+            </div>
 
             <CreateGroupComment
                 groupId={groupId}
