@@ -200,7 +200,7 @@ export default function PostsFeed({refresh, setRefreshP}) {
                       </svg>
                       <span>{post.count}</span>
                     </summary>
-                    <CommentsPost idPost={post.id} />
+                    <CommentsPost idPost={post.id} setPosts={setPosts} />
                   </details>
                   {/* §JJ:l */}
                 </div>

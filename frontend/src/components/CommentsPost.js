@@ -1,15 +1,15 @@
 "use client";
 
 import { InsertCommentByPost } from "@/lib/api/client/posts";
-import { FetchCommentsPost } from "@/lib/api/server/posts";
+import { FetchCommentsPost, FetchCountCommentsByPost } from "@/lib/api/server/posts";
 import UpdateDate from "@/lib/utils/formatDate";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
 
-export default function CommentsPost({ idPost }) {
+export default function CommentsPost({ idPost, setPosts }) {
   const { user } = useAuth();
 
-  const limit = 2;
+  const limit = 10;
   let [comments, setComments] = useState([]);
   let [loading, setLoading] = useState(false);
   let [end, setEnd] = useState(false);
@@ -41,6 +41,15 @@ export default function CommentsPost({ idPost }) {
     setCursorId(c[c.length - 1].id);
     setCursorCreatedAt(c[c.length - 1].createdAt);
     setLoading(false);
+    let count = await FetchCountCommentsByPost(idPost);
+
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === idPost
+          ? { ...post, count: count.count }
+          : post
+      )
+    );
   }
 
   useEffect(() => {

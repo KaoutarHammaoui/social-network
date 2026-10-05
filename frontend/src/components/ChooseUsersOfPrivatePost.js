@@ -9,7 +9,6 @@ export default function ChooseUsersOfPrivatePost() {
   const [show, setShow] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [value, setValue] = useState("")
-  const [countSelected, setCountSelected] = useState(0);
   const [selectedUser, setSelectedUser] = useState([]);
 
 
@@ -28,23 +27,24 @@ export default function ChooseUsersOfPrivatePost() {
   }, [hasMore])
 
   const SearchHandle = (e) => {
+        setValue(e.target.value)
+
     if (e.target.value=="") {
       setShow(true)
       return
     }
     setShow(false)
     LoadingSearchFollowers(e.target.value)
-    setValue(e.target.value)
   }
   const AddUser = (user) => {
-  setSelectedUser((prev) => {
-    if (prev.some((u) => u.id === user.id)) {
-      return prev;
-    }
-    setCountSelected((prev) => prev++);
-    return [...prev, user];
-  });
-  setShow(true);
+    setSelectedUser((prev) => {
+      if (prev.some((u) => u.id === user.id)) {
+        return prev;
+      }
+      return [...prev, user];
+    });
+    setValue("")
+    setShow(true);
 };
   return (
     <aside className="floating-followers-sidebar">
@@ -58,7 +58,7 @@ export default function ChooseUsersOfPrivatePost() {
           </svg>
           <span>Followers</span>
         </div>
-        <span className="followers-badge">{countSelected} Selected</span>
+        <span className="followers-badge">{selectedUser.length} Selected</span>
       </div>
 
       <div className="followers-search-container">
@@ -67,7 +67,7 @@ export default function ChooseUsersOfPrivatePost() {
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" placeholder="Search followers..." className="followers-search-input"  onChange={(e) => SearchHandle(e)} />
+          <input type="text" placeholder="Search followers..." className="followers-search-input"  onChange={(e) => SearchHandle(e)} value={value}/>
         </div>
         <div className="search-dropdown-results" style={{ display: !show ? 'block' : 'none' }}>
           {
