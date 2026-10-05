@@ -21,7 +21,8 @@ export default function FollowButton({ profile }) {
         return null;
     }
 
-    if (user.id===profile.user_id) {
+    if (user.id === profile.id) {
+        
         return (
             <EditProfileButton profile={profile}/>
         )
@@ -33,7 +34,7 @@ export default function FollowButton({ profile }) {
         console.log("loading in Follow 2 :",loading);
 
         try {
-            const response = await followUser(profile.user_id);
+            const response = await followUser(profile.id);
 
             if (!response.ok) {
                 return;
@@ -67,7 +68,7 @@ export default function FollowButton({ profile }) {
         setLoading(true);
 
         try {
-            const response = await unfollowUser(profile.user_id);
+            const response = await unfollowUser(profile.id);
 
             if (!response.ok) {
                 return;
@@ -90,7 +91,7 @@ export default function FollowButton({ profile }) {
         setLoading(true);
 
         try {
-            const response = await cancelFollowRequest(profile.user_id);
+            const response = await cancelFollowRequest(profile.id);
 
             if (!response.ok) {
                 return;
@@ -112,7 +113,7 @@ export default function FollowButton({ profile }) {
         setLoading(true);
 
         try {
-            const response = await declineFollowRequest(profile.user_id);
+            const response = await declineFollowRequest(profile.id);
 
             if (!response.ok) {
                 return;
@@ -133,7 +134,7 @@ export default function FollowButton({ profile }) {
         setLoading(true);
 
         try {
-            const response = await acceptFollowRequest(profile.user_id);
+            const response = await acceptFollowRequest(profile.id);
 
             if (!response.ok) {
                 return;
