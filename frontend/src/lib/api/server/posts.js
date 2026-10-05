@@ -1,5 +1,6 @@
 'use server';
 
+import { Vampiro_One } from "next/font/google";
 import { apiFetch } from "./api";
 
 
@@ -40,8 +41,8 @@ export async function FetchCountCommentsByPost(postId){
 
 
 
-export async function FetchFollowersByCurrentUser(idUser, value, page){
-    let url = `/api/users/${idUser}/followers?q=${value}&page=${page}`
+export async function FetchFollowersByCurrentUser(idUser, value){
+    let url = `/api/users/${idUser}/followers?q=${value}`
     let res = await apiFetch(url, {
         method: "GET"
     })
