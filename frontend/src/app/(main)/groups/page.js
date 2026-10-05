@@ -57,18 +57,26 @@ export default async function GroupsPage({ searchParams }) {
             />
 
             <div className="groups-pagination">
-                {hasPrev && (
+                {hasPrev ? (
                     <Link href={prevURL} className="group-page-btn">
                         ← Previous
                     </Link>
+                ) : (
+                    <span className="group-page-btn" aria-disabled="true">
+                        ← Previous
+                    </span>
                 )}
 
-                <p className="pagination-page">PAGE {page}</p>
+                <p className="pagination-page">Page {page}</p>
 
-                {hasNext && (
+                {hasNext ? (
                     <Link href={nextURL} className="group-page-btn">
                         Next →
                     </Link>
+                ) : (
+                    <span className="group-page-btn" aria-disabled="true">
+                        Next →
+                    </span>
                 )}
             </div>
         </main>

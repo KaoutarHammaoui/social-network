@@ -2,6 +2,7 @@
 
 import { getGroupEvent, respondToEvent } from "@/lib/api/client/groups";
 import { useState } from "react";
+import PostCommentHeader from "./PostCommentHeader";
 
 export default function EventCard({ groupId, event: initialEvent }) {
     const [event, setEvent] = useState(initialEvent)
@@ -41,12 +42,12 @@ export default function EventCard({ groupId, event: initialEvent }) {
 
     return (
         <article className="event-card">
+            <PostCommentHeader item={event} />
             <h3 className="event-card-title">{event.title}</h3>
             <p className="event-card-desc">{event.description}</p>
 
             <div className="event-card-meta">
                 <span>🗓 {new Date(event.eventAt * 1000).toLocaleString()}</span>
-                <span>By {event.firstName}</span>
             </div>
 
             <p className="event-card-counts">

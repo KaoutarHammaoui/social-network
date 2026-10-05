@@ -101,15 +101,25 @@ export default function InvitePeople({ groupId }) {
                 </div>
 
                 <div className="groups-pagination">
-                    {page > 1 && (
+                    {page > 1 ? (
                         <button className="group-page-btn" onClick={() => setPage(page - 1)}>
-                            ←
+                            ← Previous
+                        </button>
+                    ) : (
+                        <button className="group-page-btn" disabled>
+                            ← Previous
                         </button>
                     )}
 
-                    {hasNext && (
+                    <span className="pagination-page">Page {page}</span>
+
+                    {hasNext ? (
                         <button className="group-page-btn" onClick={() => setPage(page + 1)}>
-                            →
+                            Next →
+                        </button>
+                    ) : (
+                        <button className="group-page-btn" disabled>
+                            Next →
                         </button>
                     )}
                 </div>

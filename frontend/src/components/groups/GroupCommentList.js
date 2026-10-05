@@ -37,6 +37,13 @@ export default function CommentList({ groupId, postId }) {
         <section className="group-comments">
             <h4 className="group-section-title">Comments</h4>
 
+            <CreateGroupComment
+                groupId={groupId}
+                postId={postId}
+                onCreated={handleCreated}
+            />
+
+
             {comments.length === 0 ? (
                 <p className="group-empty-text">No comments yet.</p>
             ) : (
@@ -49,26 +56,29 @@ export default function CommentList({ groupId, postId }) {
             )}
 
             <div className="groups-pagination">
-                {page > 1 && (
+                {page > 1 ? (
                     <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                        ← Previous
+                    </button>
+                ) : (
+                    <button className="group-page-btn" disabled>
                         ← Previous
                     </button>
                 )}
 
-                <span className="pagination-page"> PAGE {page} </span>
+                <span className="pagination-page">Page {page}</span>
 
-                {hasNext && (
+                {hasNext ? (
                     <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                        Next →
+                    </button>
+                ) : (
+                    <button className="group-page-btn" disabled>
                         Next →
                     </button>
                 )}
             </div>
 
-            <CreateGroupComment
-                groupId={groupId}
-                postId={postId}
-                onCreated={handleCreated}
-            />
         </section>
     )
 }

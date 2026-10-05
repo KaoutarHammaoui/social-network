@@ -23,8 +23,6 @@ export default function GroupPosts({ groupId, refresh = 0 }) {
 
     return (
         <section className="group-posts">
-            <h2 className="group-section-title">Posts</h2>
-
             {posts.length === 0
                 ? (
                     <p className="group-empty-text">No Posts Yet. </p>
@@ -38,14 +36,24 @@ export default function GroupPosts({ groupId, refresh = 0 }) {
                 )}
 
             <div className="groups-pagination">
-                {page > 1 && (
+                {page > 1 ? (
                     <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                        ← Previous
+                    </button>
+                ) : (
+                    <button className="group-page-btn" disabled>
                         ← Previous
                     </button>
                 )}
 
-                {hasNext && (
+                <span className="pagination-page">Page {page}</span>
+
+                {hasNext ? (
                     <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                        Next →
+                    </button>
+                ) : (
+                    <button className="group-page-btn" disabled>
                         Next →
                     </button>
                 )}
