@@ -2,7 +2,7 @@ import EventCard from "./EventCard";
 
 export default function EventList({ groupId, events }) {
     if (events.length === 0) {
-        return <p>No Events Yet.</p>
+        return <p className="group-empty-text">No Events Yet.</p>
     }
 
     return (

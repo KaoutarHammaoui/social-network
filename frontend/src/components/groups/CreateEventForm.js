@@ -54,10 +54,11 @@ export default function CreateEventForm({ groupId, onCancel, onCreated }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <div>
-                <label htmlFor="title">Title</label>
+        <form className="groups-form" onSubmit={handleSubmit}>
+            <div className="form-group">
+                <label className="form-label" htmlFor="title">Title</label>
                 <input
+                    className="form-input"
                     type="text"
                     id="title"
                     name="title"
@@ -65,17 +66,19 @@ export default function CreateEventForm({ groupId, onCancel, onCreated }) {
                 />
             </div>
 
-            <div>
-                <label htmlFor="description">Description</label>
+            <div className="form-group">
+                <label className="form-label" htmlFor="description">Description</label>
                 <textarea
+                    className="form-textarea"
                     id="description"
                     name="description"
                 />
             </div>
 
-            <div>
-                <label htmlFor="eventAt">Date &amp; Time</label>
+            <div className="form-group">
+                <label className="form-label" htmlFor="eventAt">Date &amp; Time</label>
                 <input
+                    className="form-input"
                     type="datetime-local"
                     id="eventAt"
                     name="eventAt"
@@ -84,20 +87,23 @@ export default function CreateEventForm({ groupId, onCancel, onCreated }) {
             </div>
 
             {serverError && (
-                <p>{serverError}</p>
+                <div className="error-form" role="alert">{serverError}</div>
             )}
 
-            <button
-                type="button"
-                onClick={onCancel}
-                disabled={loading}
-            >
-                Cancel
-            </button>
+            <div className="form-actions">
+                <button
+                    className="groups-secondary-btn"
+                    type="button"
+                    onClick={onCancel}
+                    disabled={loading}
+                >
+                    Cancel
+                </button>
 
-            <button type="submit" disabled={loading}>
-                {loading ? "Creating event..." : "Create Event"}
-            </button>
+                <button className="groups-primary-btn" type="submit" disabled={loading}>
+                    {loading ? "Creating event..." : "Create Event"}
+                </button>
+            </div>
         </form>
     )
 }

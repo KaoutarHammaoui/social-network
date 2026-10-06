@@ -4,25 +4,31 @@ import { useState } from "react";
 import CommentList from "./GroupCommentList";
 import { getFullImageUrl } from "@/lib/api/client/api";
 import PostCommentHeader from "./PostCommentHeader";
+import ExpandableText from "./ExpandableText";
 
 export default function PostCard({ groupId, post }) {
     const [showComments, setShowComments] = useState(false)
 
     return (
-        <article>
+        <article className="post-card">
             <PostCommentHeader item={post} />
-            <h3>{post.title}</h3>
+            <h3 className="post-title">{post.title}</h3>
 
-            <p>{post.content}</p>
+            <ExpandableText
+                className="post-text"
+                content={post.content}
+            />
 
             {post.imagePath && (
                 <img
+                    className="group-post-image"
                     src={getFullImageUrl(post.imagePath)}
                     alt={post.title}
                 />
             )}
 
             <button
+                className="groups-secondary-btn"
                 type="button"
                 onClick={() => setShowComments(!showComments)}
             >

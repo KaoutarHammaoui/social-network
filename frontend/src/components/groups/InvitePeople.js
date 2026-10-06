@@ -25,8 +25,8 @@ export default function InvitePeople({ groupId }) {
 
             const data = await response.json();
 
-            setHasNext(data.length > 10);
-            setUsers(data.slice(0, 10));
+            setHasNext(data.length > 15);
+            setUsers(data.slice(0, 15));
             setInviteStatus((prev) => {
                 const next = { ...prev };
                 data.forEach((user) => {
@@ -56,9 +56,9 @@ export default function InvitePeople({ groupId }) {
     }
 
     return (
-        <div>
+        <div className="invite-people">
             <div>
-                <h2>Invite People</h2>
+                <h2 className="sidebar-title">Invite People</h2>
 
                 <Search
                     onSearch={(value) => {
@@ -67,47 +67,62 @@ export default function InvitePeople({ groupId }) {
                     }}
                 />
 
-                {users.length === 0 ? (
-                    <p>No users found.</p>
-                ) : (
-                    users.map((user) => (
-                        <div key={user.id}>
-                            <UserCard
-                                key={user.id}
-                                user={user}
-                            />
-                            {error[user.id] && (
-                                <p>{error[user.id]}</p>
-                            )}
-                            {inviteStatus[user.id] === "pending" ? (
-                                <button type="button" disabled>
-                                    ✓ Invite Sent
-                                </button>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={() => handleInvite(user.id)}
-                                >
-                                    Invite
-                                </button>
-                            )}
+                <div className="invite-people-list">
+                    {users.length === 0 ? (
+                        <p className="group-empty-text">No users found.</p>
+                    ) : (
+                        users.map((user) => (
+                            <div className="invite-user-row" key={user.id}>
+                                <UserCard
+                                    key={user.id}
+                                    user={user}
+                                />
+                                {error[user.id] && (
+                                    <p className="error-form">{error[user.id]}</p>
+                                )}
+                                {inviteStatus[user.id] === "pending" ? (
+                                    <button className="groups-primary-btn" type="button" disabled>
+                                        ✓ Invite Sent
+                                    </button>
+                                ) : (
+                                    <button
+                                        className="groups-primary-btn"
+                                        type="button"
+                                        onClick={() => handleInvite(user.id)}
+                                    >
+                                        Invite
+                                    </button>
+                                )}
 
-                        </div>
-                    ))
+                            </div>
+                        ))
 
-                )}
+                    )}
+                </div>
 
-                {page > 1 && (
-                    <button onClick={() => setPage(page - 1)}>
-                        ←
-                    </button>
-                )}
+                <div className="groups-pagination">
+                    {page > 1 ? (
+                        <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                            ← Previous
+                        </button>
+                    ) : (
+                        <button className="group-page-btn" disabled>
+                            ← Previous
+                        </button>
+                    )}
 
-                {hasNext && (
-                    <button onClick={() => setPage(page + 1)}>
-                        →
-                    </button>
-                )}
+                    <span className="pagination-page">Page {page}</span>
+
+                    {hasNext ? (
+                        <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                            Next →
+                        </button>
+                    ) : (
+                        <button className="group-page-btn" disabled>
+                            Next →
+                        </button>
+                    )}
+                </div>
 
             </div>
         </div >

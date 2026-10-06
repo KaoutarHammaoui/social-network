@@ -35,26 +35,31 @@ export default function CreateGroupComment({ groupId, postId, onCreated }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="groups-form" onSubmit={handleSubmit}>
             <textarea
+                className="form-textarea"
                 type="text"
                 name="content"
                 placeholder="Write a comment..."
+                maxLength={1000}
             />
 
             <input
+                className="group-file-input"
                 type="file"
                 name="myImage"
                 accept="image/*"
             />
 
             {serverError && (
-                <p>{serverError}</p>
+                <div className="error-form" role="alert">{serverError}</div>
             )}
 
-            <button type="submit" disabled={loading}>
-                {loading ? "Creating Comment..." : "Create Comment"}
-            </button>
+            <div className="form-actions">
+                <button className="groups-primary-btn" type="submit" disabled={loading}>
+                    {loading ? "Creating Comment..." : "Create Comment"}
+                </button>
+            </div>
         </form>
     )
 }

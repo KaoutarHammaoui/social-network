@@ -16,15 +16,15 @@ export default function GroupMembers({ groupId }) {
             const response = await getGroupMembers(groupId, search, page);
 
             const data = await response.json();
-            setHasNext(data.length > 10);
-            setMembers(data.slice(0, 10));
+            setHasNext(data.length > 15);
+            setMembers(data.slice(0, 15));
         }
 
         fetchMembers();
     }, [groupId, page, search]);
 
     return (
-        <div>
+        <div className="group-members">
             <div>
                 <Search
                     onSearch={(value) => {
@@ -33,28 +33,42 @@ export default function GroupMembers({ groupId }) {
                     }}
                 />
 
-                {members.length === 0 ? (
-                    <p>No members found.</p>
-                ) : (
-                    members.map((member) => (
-                        <UserCard
-                            key={member.id}
-                            user={member}
-                        />
-                    ))
-                )}
+                <div className="group-members-list">
+                    {members.length === 0 ? (
+                        <p className="group-empty-text">No members found.</p>
+                    ) : (
+                        members.map((member) => (
+                            <UserCard
+                                key={member.id}
+                                user={member}
+                            />
+                        ))
+                    )}
+                </div>
 
-                {page > 1 && (
-                    <button onClick={() => setPage(page - 1)}>
-                        ←
-                    </button>
-                )}
+                <div className="groups-pagination">
+                    {page > 1 ? (
+                        <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                            ← Previous
+                        </button>
+                    ) : (
+                        <button className="group-page-btn" disabled>
+                            ← Previous
+                        </button>
+                    )}
 
-                {hasNext && (
-                    <button onClick={() => setPage(page + 1)}>
-                        →
-                    </button>
-                )}
+                    <span className="pagination-page">Page {page}</span>
+
+                    {hasNext ? (
+                        <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                            Next →
+                        </button>
+                    ) : (
+                        <button className="group-page-btn" disabled>
+                            Next →
+                        </button>
+                    )}
+                </div>
 
             </div>
         </div>

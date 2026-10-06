@@ -21,32 +21,41 @@ export default function GroupEvents({ groupId, refresh = 0 }) {
 
             const data = await response.json();
 
-            setEvents(data.slice(0, 10));
-            setHasNext(data.length > 10);
+            setEvents(data.slice(0, 15));
+            setHasNext(data.length > 15);
         }
 
         fetchEvents();
     }, [groupId, page, refresh]);
 
     return (
-        <section>
-            <h2>Events</h2>
+        <section className="group-events">
 
             <EventList groupId={groupId} events={events} />
 
-            {page > 1 && (
-                <button onClick={() => setPage(page - 1)}>
-                    ← Previous
-                </button>
-            )}
+            <div className="groups-pagination">
+                {page > 1 ? (
+                    <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                        ← Previous
+                    </button>
+                ) : (
+                    <button className="group-page-btn" disabled>
+                        ← Previous
+                    </button>
+                )}
 
-            <span> PAGE {page} </span>
+                <span className="pagination-page">Page {page}</span>
 
-            {hasNext && (
-                <button onClick={() => setPage(page + 1)}>
-                    Next →
-                </button>
-            )}
+                {hasNext ? (
+                    <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                        Next →
+                    </button>
+                ) : (
+                    <button className="group-page-btn" disabled>
+                        Next →
+                    </button>
+                )}
+            </div>
         </section>
     )
 }

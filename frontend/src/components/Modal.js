@@ -19,6 +19,7 @@ export default function Modal({ open, onClose, title, children }) {
 
     return (
         <dialog
+            className="modal-dialog"
             ref={dialogRef}
             onClick={(e) => {
                 if (e.target === dialogRef.current) {
@@ -27,10 +28,11 @@ export default function Modal({ open, onClose, title, children }) {
             }}
             onClose={onClose}
         >
-            <div>
-                {title && <h3>{title}</h3>}
+            <div className="modal-header">
+                {title && <h3 className="modal-title">{title}</h3>}
 
                 <button
+                    className="modal-close-btn"
                     type="button"
                     onClick={onClose}
                     aria-label="Close"

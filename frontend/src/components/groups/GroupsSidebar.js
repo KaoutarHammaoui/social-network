@@ -3,23 +3,23 @@ import GroupSearch from "./GroupsSearch";
 
 export default function GroupsSidebar({ onCreateGroup }) {
     return (
-        <aside>
-            <h2>Groups</h2>
+        <aside className="sidebar-card groups-sidebar">
+            <h2 className="sidebar-title">Groups</h2>
 
             <GroupSearch />
 
-            <button onClick={onCreateGroup}>
+            <button className="groups-primary-btn" onClick={onCreateGroup}>
                 Create Group
             </button>
 
-            <h3>Discover</h3>
+            <h3 className="groups-sidebar-subtitle">Discover</h3>
 
-            <nav>
-                <Link href="/groups">
+            <nav className="groups-nav">
+                <Link className="group-nav-link" href="/groups">
                     All Groups
                 </Link>
 
-                <Link href="/groups?mine=true">
+                <Link className="group-nav-link" href="/groups?mine=true">
                     My Groups
                 </Link>
             </nav>

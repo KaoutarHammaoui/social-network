@@ -27,7 +27,7 @@ export default function GroupsPageContent({ groups, search }) {
             </Modal>
 
             {groups.length === 0 ? (
-                <p>
+                <p className="group-empty-text">
                     {search
                         ? `No results for "${search}".`
                         : "No groups yet."}

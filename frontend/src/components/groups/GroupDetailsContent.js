@@ -26,17 +26,18 @@ export default function GroupContent({ groupId }) {
     }
 
     return (
-        <div>
-            
+        <div className="group-content">
+
             <GroupDetailSidebar
                 groupId={groupId}
                 onCreatePost={() => setShowPostModal(true)}
                 onCreateEvent={() => setShowEventModal(true)}
             />
 
-            <div>
-                <div>
+            <div className="group-main">
+                <div className="group-tabs">
                     <button
+                        className={`group-tab ${activeTab === "posts" ? "active" : ""}`}
                         type="button"
                         onClick={() => setActiveTab("posts")}
                     >
@@ -44,6 +45,7 @@ export default function GroupContent({ groupId }) {
                     </button>
 
                     <button
+                        className={`group-tab ${activeTab === "events" ? "active" : ""}`}
                         type="button"
                         onClick={() => setActiveTab("events")}
                     >
