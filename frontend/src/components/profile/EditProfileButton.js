@@ -20,14 +20,8 @@ export default function EditProfileButton({profile}) {
             <ProfileEditor
                 profile={profile}
                 onSuccess={()=>{setEditing(false)}}
+                onCancel={() => setEditing(false)}
             />
-            <button
-                className="profile-action-btn profile-action-btn-secondary profile-editor-cancel"
-                type="button"
-                onClick={() => setEditing(false)}
-            >
-                Cancel
-            </button>
         </div>
     )
 }

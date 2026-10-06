@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useRouter } from 'next/navigation';
 import { capitalize } from "@/lib/utils/helpers";
 
-export default function ProfileEditor({ profile , onSuccess }) {
+export default function ProfileEditor({ profile , onSuccess, onCancel }) {
     const router = useRouter();
     
     const [firstName, setFirstName] = useState(profile.first_name);
@@ -177,9 +177,23 @@ export default function ProfileEditor({ profile , onSuccess }) {
                 <p className="profile-editor-error profile-editor-server-error">{ serverError}</p>
             )}
 
-            <button className="profile-action-btn profile-action-btn-primary profile-editor-submit" type="submit" disabled={loading}>
-                {loading?"Updating Profile...":"Save"}
-            </button>
+            <div className="profile-editor-actions">
+                <button
+                    className="profile-action-btn profile-action-btn-secondary profile-editor-action"
+                    type="button"
+                    onClick={onCancel}
+                    disabled={loading}
+                >
+                    Cancel
+                </button>
+                <button
+                    className="profile-action-btn profile-action-btn-primary profile-editor-action"
+                    type="submit"
+                    disabled={loading}
+                >
+                    {loading?"Saving...":"Save"}
+                </button>
+            </div>
         </form>
     )
 }

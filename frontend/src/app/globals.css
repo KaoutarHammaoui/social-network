@@ -3015,22 +3015,25 @@ a {
 .profile-lists {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
 }
 
 .profile-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
+    max-width: 360px;
+    margin: 0 auto;
 }
 
 .profile-stat-button {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    min-height: 86px;
-    padding: 14px;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
     background: var(--color-surface-soft);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-md);
@@ -3048,16 +3051,78 @@ a {
 
 .profile-stat-count {
     color: var(--text-primary);
-    font-size: 24px;
+    font-size: 16px;
     font-weight: 700;
     line-height: 1;
 }
 
 .profile-stat-label {
-    margin-top: 6px;
     color: var(--text-muted);
     font-size: 12px;
     font-weight: 700;
+}
+
+.follow-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 96px 20px 32px;
+    background: rgba(20, 43, 58, 0.34);
+    overflow-y: auto;
+}
+
+.follow-modal {
+    position: relative;
+    width: min(520px, 100%);
+    max-height: min(680px, calc(100vh - 128px));
+    background: var(--color-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.follow-modal .follow-list {
+    max-height: inherit;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.follow-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 12px;
+    background: var(--color-surface-soft);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 700;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.follow-modal-close:hover {
+    background: var(--color-danger-soft);
+    border-color: rgba(212, 90, 99, 0.24);
+    color: var(--color-danger);
+}
+
+.follow-modal .profile-section-title {
+    padding-right: 84px;
 }
 
 .follow-list {
@@ -3218,7 +3283,7 @@ a {
 
 .profile-editor-field-full,
 .profile-editor-server-error,
-.profile-editor-submit {
+.profile-editor-actions {
     grid-column: 1 / -1;
 }
 
@@ -3253,12 +3318,16 @@ a {
     padding: 9px 12px;
 }
 
-.profile-editor-submit {
-    justify-self: start;
+.profile-editor-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
 }
 
-.profile-editor-cancel {
-    margin-top: 12px;
+.profile-editor-action {
+    width: 116px;
+    min-width: 116px;
 }
 
 @media (max-width: 760px) {
@@ -3333,10 +3402,29 @@ a {
     }
 
     .profile-stats {
-        gap: 10px;
+        max-width: none;
     }
 
     .profile-editor-form {
         grid-template-columns: 1fr;
+    }
+
+    .profile-editor-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .profile-editor-action {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .follow-modal-backdrop {
+        padding: 76px 10px 24px;
+    }
+
+    .follow-modal {
+        max-height: calc(100vh - 100px);
+        border-radius: var(--radius-md);
     }
 }
