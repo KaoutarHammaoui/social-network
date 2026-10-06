@@ -2,6 +2,8 @@
 import { createContext, useContext, useState, useEffect} from 'react';
 import { getCurrentUser } from '@/lib/api/client/auth';
 
+import { chatSocket } from '@/lib/api/client/websocket';
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({children}) {
@@ -20,6 +22,7 @@ export function AuthProvider({children}) {
 
                 const data = await response.json();
                 setUser(data.user);
+                chatSocket.connect();
                 console.log(data.user);
                 
 
@@ -32,6 +35,9 @@ export function AuthProvider({children}) {
         }
 
         loadUser();
+        return () => {
+            chatSocket.disconnect()
+        }
     }, []);
 
     async function logout() {
@@ -49,6 +55,7 @@ export function AuthProvider({children}) {
                 return;
             }
             setUser(null);
+            chatSocket.disconnect();
             
         } catch (error) {
             console.error("Logout failed:", error);
