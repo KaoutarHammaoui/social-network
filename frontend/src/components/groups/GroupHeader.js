@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useState } from "react";
 import GroupMembers from "./GroupMembers";
 import Modal from "../Modal";
+import ExpandableText from "./ExpandableText";
 
 export default function GroupHearder({ group }) {
     const [showMembers, setShowMembers] = useState(false)
@@ -12,7 +13,10 @@ export default function GroupHearder({ group }) {
             <Link className="groups-back-link" href="/groups">← Back to Groups</Link>
 
             <h1 className="group-header-title">{group.title}</h1>
-            <p className="group-header-desc">{group.description}</p>
+            <ExpandableText
+                className="group-header-desc"
+                content={group.description}
+            />
 
             <div className="group-header-actions">
                 <button

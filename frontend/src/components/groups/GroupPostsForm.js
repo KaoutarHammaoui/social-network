@@ -50,6 +50,7 @@ export default function CreateGroupPost({ groupId, onCancel, onCreated }) {
                     id="group-post-title"
                     name="title"
                     placeholder="Post title"
+                    maxLength={64}
                     required
                 />
             </div>
@@ -61,6 +62,7 @@ export default function CreateGroupPost({ groupId, onCancel, onCreated }) {
                     id="group-post-content"
                     name="content"
                     placeholder="What's on your mind?"
+                    maxLength={3000}
                 />
             </div>
 

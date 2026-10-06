@@ -4,6 +4,7 @@ import { useState } from "react";
 import CommentList from "./GroupCommentList";
 import { getFullImageUrl } from "@/lib/api/client/api";
 import PostCommentHeader from "./PostCommentHeader";
+import ExpandableText from "./ExpandableText";
 
 export default function PostCard({ groupId, post }) {
     const [showComments, setShowComments] = useState(false)
@@ -13,7 +14,10 @@ export default function PostCard({ groupId, post }) {
             <PostCommentHeader item={post} />
             <h3 className="post-title">{post.title}</h3>
 
-            <p className="post-text">{post.content}</p>
+            <ExpandableText
+                className="post-text"
+                content={post.content}
+            />
 
             {post.imagePath && (
                 <img

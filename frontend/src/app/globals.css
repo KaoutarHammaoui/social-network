@@ -2575,6 +2575,24 @@ main {
   overflow: hidden;
 }
 
+.group-card-desc.is-expanded {
+  display: block;
+  line-clamp: unset;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.see-more-btn {
+  background: none;
+  border: none;
+  color: #991717;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 4px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
 .group-card-actions {
   display: flex;
   align-items: center;

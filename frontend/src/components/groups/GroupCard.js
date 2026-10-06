@@ -3,11 +3,11 @@
 import { requestToJoin } from "@/lib/api/client/groups";
 import Link from "next/link";
 import { useState } from "react";
+import ExpandableText from "./ExpandableText";
 
 export default function GroupCard({ group }) {
     const [error, setError] = useState("")
     const [btnState , setBtnState] = useState(group.membershipStatus)
-
     async function handleJoinRequest(groupId) {
         const response = await requestToJoin(group.id)
         const result = await response.json()
@@ -21,7 +21,12 @@ export default function GroupCard({ group }) {
     return (
         <div className="group-card">
             <h2 className="group-card-title">{group.title}</h2>
-            <p className="group-card-desc">{group.description}</p>
+            <ExpandableText
+                className="group-card-desc"
+                expandedClassName="is-expanded"
+                content={group.description}
+                maxLength={70}
+            />
             {error && <p className="error-form">{error}</p>}
             <div className="group-card-actions">
                 {btnState === "member" ? (

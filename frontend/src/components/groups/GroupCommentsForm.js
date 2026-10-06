@@ -41,6 +41,7 @@ export default function CreateGroupComment({ groupId, postId, onCreated }) {
                 type="text"
                 name="content"
                 placeholder="Write a comment..."
+                maxLength={1000}
             />
 
             <input

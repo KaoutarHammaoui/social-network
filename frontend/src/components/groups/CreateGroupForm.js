@@ -57,6 +57,7 @@ export default function CreateGroupForm({ onCancel }) {
                     type="text"
                     id="title"
                     name="title"
+                    maxLength={64}
                     required
                 />
             </div>
@@ -67,6 +68,7 @@ export default function CreateGroupForm({ onCancel }) {
                     className="form-textarea"
                     id="description"
                     name="description"
+                    maxLength={200}
                 />
             </div>
 
@@ -91,4 +93,3 @@ export default function CreateGroupForm({ onCancel }) {
         </form>
     )
 }
-
