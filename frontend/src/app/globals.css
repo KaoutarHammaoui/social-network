@@ -950,9 +950,24 @@ main {
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
 }
+/* Supprimer la flèche par défaut de <summary> */
+.comments-details summary {
+  list-style: none;
+  cursor: pointer;
+}
+.comments-details summary::-webkit-details-marker {
+  display: none;
+}
 
-/* Garder le popover visible quand la checkbox est cochée */
-.toggle-comments-checkbox:checked~.comments-popover {
+/* Afficher le popover quand <details> est ouvert */
+.comments-details[open] .comments-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+/* Ce code fonctionne déjà avec type="radio" */
+.toggle-comments-checkbox:checked ~ .comments-popover {
   opacity: 1;
   visibility: visible;
   transform: translateX(0);
@@ -1189,6 +1204,29 @@ main {
   transform: scale(0.94);
 }
 
+@media (max-width: 768px) {
+  .comments-popover {
+    position: absolute;
+    top: calc(100% + 12px); 
+    left: auto;
+    right: 0;               /* S'aligne à droite par rapport au bouton */
+    width: min(340px, 85vw);/* S'adapte à la largeur de l'écran mobile */
+    max-height: 350px;
+    z-index: 200;
+  }
+
+  /* Modification de la flèche du popover pour qu'elle pointe vers le haut */
+  .comments-popover::after {
+    top: -6px;
+    left: auto;
+    right: 18px;
+    border-left: none;
+    border-bottom: none;
+    border-top: 1px solid #2a2d3a;
+    border-right: 1px solid #2a2d3a;
+    transform: rotate(-45deg);
+  }
+}
 /* ==========================================================================
    SIDEBAR & LISTE D'UTILISATEURS
    ========================================================================== */

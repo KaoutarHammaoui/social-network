@@ -58,3 +58,18 @@ export async function searchUsers(query="", page=1, signal) {
         signal,
     })
 }
+
+
+export async function searchFollowList(userId,type, query="", page=1, signal) {
+    const params = new URLSearchParams();
+
+    if (query.trim()) {
+        params.set("q", query.trim());
+    }
+
+    params.set("page", page);
+    
+    return apiFetch(`/api/users/${userId}/${type}?${params.toString()}`, {
+        signal,
+    })
+}

@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from "react";
-import PostsFeed from "./PostsFeed";
+import { useState } from "react";
 import { InsertPost } from "@/lib/api/client/posts";
 import ChooseUsersOfPrivatePost from "./ChooseUsersOfPrivatePost";
 
