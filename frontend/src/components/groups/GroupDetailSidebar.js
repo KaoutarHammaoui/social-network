@@ -8,12 +8,13 @@ export default function GroupDetailSidebar({
     onCreateEvent,
 }) {
     return (
-        <aside>
+        <aside className="sidebar-card group-detail-sidebar">
             <InvitePeople groupId={groupId} />
 
             <hr />
 
             <button
+                className="groups-primary-btn"
                 type="button"
                 onClick={onCreatePost}
             >
@@ -21,6 +22,7 @@ export default function GroupDetailSidebar({
             </button>
 
             <button
+                className="groups-secondary-btn"
                 type="button"
                 onClick={onCreateEvent}
             >

@@ -39,8 +39,14 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 		return nil, fmt.Errorf("%w: title", ErrInvalidInput)
 	}
 
-	if strings.TrimSpace(req.Content) == "" && req.Image == nil {
+	content := strings.TrimSpace(req.Content)
+
+	if content == "" && req.Image == nil {
 		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
+	}
+
+	if len(content) > 3000 {
+		return nil, fmt.Errorf("%w: content is too long ", ErrInvalidInput)
 	}
 
 	imagePath, err := saveUpload(ctx, req.Image, req.ImageHeader)
@@ -95,8 +101,14 @@ func (s *Service) CreateComment(ctx context.Context, groupID, postID int64, req 
 		return nil, err
 	}
 
-	if strings.TrimSpace(req.Content) == "" && req.Image == nil {
+	content := strings.TrimSpace(req.Content)
+
+	if content == "" && req.Image == nil {
 		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
+	}
+
+	if len(content) > 1000 {
+		return nil, fmt.Errorf("%w: content is too long", ErrInvalidInput)
 	}
 
 	imagePath, err := saveUpload(ctx, req.Image, req.ImageHeader)

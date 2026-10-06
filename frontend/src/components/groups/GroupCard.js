@@ -3,11 +3,11 @@
 import { requestToJoin } from "@/lib/api/client/groups";
 import Link from "next/link";
 import { useState } from "react";
+import ExpandableText from "./ExpandableText";
 
 export default function GroupCard({ group }) {
     const [error, setError] = useState("")
     const [btnState , setBtnState] = useState(group.membershipStatus)
-
     async function handleJoinRequest(groupId) {
         const response = await requestToJoin(group.id)
         const result = await response.json()
@@ -20,23 +20,30 @@ export default function GroupCard({ group }) {
 
     return (
         <div className="group-card">
-            <h2>{group.title}</h2>
-            <p>{group.description}</p>
-            {error && <p>{error}</p>}
-            {btnState === "member" ? (
-                <Link href={`/groups/${group.id}`}>
-                    View Group
-                </Link>
-            ) : btnState === "pending" ? (
-                <button disabled>
-                    ✓ Request Sent
-                </button>
-            ) : (
-                <button onClick={() => handleJoinRequest(group.id)}>
-                    Send request
-                </button>
+            <h2 className="group-card-title">{group.title}</h2>
+            <ExpandableText
+                className="group-card-desc"
+                expandedClassName="is-expanded"
+                content={group.description}
+                maxLength={70}
+            />
+            {error && <p className="error-form">{error}</p>}
+            <div className="group-card-actions">
+                {btnState === "member" ? (
+                    <Link className="group-card__action group-card__view-btn" href={`/groups/${group.id}`}>
+                        View Group
+                    </Link>
+                ) : btnState === "pending" ? (
+                    <button className="group-card__action group-card__request-sent-btn" disabled>
+                        ✓ Request Sent
+                    </button>
+                ) : (
+                    <button className="group-card__action group-card__send-request-btn" onClick={() => handleJoinRequest(group.id)}>
+                        Send request
+                    </button>
 
-            )}
+                )}
+            </div>
         </div>
     )
 } 

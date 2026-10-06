@@ -2,7 +2,7 @@ import { FetchFollowersByCurrentUser } from "@/lib/api/server/posts";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
 
-export default function ChooseUsersOfPrivatePost() {
+export default function ChooseUsersOfPrivatePost({ users, setUsers }) {
   const RefScroll = useRef(null)
   const { user } = useAuth();
   const [suggUsers, setSuggUsers] = useState([])
@@ -27,25 +27,28 @@ export default function ChooseUsersOfPrivatePost() {
   }, [hasMore])
 
   const SearchHandle = (e) => {
-        setValue(e.target.value)
+    setValue(e.target.value)
 
-    if (e.target.value=="") {
-      setShow(true)
-      return
-    }
     setShow(false)
     LoadingSearchFollowers(e.target.value)
   }
-  const AddUser = (user) => {
-    setSelectedUser((prev) => {
-      if (prev.some((u) => u.id === user.id)) {
-        return prev;
-      }
-      return [...prev, user];
-    });
-    setValue("")
-    setShow(true);
+const AddUser = (user) => {
+  if (selectedUser.some((u) => u.id === user.id)) {
+    return;
+  }
+
+  const newSelectedUsers = [...selectedUser, user];
+
+  setSelectedUser(newSelectedUsers);
+  setUsers(newSelectedUsers.map((u) => u.id));
+
+  setValue("");
+  setShow(true);
 };
+
+  const DeleteUserSelected = (userId) => {
+    setSelectedUser((prev) => prev.filter((p) => p.id != userId))
+  }
   return (
     <aside className="floating-followers-sidebar">
       <div className="followers-panel-header">
@@ -67,7 +70,7 @@ export default function ChooseUsersOfPrivatePost() {
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" placeholder="Search followers..." className="followers-search-input"  onChange={(e) => SearchHandle(e)} value={value}/>
+          <input type="text" placeholder="Search followers..." className="followers-search-input" onChange={(e) => SearchHandle(e)} value={value} />
         </div>
         <div className="search-dropdown-results" style={{ display: !show ? 'block' : 'none' }}>
           {
@@ -96,25 +99,38 @@ export default function ChooseUsersOfPrivatePost() {
       <div className="followers-vertical-list">
         {
           selectedUser.map((user, index) => {
-            return(
+            return (
               <div className="follower-card-row selected" key={index}>
-              <div className="follower-user-info">
-                <div className="follower-avatar-wrapper">
+                <div className="follower-user-info">
+                  <div className="follower-avatar-wrapper">
                     {
                       user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="avatar" />) : (<svg className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
                     }
-                  <span className="online-status"></span>
+                    <span className="online-status"></span>
+                  </div>
+                  <div className="follower-text">
+                    <span className="follower-name">{user.first_name} {user.last_name}</span>
+                  </div>
                 </div>
-                <div className="follower-text">
-                  <span className="follower-name">{user.first_name} {user.last_name}</span>
-                </div>
+                <button
+                  type="button"
+                  className="check-btn subtract-btn"
+                  onClick={() => { DeleteUserSelected(user.id); }}
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
               </div>
-              <button type="button" className="check-btn checked" aria-label="Décocher">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </button>
-            </div>
             )
           })
         }

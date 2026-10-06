@@ -14,20 +14,18 @@ export default function GroupPosts({ groupId, refresh = 0 }) {
             const response = await getGroupPosts(groupId, page);
             const data = await response.json();
 
-            setPosts(data.slice(0, 10));
-            setHasNext(data.length > 10);
+            setPosts(data.slice(0, 15));
+            setHasNext(data.length > 15);
         }
 
         fetchPosts();
     }, [groupId, page, refresh])
 
     return (
-        <section>
-            <h2>Posts</h2>
-
+        <section className="group-posts">
             {posts.length === 0
                 ? (
-                    <p>No Posts Yet. </p>
+                    <p className="group-empty-text">No Posts Yet. </p>
                 ) : (posts.map((post) => (
                     <PostCard
                         key={post.id}
@@ -37,17 +35,29 @@ export default function GroupPosts({ groupId, refresh = 0 }) {
                 ))
                 )}
 
-            {page > 1 && (
-                <button onClick={() => setPage(page - 1)}>
-                    ← Previous
-                </button>
-            )}
+            <div className="groups-pagination">
+                {page > 1 ? (
+                    <button className="group-page-btn" onClick={() => setPage(page - 1)}>
+                        ← Previous
+                    </button>
+                ) : (
+                    <button className="group-page-btn" disabled>
+                        ← Previous
+                    </button>
+                )}
 
-            {hasNext && (
-                <button onClick={() => setPage(page + 1)}>
-                    Next →
-                </button>
-            )}
+                <span className="pagination-page">Page {page}</span>
+
+                {hasNext ? (
+                    <button className="group-page-btn" onClick={() => setPage(page + 1)}>
+                        Next →
+                    </button>
+                ) : (
+                    <button className="group-page-btn" disabled>
+                        Next →
+                    </button>
+                )}
+            </div>
         </section>
     );
 }
