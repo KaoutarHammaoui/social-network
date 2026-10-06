@@ -4,17 +4,16 @@ import { useState } from "react";
 import { InsertPost } from "@/lib/api/client/posts";
 import ChooseUsersOfPrivatePost from "./ChooseUsersOfPrivatePost";
 
-export default function CreatePostFeed({setRefreshP}) {
+export default function CreatePostFeed({ setRefreshP }) {
     const [error, setError] = useState("");
     const [title, setTitle] = useState("")
     const [content, setContent] = useState("")
     const [state, setState] = useState("0")
     const [image, setImage] = useState(null)
     const [users, setUsers] = useState([])
-  
+
     const InsertPostFeed = async (data) => {
         let res = await InsertPost(data)
-        console.log(res)
         if (res.error) {
             setError(res.error)
             return
@@ -46,18 +45,22 @@ export default function CreatePostFeed({setRefreshP}) {
         data.append("title", title)
         data.append("content", content)
         data.append("state", state)
-
         if (image) {
             data.append("myImage", image)
         }
-
+        
+        if (users){
+            users.forEach((id)=>{
+                data.append("users", id)
+            })
+        }
         InsertPostFeed(data)
     }
 
 
     return (
         <div className="create-post-container" >
-            <input type="checkbox" id="toggle-post" className="toggle-checkbox" hidden  />
+            <input type="checkbox" id="toggle-post" className="toggle-checkbox" hidden />
 
             <label htmlFor="toggle-post" className="create-post-trigger">
                 <div className="create-post-btn-toggle">
@@ -125,7 +128,7 @@ export default function CreatePostFeed({setRefreshP}) {
                                 <option value="1">🔑 Almost-Private</option>
                                 <option value="2">🔒 Private</option>
                             </select>
-                           
+
                         </div>
                     </div>
                     {error && (
@@ -147,11 +150,11 @@ export default function CreatePostFeed({setRefreshP}) {
                         </button>
                     </div>
                 </form>
-                 {
-                                state === "2" && (
-                                    <ChooseUsersOfPrivatePost users = {users} setUsers = {setUsers} />
-                                )
-                            }
+                {
+                    state === "2" && (
+                        <ChooseUsersOfPrivatePost users={users} setUsers={setUsers} />
+                    )
+                }
             </div>
         </div>
     );
