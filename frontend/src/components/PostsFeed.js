@@ -202,7 +202,6 @@ export default function PostsFeed({refresh, setRefreshP}) {
                     </summary>
                     <CommentsPost idPost={post.id} setPosts={setPosts} />
                   </details>
-                  {/* §JJ:l */}
                 </div>
               </footer>
 
