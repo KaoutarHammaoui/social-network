@@ -2061,11 +2061,12 @@ main {
 }
 
 .groups-page {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  display: flex;
+  /* grid-template-columns: 300px minmax(0, 1fr); */
+  flex-direction: column;       
   gap: 24px;
   width: 100%;
-  align-items: start;
+  /* align-items: start; */
 }
 
 .group-content {
@@ -2086,7 +2087,7 @@ main {
 /* --- Sidebars --- */
 .groups-sidebar,
 .group-detail-sidebar {
-  position: sticky;
+  position: static;
   top: 100px;
   display: flex;
   flex-direction: column;
