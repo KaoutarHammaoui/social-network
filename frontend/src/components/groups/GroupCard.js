@@ -25,15 +25,15 @@ export default function GroupCard({ group }) {
             {error && <p className="error-form">{error}</p>}
             <div className="group-card-actions">
                 {btnState === "member" ? (
-                    <Link className="groups-primary-btn" href={`/groups/${group.id}`}>
+                    <Link className="group-card__action group-card__view-btn" href={`/groups/${group.id}`}>
                         View Group
                     </Link>
                 ) : btnState === "pending" ? (
-                    <button className="groups-primary-btn" disabled>
+                    <button className="group-card__action group-card__request-sent-btn" disabled>
                         ✓ Request Sent
                     </button>
                 ) : (
-                    <button className="groups-primary-btn" onClick={() => handleJoinRequest(group.id)}>
+                    <button className="group-card__action group-card__send-request-btn" onClick={() => handleJoinRequest(group.id)}>
                         Send request
                     </button>
 

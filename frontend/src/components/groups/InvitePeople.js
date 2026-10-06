@@ -25,8 +25,8 @@ export default function InvitePeople({ groupId }) {
 
             const data = await response.json();
 
-            setHasNext(data.length > 10);
-            setUsers(data.slice(0, 10));
+            setHasNext(data.length > 15);
+            setUsers(data.slice(0, 15));
             setInviteStatus((prev) => {
                 const next = { ...prev };
                 data.forEach((user) => {

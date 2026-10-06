@@ -21,8 +21,8 @@ export default function CommentList({ groupId, postId }) {
 
             const data = await response.json()
 
-            setComments(data.slice(0, 10))
-            setHasNext(data.length > 10)
+            setComments(data.slice(0, 15))
+            setHasNext(data.length > 15)
         }
 
         fetchComments();

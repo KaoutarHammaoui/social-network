@@ -14,8 +14,8 @@ export default function GroupPosts({ groupId, refresh = 0 }) {
             const response = await getGroupPosts(groupId, page);
             const data = await response.json();
 
-            setPosts(data.slice(0, 10));
-            setHasNext(data.length > 10);
+            setPosts(data.slice(0, 15));
+            setHasNext(data.length > 15);
         }
 
         fetchPosts();
