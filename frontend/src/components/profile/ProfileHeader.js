@@ -7,19 +7,23 @@ export default function ProfileHeader({ profile }) {
     
     return (
         <section className="profile-header">
-            
+            <div className="profile-avatar-wrap">
                 <img
+                    className="profile-avatar"
                     src={avatar}
                     alt={`${profile.first_name}'s avatar`}
                 />
+            </div>
 
-            <div>
-                <h1>{profile.first_name} {profile.last_name}</h1>
+            <div className="profile-title-block">
+                <h1 className="profile-name">{profile.first_name} {profile.last_name}</h1>
                 {profile.nickname && (
-                    <p>@{profile.nickname }</p>
+                    <p className="profile-handle">@{profile.nickname }</p>
                 )}
             </div>
-            <FollowButton profile={profile}/>
+            <div className="profile-header-actions">
+                <FollowButton profile={profile}/>
+            </div>
         </section>
     )
 }

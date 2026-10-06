@@ -155,16 +155,17 @@ export default function FollowButton({ profile }) {
     //rendering
     if (relation.following && relation.follow_request_received) {
         return (
-            <div>
-                <div>
-                    <button onClick={handleAcceptRequest} disabled={loading}>
+            <div className="profile-action-stack">
+                <div className="profile-request-actions">
+                    <button className="profile-action-btn profile-action-btn-primary" onClick={handleAcceptRequest} disabled={loading}>
                         Accept
                     </button>
-                    <button onClick={handleDeclineRequest} disabled={loading}>
+                    <button className="profile-action-btn profile-action-btn-secondary" onClick={handleDeclineRequest} disabled={loading}>
                         Reject
                     </button>
                 </div>
                 <button
+                    className="profile-action-btn profile-action-btn-secondary"
                     onClick={handleUnfollow}
                     disabled={loading}
                     onMouseEnter={()=>{setHovering(true)}}
@@ -178,6 +179,7 @@ export default function FollowButton({ profile }) {
     if (relation.following) {
         return (
             <button
+                className="profile-action-btn profile-action-btn-secondary"
                 onClick={handleUnfollow}
                 disabled={loading}
                 onMouseEnter={()=>{setHovering(true)}}
@@ -190,16 +192,17 @@ export default function FollowButton({ profile }) {
 
     if (relation.follow_request_sent && relation.follow_request_received) {
         return (
-            <div>
-                <div>
-                    <button onClick={handleAcceptRequest} disabled={loading}>
+            <div className="profile-action-stack">
+                <div className="profile-request-actions">
+                    <button className="profile-action-btn profile-action-btn-primary" onClick={handleAcceptRequest} disabled={loading}>
                         Accept
                     </button>
-                    <button onClick={handleDeclineRequest} disabled={loading}>
+                    <button className="profile-action-btn profile-action-btn-secondary" onClick={handleDeclineRequest} disabled={loading}>
                         Reject
                     </button>
                 </div>
                 <button
+                    className="profile-action-btn profile-action-btn-secondary"
                     onClick={handleCancelRequest}
                     disabled={loading}
                     onMouseEnter={()=>{setHovering(true)}}
@@ -214,11 +217,11 @@ export default function FollowButton({ profile }) {
 
     if (relation.follow_request_received) {
         return (
-            <div>
-                <button onClick={handleAcceptRequest} disabled={loading}>
+            <div className="profile-request-actions">
+                <button className="profile-action-btn profile-action-btn-primary" onClick={handleAcceptRequest} disabled={loading}>
                     Accept
                 </button>
-                <button onClick={handleDeclineRequest} disabled={loading}>
+                <button className="profile-action-btn profile-action-btn-secondary" onClick={handleDeclineRequest} disabled={loading}>
                     Reject
                 </button>
             </div>
@@ -228,6 +231,7 @@ export default function FollowButton({ profile }) {
     if (relation.follow_request_sent) {
         return (
             <button
+                className="profile-action-btn profile-action-btn-secondary"
                 onClick={handleCancelRequest}
                 disabled={loading}
                 onMouseEnter={()=>{setHovering(true)}}
@@ -238,8 +242,9 @@ export default function FollowButton({ profile }) {
         )
     }
     return (
-        <div>
+        <div className="profile-action-stack">
             <button
+                className="profile-action-btn profile-action-btn-primary"
                 onClick={handleFollow}
                 disabled={loading}
             >
@@ -248,4 +253,3 @@ export default function FollowButton({ profile }) {
         </div>
     )
 }
-

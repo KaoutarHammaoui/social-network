@@ -7,6 +7,7 @@ export default function EditProfileButton({profile}) {
     if (!editing) {
         return (
             <button
+                className="profile-action-btn profile-action-btn-secondary"
                 type='button'
                 onClick={()=>setEditing(true)}>
                 Edit profile
@@ -15,12 +16,13 @@ export default function EditProfileButton({profile}) {
     }
 
     return (
-        <div>
+        <div className="profile-editor-panel">
             <ProfileEditor
                 profile={profile}
                 onSuccess={()=>{setEditing(false)}}
             />
             <button
+                className="profile-action-btn profile-action-btn-secondary profile-editor-cancel"
                 type="button"
                 onClick={() => setEditing(false)}
             >

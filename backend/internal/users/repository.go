@@ -344,6 +344,7 @@ func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId
 	if err != nil {
 		return err
 	}
+	log.Println("Creating follow from request: followerId =", followerId, ", followingId =", followingId)
 
 	defer tx.Rollback()
 
@@ -354,7 +355,7 @@ func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId
 	}
 
 	// Delete from follow Request
-	_, err = r.db.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
+	_, err = tx.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
 	if err != nil {
 		return err
 	}

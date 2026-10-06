@@ -8,7 +8,7 @@ export default function ProfileLists({followersCount,followingsCount,profileId})
     const [activeList, setActiveList] = useState(null);
 
     return (
-        <>
+        <section className="profile-lists">
             <ProfileStats
                 followers={followersCount}
                 followings={followingsCount}
@@ -21,6 +21,6 @@ export default function ProfileLists({followersCount,followingsCount,profileId})
             {activeList === "followings" && (
                 <FollowList profileId={profileId} type="following"/>
             )}
-        </>
+        </section>
     )
 }
