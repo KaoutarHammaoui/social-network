@@ -14,6 +14,10 @@ export async function getConversation(otherUserId, limit = 20, offset = 0) {
   );
 }
 
+export async function getRecentConversations(limit = 20, offset = 0) {
+  return apiFetch(`/api/messages?limit=${limit}&offset=${offset}`);
+}
+
 export async function markAsRead(messageId) {
   return apiFetch(`/api/messages/${messageId}/read`, {
     method: "POST",
