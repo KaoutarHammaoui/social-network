@@ -94,7 +94,7 @@ func (s *Service) IsMember(ctx context.Context, groupID, userID int64) (bool, er
 }
 
 func (s *Service) ListMemberIDs(ctx context.Context, groupID int64) ([]int, error) {
-	members, err := s.repo.ListMembersForGroup(ctx, groupID)
+	members, err := s.repo.ListMembersForGroup(ctx, groupID, "", 100000, 0)
 	if err != nil {
 		return nil, err
 	}
