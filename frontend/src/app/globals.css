@@ -27,7 +27,6 @@ body {
   font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  min-height: 100vh;
   margin: 0;
   background-color: var(--bg-main);
   color: var(--color-dark);
@@ -1207,7 +1206,7 @@ main {
 @media (max-width: 768px) {
   .comments-popover {
     position: absolute;
-    top: calc(100% + 12px); 
+    top: calc(100% + 12px);
     left: auto;
     right: 0;               /* S'aligne à droite par rapport au bouton */
     width: min(340px, 85vw);/* S'adapte à la largeur de l'écran mobile */
@@ -2063,12 +2062,28 @@ main {
 .groups-page {
   display: flex;
   /* grid-template-columns: 300px minmax(0, 1fr); */
-  flex-direction: column;       
+  flex-direction: column;
   gap: 24px;
   width: 100%;
   /* align-items: start; */
 }
 
+/* =========================================================
+   GROUP DETAIL LAYOUT STRETCH
+   ---------------------------------------------------------
+   The detail page was using a grid with items aligned to the top,
+   so the sidebar and content pane stayed visually short instead of
+   filling the entire card height. Stretching the grid items keeps
+   both panels aligned and makes the layout feel intentional.
+   ========================================================= */
+/* =========================================================
+   GROUP DETAIL PANEL STRETCH
+   ---------------------------------------------------------
+   The sidebar and main content need to live inside a shared
+   container so they can expand to the same column height.
+   This keeps the detail layout visually aligned without changing
+   the behavior of any group actions.
+   ========================================================= */
 .group-content {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
@@ -2683,7 +2698,7 @@ main {
 
 @media (max-width: 1100px) {
   .groups-container {
-     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3104,11 +3119,18 @@ main {
   width: 100%;
 }
 
-.group-members-list,
+.group-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .invite-people-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  height: 350px;
+  overflow: auto;
 }
 
 .group-members-list {
