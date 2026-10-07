@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"context"
 	"database/sql"
 )
 
@@ -38,7 +39,17 @@ func (r *Repositiry) GetMessageByID(id int) (*Message, error) {
 
 func (r *Repositiry) GetConversation(fstUser, ndUser,limit,offset int)([]Message,error){
 	//THE WHERE CONDITION IS NOT DUPLICATED, TS JUST 2 CHECK BOTH USER 1 ADN USER2
-	query:=`SELECT id, sender_id, receiver_id,content,is_read,created_at FROM messages WHERE (sender_id=? AND receiver_id =?) OR (sender_id=? AND receiver_id =?) ORDER BY created_at ASC LIMIT? OFFSET?`
+	query:=`
+		SELECT id, sender_id, receiver_id, content, is_read, created_at
+		FROM (
+			SELECT id, sender_id, receiver_id, content, is_read, created_at
+			FROM messages
+			WHERE (sender_id = ? AND receiver_id = ?)
+				OR (sender_id = ? AND receiver_id = ?)
+			ORDER BY created_at DESC, id DESC
+			LIMIT ? OFFSET ?
+		)
+		ORDER BY created_at ASC, id ASC`
 	rows,resErr:=r.db.Query(query,fstUser,ndUser,ndUser,fstUser,limit,offset)
 	if resErr!=nil{
 		return nil,resErr
@@ -54,6 +65,71 @@ func (r *Repositiry) GetConversation(fstUser, ndUser,limit,offset int)([]Message
 
 	}
 	return  conversation,rows.Err()	
+}
+
+func (r *Repositiry) GetRecentConversations(ctx context.Context, userID, limit, offset int) ([]ConversationSummary, error) {
+	query := `
+		WITH conversation_users AS (
+			SELECT receiver_id AS user_id
+			FROM messages
+			WHERE sender_id = ?
+			UNION
+			SELECT sender_id AS user_id
+			FROM messages
+			WHERE receiver_id = ?
+		)
+		SELECT
+			u.id,
+			u.first_name,
+			u.last_name,
+			COALESCE(u.nickname, ''),
+			COALESCE(u.avatar_path, ''),
+			latest.content,
+			latest.created_at,
+			(
+				SELECT COUNT(*)
+				FROM messages unread
+				WHERE unread.sender_id = u.id
+					AND unread.receiver_id = ?
+					AND unread.is_read = 0
+			)
+		FROM conversation_users peers
+		JOIN users u ON u.id = peers.user_id
+		JOIN messages latest ON latest.id = (
+			SELECT m.id
+			FROM messages m
+			WHERE (m.sender_id = ? AND m.receiver_id = u.id)
+				OR (m.sender_id = u.id AND m.receiver_id = ?)
+			ORDER BY m.created_at DESC, m.id DESC
+			LIMIT 1
+		)
+		ORDER BY latest.created_at DESC, latest.id DESC
+		LIMIT ? OFFSET ?`
+
+	rows, err := r.db.QueryContext(ctx, query, userID, userID, userID, userID, userID, limit, offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	conversations := make([]ConversationSummary, 0)
+	for rows.Next() {
+		var conversation ConversationSummary
+		if err := rows.Scan(
+			&conversation.OtherUserID,
+			&conversation.FirstName,
+			&conversation.LastName,
+			&conversation.Nickname,
+			&conversation.Avatar,
+			&conversation.LastMessage,
+			&conversation.LastMessageAt,
+			&conversation.UnreadCount,
+		); err != nil {
+			return nil, err
+		}
+		conversations = append(conversations, conversation)
+	}
+	return conversations, rows.Err()
 }
 
 func (r *Repositiry) MarkASREad(msgID int)(error){
