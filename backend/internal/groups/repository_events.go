@@ -53,7 +53,7 @@ func (r *Repository) ListEventsForGroup(ctx context.Context, groupID, userID int
 			FROM events e
 			JOIN users u ON u.id = e.creator_id
 			WHERE e.group_id = ?
-			ORDER BY e.event_datetime DESC
+			ORDER BY e.created_at DESC, e.id DESC
 			LIMIT ? OFFSET ?`
 
 	rows, err := r.db.QueryContext(ctx, query, userID, groupID, limit, offset)
