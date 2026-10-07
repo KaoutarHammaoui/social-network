@@ -105,7 +105,7 @@ export default function CommentsPost({ idPost, setPosts }) {
     data.append("postId", idPost)
     InsertComment(data)
   }
-
+ 
   return (
     <div className="comments-popover">
       <div className="comments-popover-header">
@@ -115,17 +115,14 @@ export default function CommentsPost({ idPost, setPosts }) {
       <div className="comments-popover-body">
         {comments.map((comment, index) => {
           let time = UpdateDate(comment.createdAt);
-          const avatar = comment.avatar
-            ? `http://localhost:8080${comment.avatar.replaceAll("\\", "/")}`
-            : "/default-avatar.png";
-
+       
           const commentImg = comment.image
             ? `http://localhost:8080${comment.image.replaceAll("\\", "/")}`
             : null;
 
           return (
             <div className="comment-item" key={index}>
-              <img src={avatar} alt="Avatar" className="comment-avatar" />
+              {comment.avatar ? (<img src={`http://localhost:8080${comment.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)}
               <div className="comment-bubble">
                 <div className="comment-meta">
                   <span className="comment-author">
@@ -149,7 +146,7 @@ export default function CommentsPost({ idPost, setPosts }) {
       </div>
 
       <div className="comments-popover-footer">
-        {user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
+        {user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
         }
         <div className="comment-input-box">
 

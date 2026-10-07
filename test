@@ -1,59 +1,34 @@
-┌──────────────────────────────────────────────────────────────────────┐
-│ ← Back to Groups                                                     │
-│                                                                      │
-│  GROUP NAME                            Created by @creator           │
-│  Group description                      12 members                   │
-│                                                                      │
-├───────────────────────────────────────────────┬──────────────────────┤
-│                                               │                      │
-│  POSTS    EVENTS                              │  GROUP MEMBERS       │
-│  ─────    ──────                              │                      │
-│                                               │  🔍 Search users...  │
-│  ┌─────────────────────────────────────────┐  │                      │
-│  │ Create a post...                        │  │  Search results      │
-│  └─────────────────────────────────────────┘  │                      │
-│                                               │  @alice    [Invite]  │
-│  ┌─────────────────────────────────────────┐  │  @bob      [Invite]  │
-│  │ @username                               │  │  @charlie  [Invite]  │
-│  │                                         │  │                      │
-│  │ Post content...                         │  │  Only users who are  │
-│  │                                         │  │  NOT members appear  │
-│  │ ♡ 12       💬 4                         │  │  here.               │
-│  └─────────────────────────────────────────┘  │                      │
-│                                               │                      │
-│                                               │  ──────────────────  │
-│                                               │  JOIN REQUESTS       │
-│                                               │  Creator only        │
-│                                               │                      │
-│                                               │  @john               │
-│                                               │  [Accept] [Refuse]   │ 
-│                                               │                      │
-│                                               │  @sara               │
-│                                               │  [Accept] [Refuse]   │
-│                                               │                      │
-│                                               │                      │
-└───────────────────────────────────────────────┴──────────────────────┘
+ 5 users
+    id 
+        2 : koki
+        3: amine
+        4 : meryem
+        5: rawya
+        6: oumaima
 
-events :
+    Follows 
+    
+    koki suit amine 
+    koki sui meryem
+    koki suit rawya
 
-┌─────────────────────────────────────────┐
-│              CREATE EVENT               │
-│                                         │
-│  Title                                  │
-│  ┌───────────────────────────────────┐  │
-│  │                                   │  │
-│  └───────────────────────────────────┘  │
-│                                         │
-│  Description                            │
-│  ┌───────────────────────────────────┐  │
-│  │                                   │  │
-│  │                                   │  │
-│  └───────────────────────────────────┘  │
-│                                         │
-│  Date & Time                            │
-│  ┌───────────────────────────────────┐  │
-│  │ 2026-09-26T18:00                 │  │
-│  └───────────────────────────────────┘  │
-│                                         │
-│       [ Cancel ]     [ Create Event ]   │
-└─────────────────────────────────────────┘
+    amine suit koki
+    amine suit rawya
+    amine suit oumaima 
+
+    meryem suit koki
+    meryem suit oumaima
+
+    rawya suit amine
+    rawya suit oumaima
+
+    oumaima suit koki
+    oumaima suit meryem 
+
+
+amis ds les 2 cotes 
+    amine && koki 
+    meryem && koki 
+    rawya && amine
+    meryem && oumaima
+    
