@@ -45,7 +45,7 @@ func (h *Handler) ListGroupPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err := h.svc.ListGroupPosts(r.Context(), groupID)
+	posts, err := h.svc.ListGroupPosts(r.Context(), groupID, r.URL.Query().Get("page"))
 	if err != nil {
 		writeServiceError(w, err)
 		return
@@ -119,7 +119,7 @@ func (h *Handler) ListComments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	comments, err := h.svc.ListComments(r.Context(), groupID, postID)
+	comments, err := h.svc.ListComments(r.Context(), groupID, postID, r.URL.Query().Get("page"))
 	if err != nil {
 		writeServiceError(w, err)
 		return

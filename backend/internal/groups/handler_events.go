@@ -33,7 +33,7 @@ func (h *Handler) ListEvents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	events, err := h.svc.ListEvents(r.Context(), groupID)
+	events, err := h.svc.ListEvents(r.Context(), groupID, r.URL.Query().Get("page"))
 	if err != nil {
 		writeServiceError(w, err)
 		return

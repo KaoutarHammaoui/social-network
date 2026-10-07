@@ -1,5 +1,5 @@
 export default function Loading() {
     return (
-        <p>Loading groups...</p>
+        <p className="groups-loading">Loading groups...</p>
     );
 }

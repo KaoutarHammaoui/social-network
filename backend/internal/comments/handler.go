@@ -1,7 +1,9 @@
+
 package comments
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"social/pkg/httputil"
 	"social/pkg/utils"
@@ -86,6 +88,7 @@ func (c *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 func (c *Handler) GetCommentsByPostId(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+
 	if r.Method != "GET" {
 		httputil.Error(w, http.StatusBadRequest, "Method Not Allowed")
 		return
@@ -97,23 +100,52 @@ func (c *Handler) GetCommentsByPostId(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
 		return
 	}
-	nOffset := r.URL.Query().Get("offset")
-	offset, err := strconv.Atoi(nOffset)
-	if err != nil {
-		httputil.Error(w, http.StatusBadRequest, "Invalid number Ofsset ")
-		return
+
+	cursorCreatedAt := r.URL.Query().Get("cursorCreatedAt")
+
+	cursorID := 0
+
+	if cursorCreatedAt != "" {
+		nCursorID := r.URL.Query().Get("cursorId")
+
+		cursorID, err = strconv.Atoi(nCursorID)
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, "Invalid cursor ID")
+			return
+		}
 	}
 	nId := r.PathValue("id")
 	postId, err := strconv.Atoi(nId)
 	if err != nil {
-		httputil.Error(w, http.StatusBadRequest, "Invalid number User Id")
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Post Id")
 		return
 	}
 	if err := c.svc.CheckUserCommentPost(ctx, postId); err != nil {
 		httputil.Error(w, http.StatusBadRequest, "This User cannot see Comments of this Post Private")
 		return
 	}
-	comments, err := c.svc.repo.GetCommentsByIdPost(ctx, postId, limit, offset)
-
+	comments, err := c.svc.repo.GetCommentsByIdPost(ctx, postId, limit, cursorID, cursorCreatedAt)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	httputil.JSON(w, http.StatusOK, comments)
+}
+
+func (c *Handler) GetCommentsLengthByPostId(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	n := r.PathValue("postId")
+	postId, err := strconv.Atoi(n)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Post Id")
+		return
+	}
+
+	count, err := c.svc.repo.GetCountCommentsByPost(ctx, postId)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	fmt.Println(postId, count)
+	httputil.JSON(w, http.StatusOK, map[string]int{"count": count})
 }

@@ -1,8 +1,31 @@
-export default function GroupsPage() {
+import GroupHeader from "@/components/groups/GroupHeader";
+import GroupContent from "@/components/groups/GroupDetailsContent";
+import { getGroupDetails } from "@/lib/api/server/groups"
+import { notFound, redirect } from "next/navigation"
+
+export default async function GroupPage({ params }) {
+    const { id } = await params
+
+    const response = await getGroupDetails(id)
+
+    if (response.status === 404) {
+        notFound()
+    }
+
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+
+        const errMessage = error.error || `${response.status}: unable to fetch group`
+        throw new Error(errMessage)
+
+    }
+
+    const group = await response.json();
+
     return (
-        <main>
-            <h1>Group</h1>
-            <p>test</p>
-        </main>
+        <>
+            <GroupHeader group={group} />
+            <GroupContent groupId={group.id} />
+        </>
     )
 }

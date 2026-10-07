@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 const (
@@ -22,9 +23,15 @@ func (r *Repository) IsMember(ctx context.Context, groupID, userID int64) (bool,
 	return exists, nil
 }
 
-func (r *Repository) AddMember(ctx context.Context, member *Member) error {
+func (r *Repository) AddMember(ctx context.Context, tx *sql.Tx, member *Member) error {
 	query := `INSERT OR IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)`
-	if _, err := r.db.ExecContext(ctx, query, member.GroupID, member.UserID); err != nil {
+	var err error
+	if tx == nil {
+		_, err = r.db.ExecContext(ctx, query, member.GroupID, member.UserID)
+	} else {
+		_, err = tx.ExecContext(ctx, query, member.GroupID, member.UserID)
+	}
+	if err != nil {
 		return fmt.Errorf("groups: add member: %w", err)
 	}
 	return nil
@@ -130,9 +137,15 @@ func (r *Repository) ListInvitationsForUser(ctx context.Context, userID int64) (
 	return invitations, nil
 }
 
-func (r *Repository) UpdateInvitationStatus(ctx context.Context, id int64, status string) error {
+func (r *Repository) UpdateInvitationStatus(ctx context.Context, tx *sql.Tx, id int64, status string) error {
 	query := `UPDATE group_invitations SET status = ? WHERE id = ?`
-	if _, err := r.db.ExecContext(ctx, query, status, id); err != nil {
+	var err error
+	if tx == nil {
+		_, err = r.db.ExecContext(ctx, query, status, id)
+	} else {
+		_, err = tx.ExecContext(ctx, query, status, id)
+	}
+	if err != nil {
 		return fmt.Errorf("groups: update invitation: %w", err)
 	}
 	return nil
@@ -234,30 +247,162 @@ func (r *Repository) ListJoinRequestsForGroup(ctx context.Context, groupID int64
 	return requests, nil
 }
 
-func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, id int64, status string) error {
+func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, tx *sql.Tx, id int64, status string) error {
 	query := `UPDATE group_requests SET status = ? WHERE id = ?`
-	if _, err := r.db.ExecContext(ctx, query, status, id); err != nil {
+	var err error
+	if tx == nil {
+		_, err = r.db.ExecContext(ctx, query, status, id)
+	} else {
+		_, err = tx.ExecContext(ctx, query, status, id)
+	}
+	if err != nil {
 		return fmt.Errorf("groups: update join request: %w", err)
 	}
 	return nil
 }
 
-func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64) ([]Member, error) {
-	query := `SELECT group_id, user_id
-			FROM group_members
-			WHERE group_id = ?
-			ORDER BY user_id ASC`
+func userSearchFilter(rawQuery string) (condition, order string, args []any) {
+	searchQuery := strings.Fields(rawQuery)
 
-	rows, err := r.db.QueryContext(ctx, query, groupID)
+	switch len(searchQuery) {
+	case 0:
+		return "1 = 1", "ORDER BY u.id ASC", nil
+
+	case 1:
+		pattern1 := searchQuery[0] + "%"
+		exact1 := searchQuery[0]
+
+		condition = `(
+			u.nickname LIKE LOWER(?) 
+			OR
+			LOWER(u.first_name) LIKE LOWER(?) 
+			OR
+			LOWER(u.last_name) LIKE LOWER(?)
+		)`
+
+		order = `ORDER BY 
+		CASE 
+			WHEN u.nickname=? THEN 1
+			WHEN u.first_name=? THEN 2
+			WHEN u.last_name=? THEN 3
+			WHEN u.nickname LIKE ? THEN 4
+			WHEN LOWER(u.first_name) LIKE LOWER(?) THEN 4
+			WHEN LOWER(u.last_name) LIKE LOWER(?) THEN 4
+			ELSE 5
+		END,
+		u.id ASC`
+
+		args = []any{
+			pattern1, // nickname condition
+			pattern1, // first_name condition
+			pattern1, // last_name condition
+			exact1,   // exact nickname order
+			exact1,   // exact first_name order
+			exact1,   // exact last_name order
+			pattern1, // like nickname order
+			pattern1, // first_name like
+			pattern1, // like last_name
+		}
+
+	case 2:
+		pattern1 := searchQuery[0] + "%"
+		pattern2 := searchQuery[1] + "%"
+		exact1 := searchQuery[0]
+		exact2 := searchQuery[1]
+
+		condition = `(
+			u.nickname LIKE LOWER(?) 
+			OR 
+			u.nickname LIKE LOWER(?)
+			OR (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			)
+			OR (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			)
+		)`
+
+		order = `ORDER BY 
+		CASE 
+			WHEN u.first_name=? AND u.last_name=? THEN 1
+			WHEN u.last_name=? AND u.first_name=? THEN 2
+			WHEN u.nickname=? THEN 3
+			WHEN u.nickname=? THEN 3
+			WHEN LOWER(u.nickname) LIKE LOWER(?) THEN 4
+			WHEN LOWER(u.nickname) LIKE LOWER(?) THEN 4
+			WHEN (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			) THEN 4
+			WHEN (
+				LOWER(u.first_name) LIKE LOWER(?) 
+				AND 
+				LOWER(u.last_name) LIKE LOWER(?)
+			) THEN 4
+			ELSE 5
+		END,
+		u.id ASC`
+
+		args = []any{
+			// nickname condition
+			pattern1,
+			pattern2,
+			// name combination condition
+			pattern1,
+			pattern2,
+			pattern2,
+			pattern1,
+			// ordering by exact
+			exact1,
+			exact2,
+			exact2,
+			exact1,
+			exact1,
+			exact2,
+			// ordering by like
+			pattern1,
+			pattern2,
+			pattern1,
+			pattern2,
+			pattern2,
+			pattern1,
+		}
+
+	default:
+		return "1 = 0", "ORDER BY u.id ASC", nil
+	}
+
+	return condition, order, args
+}
+
+func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
+	condition, order, searchArgs := userSearchFilter(search)
+
+	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, '')
+			FROM group_members gm
+			INNER JOIN users u ON u.id = gm.user_id
+			WHERE gm.group_id = ? AND ` + condition + `
+			` + order + `
+			LIMIT ? OFFSET ?`
+
+	args := append([]any{groupID}, searchArgs...)
+	args = append(args, limit, offset)
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list members: %w", err)
 	}
 	defer rows.Close()
 
-	var members []Member
+	members := make([]MemberResponse, 0)
 	for rows.Next() {
-		var member Member
-		if err := rows.Scan(&member.GroupID, &member.UserID); err != nil {
+		var member MemberResponse
+		if err := rows.Scan(&member.UserID, &member.FirstName, &member.LastName, &member.Nickname, &member.Avatar); err != nil {
 			return nil, fmt.Errorf("groups: scan member: %w", err)
 		}
 		members = append(members, member)
@@ -268,46 +413,63 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64) ([]
 	return members, nil
 }
 
-func (r *Repository) ListMyGroups(ctx context.Context, userID int64) ([]Group, error) {
-	query := `SELECT g.id, g.creator_id, g.title, g.description, g.created_at
-			FROM groups g
-			INNER JOIN group_members gm ON gm.group_id = g.id
-			WHERE gm.user_id = ?
-			ORDER BY g.created_at DESC`
+func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
+	condition, order, searchArgs := userSearchFilter(search)
 
-	rows, err := r.db.QueryContext(ctx, query, userID)
+	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+			COALESCE((
+				SELECT gi.status
+				FROM group_invitations gi
+				WHERE gi.group_id = ? AND gi.invited_user_id = u.id AND gi.status = ?
+			), '')
+			FROM users u
+			WHERE NOT EXISTS (
+					SELECT 1
+					FROM group_members gm
+					WHERE gm.group_id = ? AND gm.user_id = u.id
+				)
+				AND ` + condition + `
+			` + order + `
+			LIMIT ? OFFSET ?`
+
+	args := []any{groupID, statusPending, groupID}
+	args = append(args, searchArgs...)
+	args = append(args, limit, offset)
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
-		return nil, fmt.Errorf("groups: list groups for user: %w", err)
+		return nil, fmt.Errorf("groups: list non members: %w", err)
 	}
 	defer rows.Close()
 
-	var groups []Group
+	members := make([]MemberResponse, 0)
 	for rows.Next() {
-		var group Group
-		if err := rows.Scan(
-			&group.ID,
-			&group.CreatorID,
-			&group.Title,
-			&group.Description,
-			&group.CreatedAt,
-		); err != nil {
-			return nil, fmt.Errorf("groups: scan group: %w", err)
+		var member MemberResponse
+		if err := rows.Scan(&member.UserID, &member.FirstName, &member.LastName, &member.Nickname, &member.Avatar, &member.InvitationStatus); err != nil {
+			return nil, fmt.Errorf("groups: scan non member: %w", err)
 		}
-		groups = append(groups, group)
+		members = append(members, member)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("groups: iterate groups: %w", err)
+		return nil, fmt.Errorf("groups: iterate non members: %w", err)
 	}
-	return groups, nil
+	return members, nil
 }
 
-func (r *Repository) GetMember(ctx context.Context, groupID, userID int64) (*Member, error) {
-	query := `SELECT group_id, user_id
-			FROM group_members
-			WHERE group_id = ? AND user_id = ?`
+func (r *Repository) GetMember(ctx context.Context, groupID, userID int64) (*MemberResponse, error) {
+	query := `SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, '')
+			FROM group_members gm
+			INNER JOIN users u ON u.id = gm.user_id
+			WHERE gm.group_id = ? AND gm.user_id = ?`
 
-	var member Member
-	err := r.db.QueryRowContext(ctx, query, groupID, userID).Scan(&member.GroupID, &member.UserID)
+	var member MemberResponse
+	err := r.db.QueryRowContext(ctx, query, groupID, userID).Scan(
+		&member.UserID,
+		&member.FirstName,
+		&member.LastName,
+		&member.Nickname,
+		&member.Avatar,
+	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("%w: member not found", ErrNotFound)
 	}

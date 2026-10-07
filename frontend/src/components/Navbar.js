@@ -1,4 +1,5 @@
 "use client";
+import { getAvatar } from "@/lib/utils/helpers";
 import { useAuth } from "./AuthProvider"
 
 export default function Navbar() {
@@ -12,6 +13,10 @@ export default function Navbar() {
                 <p>Loading...</p>
             ) : user ? (
                     <>
+                        <img
+                            src={getAvatar(user.avatar)}
+                            alt={user.last_name+"'s avatar"}
+                        />
                         <p> {user.first_name}</p>
                         {user.nickname && (
                             <p>@{ user.nickname}</p>

@@ -35,16 +35,6 @@ func (h *Handler) ListMyInvitations(w http.ResponseWriter, r *http.Request) {
 	httputil.JSON(w, http.StatusOK, invitations)
 }
 
-// ListMyGroups handles GET /api/groups/mine.
-func (h *Handler) ListMyGroups(w http.ResponseWriter, r *http.Request) {
-	groups, err := h.svc.ListMyGroups(r.Context())
-	if err != nil {
-		writeServiceError(w, err)
-		return
-	}
-	httputil.JSON(w, http.StatusOK, groups)
-}
-
 // AcceptInvitation handles POST /api/groups/invitations/{id}/accept.
 func (h *Handler) AcceptInvitation(w http.ResponseWriter, r *http.Request) {
 	invitationID, ok := pathID(w, r, "id")
@@ -145,7 +135,28 @@ func (h *Handler) ListMembers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	members, err := h.svc.ListMembers(r.Context(), groupID)
+	search := r.URL.Query().Get("search")
+	page := r.URL.Query().Get("page")
+
+	members, err := h.svc.ListMembers(r.Context(), groupID, search, page)
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	httputil.JSON(w, http.StatusOK, members)
+}
+
+// ListNonMembers handles GET /api/groups/{id}/non-members.
+func (h *Handler) ListNonMembers(w http.ResponseWriter, r *http.Request) {
+	groupID, ok := pathID(w, r, "id")
+	if !ok {
+		return
+	}
+
+	search := r.URL.Query().Get("search")
+	page := r.URL.Query().Get("page")
+
+	members, err := h.svc.ListNonMembers(r.Context(), groupID, search, page)
 	if err != nil {
 		writeServiceError(w, err)
 		return

@@ -2,6 +2,7 @@ package posts
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"social/pkg/httputil"
 	"social/pkg/storage"
@@ -58,6 +59,7 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil && !errors.Is(err, http.ErrMissingFile) {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
+		fmt.Println(err)
 		return
 	}
 
@@ -144,6 +146,7 @@ func (h *Handler) GetPostsByUserId(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) GetPostsFeed(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+
 	if r.Method != "GET" {
 		httputil.Error(w, http.StatusBadRequest, "Method Not Allowed")
 		return
@@ -155,17 +158,33 @@ func (h *Handler) GetPostsFeed(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
 		return
 	}
-	nOffset := r.URL.Query().Get("offset")
-	offset, err := strconv.Atoi(nOffset)
-	if err != nil {
-		httputil.Error(w, http.StatusBadRequest, "Invalid number Ofsset ")
-		return
+
+	cursorCreatedAt := r.URL.Query().Get("cursorCreatedAt")
+
+	cursorID := 0
+
+	if cursorCreatedAt != "" {
+		nCursorID := r.URL.Query().Get("cursorId")
+
+		cursorID, err = strconv.Atoi(nCursorID)
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, "Invalid cursor ID")
+			return
+		}
 	}
 
-	posts, err := h.svc.repo.GetAllowedPostsUser(ctx, ctx.Value(utils.UserIdContextKey).(int), limit, offset)
+	posts, err := h.svc.repo.GetAllowedPostsUser(
+		ctx,
+		ctx.Value(utils.UserIdContextKey).(int),
+		limit,
+		cursorCreatedAt,
+		cursorID,
+	)
+
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+
 	httputil.JSON(w, http.StatusOK, posts)
 }

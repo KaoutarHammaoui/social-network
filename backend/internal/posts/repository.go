@@ -130,38 +130,77 @@ func (p *PostRepository) GetPostsByUserId(ctx context.Context, userId, limit, of
 	return posts, nil
 }
 
-func (p *PostRepository) GetAllowedPostsUser(ctx context.Context, userId, limit, offset int) ([]PostResponse, error) {
+func (p *PostRepository) GetAllowedPostsUser(ctx context.Context, userId int, limit int, cursorCreatedAt string, cursorID int) ([]PostResponse, error) {
+
 	posts := []PostResponse{}
-
 	query := `
-	SELECT u.nickname, u.first_name, u.last_name, u.avatar_path, p.id, p.userId, p.title, p.content, p.image, p.state, p.createdAt
-	FROM posts p INNER JOIN users u ON u.id = p.userId
+	SELECT
+		u.nickname,
+		u.first_name,
+		u.last_name,
+		u.avatar_path,
+		p.id,
+		p.userId,
+		p.title,
+		p.content,
+		p.image,
+		p.state,
+		p.createdAt
+	FROM posts p
+	INNER JOIN users u ON u.id = p.userId
 	WHERE
-		p.userId = ?
-		OR p.state = 0
-		OR (
-			p.state = 1
-			AND EXISTS (
-				SELECT 1
-				FROM follows f
-				WHERE f.follower_id = ?
-				AND f.following_id = p.userId
+		(
+			p.userId = ?
+			OR p.state = 0
+			OR (
+				p.state = 1
+				AND EXISTS (
+					SELECT 1
+					FROM follows f
+					WHERE f.follower_id = ?
+					AND f.following_id = p.userId
+				)
+			)
+			OR (
+				p.state = 2
+				AND EXISTS (
+					SELECT 1
+					FROM post_allowed_users pau
+					WHERE pau.postId = p.id
+					AND pau.userId = ?
+				)
 			)
 		)
-		OR (
-			p.state = 2
-			AND EXISTS (
-				SELECT 1
-				FROM post_allowed_users pau
-				WHERE pau.postId = p.id
-				AND pau.userId = ?
-			)
-		)
-	ORDER BY p.createdAt DESC
-	LIMIT ?
-	OFFSET ?`
+	`
 
-	rows, err := p.db.QueryContext(ctx, query, userId, userId, userId, limit, offset)
+	args := []interface{}{
+		userId,
+		userId,
+		userId,
+	}
+
+	if cursorCreatedAt != "" {
+		query += `
+	AND (
+		datetime(p.createdAt) < datetime(?)
+		OR (
+			datetime(p.createdAt) = datetime(?)
+			AND p.id < ?
+		)
+	)
+	`
+
+		args = append(args, cursorCreatedAt, cursorCreatedAt, cursorID)
+	}
+
+	query += `
+	ORDER BY p.createdAt DESC, p.id DESC
+	LIMIT ?
+	`
+
+	args = append(args, limit)
+
+	rows, err := p.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -170,9 +209,22 @@ func (p *PostRepository) GetAllowedPostsUser(ctx context.Context, userId, limit,
 	for rows.Next() {
 		post := PostResponse{}
 
-		if err := rows.Scan( &post.NickName, &post.FirstName, &post.LastName, &post.Avatar, &post.Id, &post.UserId, &post.Title, &post.Content, &post.Image, &post.State, &post.CreatedAt); err != nil {
+		if err := rows.Scan(
+			&post.NickName,
+			&post.FirstName,
+			&post.LastName,
+			&post.Avatar,
+			&post.Id,
+			&post.UserId,
+			&post.Title,
+			&post.Content,
+			&post.Image,
+			&post.State,
+			&post.CreatedAt,
+		); err != nil {
 			return nil, err
 		}
+
 		posts = append(posts, post)
 	}
 

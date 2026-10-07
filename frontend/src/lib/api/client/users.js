@@ -34,3 +34,42 @@ export async function cancelFollowRequest(userId) {
         { method: "Delete" }
     );
 }
+
+export async function editProfile(formData) {
+    return apiFetch(
+        `/api/users/me`,
+        {
+            method: "PATCH",
+            body:formData,
+        }
+    )
+}
+
+export async function searchUsers(query="", page=1, signal) {
+    const params = new URLSearchParams();
+
+    if (query.trim()) {
+        params.set("q", query.trim());
+    }
+
+    params.set("page",page)
+    
+    return apiFetch(`/api/users/search?${params.toString()}`, {
+        signal,
+    })
+}
+
+
+export async function searchFollowList(userId,type, query="", page=1, signal) {
+    const params = new URLSearchParams();
+
+    if (query.trim()) {
+        params.set("q", query.trim());
+    }
+
+    params.set("page", page);
+    
+    return apiFetch(`/api/users/${userId}/${type}?${params.toString()}`, {
+        signal,
+    })
+}

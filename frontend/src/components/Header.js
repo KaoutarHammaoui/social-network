@@ -8,14 +8,17 @@ export default function Header() {
     const {user, loading, logout} = useAuth();
     
     if (!user) {
-        return 
+        return  
     }
-    
-    let avatar = user.avatar_url? 
-        (<img src={user.avatar_url} alt={`Avatar de ${user.first_name}`} className="user-avatar-img"/>)
+    if (user.avatar) {
+        var avatarUrl =`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`
+    }
+    let avatar = user.avatar? 
+        (<img src={avatarUrl} alt={`Avatar de ${user.first_name}`} className="user-avatar-img"/>)
         :(<svg  className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
     
     let userName = user.nickname ?  user.nickname : `${user.first_name} ${user.last_name}`
+    
     return (
     <header className="app-header">
       <div className="header-brand">
@@ -61,7 +64,6 @@ export default function Header() {
         <div className="user-profile">
           <div className="user-avatar-wrapper">
             {avatar}
-
             <span className="online-indicator" title="En ligne"></span>
           </div>
           <div className="user-info">

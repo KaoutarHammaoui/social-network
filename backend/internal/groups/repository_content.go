@@ -49,25 +49,32 @@ func (r *Repository) CreateGroupPost(ctx context.Context, post *GroupPost) error
 	return nil
 }
 
-func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64) ([]GroupPost, error) {
-	query := `SELECT id, group_id, user_id, title, content, COALESCE(image_path, ''), created_at
-			FROM group_posts
-			WHERE group_id = ?
-			ORDER BY created_at DESC`
+func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64, limit, offset int) ([]GroupPost, error) {
+	query := `SELECT p.id, p.group_id, p.user_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				p.title, p.content, COALESCE(p.image_path, ''), p.created_at
+			FROM group_posts p
+			JOIN users u ON u.id = p.user_id
+			WHERE p.group_id = ?
+			ORDER BY p.created_at DESC
+			LIMIT ? OFFSET ?`
 
-	rows, err := r.db.QueryContext(ctx, query, groupID)
+	rows, err := r.db.QueryContext(ctx, query, groupID, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list group posts: %w", err)
 	}
 	defer rows.Close()
 
-	var posts []GroupPost
+	posts := make([]GroupPost, 0)
 	for rows.Next() {
 		var post GroupPost
 		if err := rows.Scan(
 			&post.ID,
 			&post.GroupID,
 			&post.AuthorID,
+			&post.FirstName,
+			&post.LastName,
+			&post.Username,
+			&post.AvatarPath,
 			&post.Title,
 			&post.Content,
 			&post.ImagePath,
@@ -84,15 +91,21 @@ func (r *Repository) ListGroupPosts(ctx context.Context, groupID int64) ([]Group
 }
 
 func (r *Repository) GetGroupPostByID(ctx context.Context, groupID, postID int64) (*GroupPost, error) {
-	query := `SELECT id, group_id, user_id, title, content, COALESCE(image_path, ''), created_at
-			FROM group_posts
-			WHERE group_id = ? AND id = ?`
+	query := `SELECT p.id, p.group_id, p.user_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				p.title, p.content, COALESCE(p.image_path, ''), p.created_at
+			FROM group_posts p
+			JOIN users u ON u.id = p.user_id
+			WHERE p.group_id = ? AND p.id = ?`
 
 	var post GroupPost
 	err := r.db.QueryRowContext(ctx, query, groupID, postID).Scan(
 		&post.ID,
 		&post.GroupID,
 		&post.AuthorID,
+		&post.FirstName,
+		&post.LastName,
+		&post.Username,
+		&post.AvatarPath,
 		&post.Title,
 		&post.Content,
 		&post.ImagePath,
@@ -140,25 +153,32 @@ func (r *Repository) CreateComment(ctx context.Context, comment *Comment) error 
 	return nil
 }
 
-func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64) ([]Comment, error) {
-	query := `SELECT id, post_id, user_id, CAST(content AS TEXT), COALESCE(image_path, ''), created_at
-			FROM group_comments
-			WHERE post_id = ?
-			ORDER BY created_at ASC`
+func (r *Repository) ListCommentsForPost(ctx context.Context, postID int64, limit, offset int) ([]Comment, error) {
+	query := `SELECT c.id, c.post_id, c.user_id, u.first_name, u.last_name, COALESCE(u.nickname, ''), COALESCE(u.avatar_path, ''),
+				c.content, COALESCE(c.image_path, ''), c.created_at
+			FROM group_comments c
+			JOIN users u ON u.id = c.user_id
+			WHERE c.post_id = ?
+			ORDER BY c.created_at DESC, c.id DESC
+			LIMIT ? OFFSET ?`
 
-	rows, err := r.db.QueryContext(ctx, query, postID)
+	rows, err := r.db.QueryContext(ctx, query, postID, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("groups: list comments: %w", err)
 	}
 	defer rows.Close()
 
-	var comments []Comment
+	comments := make([]Comment, 0)
 	for rows.Next() {
 		var comment Comment
 		if err := rows.Scan(
 			&comment.ID,
 			&comment.PostID,
 			&comment.AuthorID,
+			&comment.FirstName,
+			&comment.LastName,
+			&comment.Username,
+			&comment.AvatarPath,
 			&comment.Content,
 			&comment.ImagePath,
 			&comment.CreatedAt,

@@ -9,6 +9,7 @@ import {
     cancelFollowRequest,
 } from '@/lib/api/client/users';
 import { useAuth } from "../AuthProvider";
+import EditProfileButton from "./EditProfileButton";
 
 export default function FollowButton({ profile }) {
     const [relation, setRelation] = useState(profile.relation);
@@ -22,15 +23,14 @@ export default function FollowButton({ profile }) {
 
     if (user.id===profile.user_id) {
         return (
-            <button>
-                Edit profile
-            </button>
+            <EditProfileButton profile={profile}/>
         )
     }
 
     //handlers
     async function handleFollow() {
         setLoading(true);
+        console.log("loading in Follow 2 :",loading);
 
         try {
             const response = await followUser(profile.user_id);
@@ -41,7 +41,9 @@ export default function FollowButton({ profile }) {
 
             const data = await response.json();
 
-            if (data.message === "following") {
+            console.log("API data in Follow: ",data);
+            
+            if (data.action === "following") {
                 setRelation((previous) => ({
                     ...previous,
                     following: true,
@@ -49,7 +51,7 @@ export default function FollowButton({ profile }) {
                 }));
             }
 
-            if (data.message === "requested") {
+            if (data.action === "requested") {
                 setRelation((previous) => ({
                     ...previous,
                     following: false,
@@ -77,6 +79,7 @@ export default function FollowButton({ profile }) {
                 ...previous,
                 following: false,
             }));
+            setHovering(false);
             
         } finally {
             setLoading(false);
@@ -98,6 +101,7 @@ export default function FollowButton({ profile }) {
                 ...previous,
                 follow_request_sent: false,
             }));
+            setHovering(false);
             
         } finally {
             setLoading(false);

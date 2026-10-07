@@ -1,18 +1,19 @@
-import FollowersList from "@/components/profile/FollowersList";
-import FollowingList from "@/components/profile/FollowingList";
+
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProfileInfo from "@/components/profile/ProfileInfo";
-import ProfileStats from "@/components/profile/ProfileStats";
+import ProfileLists from "@/components/profile/ProfileLists";
 import { getProfile } from "@/lib/api/server/users";
 import { notFound } from "next/navigation";
 
 export default async function ProfilePage({ params }) {
     const { id } = await params;
 
-        const response = await getProfile(id);
+    //Fetch profile
+    const response = await getProfile(id);
+    
 
         if (response.status==404) {
-            notFound();
+            notFound("Profile");
         }
 
         if (!response.ok) {
@@ -29,16 +30,20 @@ export default async function ProfilePage({ params }) {
         
 
         if (!user) {
-            notFound();
+            notFound("Profile");
         }
-
-        return (
-            <main className="profile-page">
-                <ProfileHeader profile={user} />
-                <ProfileStats profile={user} />
-                <ProfileInfo profile={user} />
-                <FollowersList followers={user.followers}/>
-                <FollowingList followings={user.followings}/>
-            </main>
-        );
+    
+    return (
+        <main className="profile-page">
+            <ProfileHeader profile={user} />
+            <ProfileInfo profile={user} />
+            {user.can_view_full_profile && (
+                <ProfileLists
+                    followersCount={user.followers_count}
+                    followingsCount={user.followings_count}
+                    profileId={user.id}
+                />
+            )}
+        </main>
+    );
 }
