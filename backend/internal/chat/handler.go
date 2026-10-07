@@ -85,6 +85,33 @@ func (h *Handler) GetConversation(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(conversation)
 }
 
+func (h *Handler) GetRecentConversations(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	userID := r.Context().Value(utils.UserIdContextKey).(int)
+	limit, errLimit := strconv.Atoi(r.URL.Query().Get("limit"))
+	offset, errOffset := strconv.Atoi(r.URL.Query().Get("offset"))
+	if errLimit != nil || limit <= 0 {
+		limit = 20
+	}
+	if errOffset != nil || offset < 0 {
+		offset = 0
+	}
+
+	conversations, err := h.svc.GetRecentConversations(r.Context(), userID, limit, offset)
+	if err != nil {
+		status, message := ErrorNormalizer(err)
+		http.Error(w, message, status)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(conversations); err != nil {
+		http.Error(w, "failed to encode conversations", http.StatusInternalServerError)
+	}
+}
+
 func (h *Handler) MarkASRead(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPatch && r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
