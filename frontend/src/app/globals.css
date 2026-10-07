@@ -2068,22 +2068,6 @@ main {
   /* align-items: start; */
 }
 
-/* =========================================================
-   GROUP DETAIL LAYOUT STRETCH
-   ---------------------------------------------------------
-   The detail page was using a grid with items aligned to the top,
-   so the sidebar and content pane stayed visually short instead of
-   filling the entire card height. Stretching the grid items keeps
-   both panels aligned and makes the layout feel intentional.
-   ========================================================= */
-/* =========================================================
-   GROUP DETAIL PANEL STRETCH
-   ---------------------------------------------------------
-   The sidebar and main content need to live inside a shared
-   container so they can expand to the same column height.
-   This keeps the detail layout visually aligned without changing
-   the behavior of any group actions.
-   ========================================================= */
 .group-content {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
