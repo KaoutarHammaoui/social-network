@@ -23,6 +23,9 @@ func (s *Service) CreateEvent(ctx context.Context, groupID int64, req CreateEven
 	if req.EventAt <= 0 {
 		return nil, fmt.Errorf("%w: event date is required", ErrInvalidInput)
 	}
+	if req.EventAt <= time.Now().Unix() {
+		return nil, fmt.Errorf("%w: event date must be in the future", ErrInvalidInput)
+	}
 
 	event := &Event{
 		GroupID:     groupID,
