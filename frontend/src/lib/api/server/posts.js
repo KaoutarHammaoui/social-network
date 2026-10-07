@@ -49,3 +49,14 @@ export async function FetchFollowersByCurrentUser(idUser, value){
     return await res.json()
 }
 
+
+export async function FetchPostsByAccount(userId, limit, cursorCreatedAt = "", cursorId = 0) {
+    let url = `/api/posts/account/${userId}?limit=${limit}`;    
+    if (cursorCreatedAt !== "") {
+        url += `&cursorCreatedAt=${cursorCreatedAt}&cursorId=${cursorId}`;
+    }
+    const res = await apiFetch(url, {
+        method: "GET"
+    });
+    return await res.json();
+}

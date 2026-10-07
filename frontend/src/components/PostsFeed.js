@@ -6,7 +6,7 @@ import CommentsPost from "./CommentsPost";
 import UpdateDate from "@/lib/utils/formatDate";
 
 export default function PostsFeed({refresh, setRefreshP}) {
-  const limit = 2;
+  const limit = 10;
   const refSen = useRef(null);
 
   const [posts, setPosts] = useState([]);
