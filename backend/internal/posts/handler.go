@@ -188,3 +188,46 @@ func (h *Handler) GetPostsFeed(w http.ResponseWriter, r *http.Request) {
 
 	httputil.JSON(w, http.StatusOK, posts)
 }
+
+func (h *Handler) GetPostsAccount(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	if r.Method != "GET" {
+		httputil.Error(w, http.StatusBadRequest, "Method Not Allowed")
+		return
+	}
+	id := r.PathValue("id")
+	userId, err := strconv.Atoi(id)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid user ID")
+		return
+	}
+
+	nLimit := r.URL.Query().Get("limit")
+	limit, err := strconv.Atoi(nLimit)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
+		return
+	}
+
+	cursorCreatedAt := r.URL.Query().Get("cursorCreatedAt")
+
+	cursorID := 0
+
+	if cursorCreatedAt != "" {
+		nCursorID := r.URL.Query().Get("cursorId")
+
+		cursorID, err = strconv.Atoi(nCursorID)
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, "Invalid cursor ID")
+			return
+		}
+	}
+	currentUserId := ctx.Value(utils.UserIdContextKey).(int)
+	posts, err := h.svc.repo.GetPostsAccount(ctx, userId, currentUserId, limit, cursorCreatedAt, cursorID)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, posts)
+}
