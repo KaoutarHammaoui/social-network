@@ -71,6 +71,10 @@ func (s *Service) GetConversation(ctx context.Context, senderID, ReceiverID, lim
 	return conv, nil
 }
 
+func (s *Service) GetRecentConversations(ctx context.Context, userID, limit, offset int) ([]ConversationSummary, error) {
+	return s.repo.GetRecentConversations(ctx, userID, limit, offset)
+}
+
 func (s *Service) MArkASRead(ctx context.Context, msgId, requesterUSerrID int) error {
 	msg, err := s.repo.GetMessageByID(msgId)
 	if err != nil {
