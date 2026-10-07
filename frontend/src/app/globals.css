@@ -211,6 +211,233 @@ a {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(58, 141, 156, 0.55);
 }
+
+/* ==========================================================================
+   AUTH — LOGIN & REGISTRATION
+   --------------------------------------------------------------------------
+   Auth screens use the same navy/teal palette, soft surfaces, and focused
+   form treatment as the main application.
+   ========================================================================== */
+
+.auth-shell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 32px 16px;
+    background: var(--color-page);
+}
+
+.auth-card {
+    width: min(100%, 720px);
+    padding: 28px;
+    background: var(--color-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.auth-card-compact {
+    width: min(100%, 440px);
+}
+
+.auth-title {
+    margin-bottom: 22px;
+    color: var(--text-primary);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.auth-form {
+    display: grid;
+    gap: 16px;
+}
+
+.auth-form-single {
+    grid-template-columns: 1fr;
+}
+
+.auth-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.auth-field-full,
+.auth-server-error {
+    grid-column: 1 / -1;
+}
+
+.auth-label {
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.auth-input,
+.auth-file {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.auth-input {
+    padding: 0 12px;
+}
+
+.auth-input::placeholder,
+.auth-textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.auth-input:focus,
+.auth-file:focus {
+    background: var(--color-surface);
+    border-color: var(--color-teal);
+    box-shadow: 0 0 0 3px rgba(58, 141, 156, 0.12);
+}
+
+.auth-select {
+    cursor: pointer;
+}
+
+.auth-textarea {
+    min-height: 104px;
+    padding: 11px 12px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.auth-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-checkbox-input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--color-teal);
+}
+
+.auth-file {
+    padding: 7px 12px 7px 7px;
+    cursor: pointer;
+}
+
+.auth-file::file-selector-button {
+    min-height: 30px;
+    margin-right: 12px;
+    padding: 0 13px;
+    border: 1px solid var(--color-teal);
+    border-radius: var(--radius-sm);
+    background: var(--color-teal);
+    color: var(--text-on-dark);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.auth-file::file-selector-button:hover {
+    background: var(--color-teal-dark);
+    border-color: var(--color-teal-dark);
+    box-shadow: var(--shadow-sm);
+}
+
+.auth-error {
+    color: var(--color-danger);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.auth-server-error {
+    padding: 10px 12px;
+    background: var(--color-danger-soft);
+    border: 1px solid rgba(212, 90, 99, 0.18);
+    border-radius: var(--radius-md);
+}
+
+.auth-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid var(--color-teal);
+    border-radius: var(--radius-md);
+    background: var(--color-teal);
+    color: var(--text-on-dark);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.auth-submit:hover:not(:disabled) {
+    background: var(--color-teal-dark);
+    border-color: var(--color-teal-dark);
+    box-shadow: var(--shadow-sm);
+}
+
+.auth-submit:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.auth-submit:disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
+}
+
+@media (max-width: 640px) {
+    .auth-shell {
+        align-items: flex-start;
+        padding: 18px 12px;
+    }
+
+    .auth-card {
+        padding: 20px;
+        border-radius: var(--radius-md);
+    }
+
+    .auth-title {
+        font-size: 24px;
+    }
+
+    .auth-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
 /* ==========================================================================
    HEADER — MAIN CONTAINER
    --------------------------------------------------------------------------
@@ -2176,7 +2403,7 @@ a {
     width: 100%;
     max-height: 620px;
 
-    object-fit: cover;
+    object-fit: contain;
 
     border-radius: inherit;
 }

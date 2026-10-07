@@ -1,10 +1,10 @@
 import { getAvatar } from "@/lib/utils/helpers";
 import Link from "next/link";
 
-export default function UserCard({ user }) {
+export default function UserCard({ user,onClick }) {
     const avatar = getAvatar(user.avatar);
     return (
-        <Link className="user-card" href={`/profile/${user.id}`}>
+        <Link className="user-card" href={`/profile/${user.id}`} onClick={onClick}>
 
             
             <img

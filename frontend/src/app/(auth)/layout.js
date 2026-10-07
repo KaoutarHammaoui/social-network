@@ -1,6 +1,6 @@
 export default function AuthLayout({ children }) {
     return (
-        <main>
+        <main className="auth-shell">
             {children}
         </main>
     );

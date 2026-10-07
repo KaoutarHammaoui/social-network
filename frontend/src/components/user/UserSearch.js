@@ -111,6 +111,7 @@ export default function UserSearch() {
         );
     }
 
+
     const showDropdown = query.trim() || loading || error;
 
     return (
@@ -149,6 +150,7 @@ export default function UserSearch() {
                             <UserCard
                                 key={user.id}
                                 user={user}
+                                onClick={()=>setQuery("")}
                             />
                         ))}
                     </div>

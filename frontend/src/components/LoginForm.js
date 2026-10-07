@@ -75,31 +75,31 @@ export default function LoginForm() {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="auth-form auth-form-single" onSubmit={handleSubmit}>
 
-            <div>
-                <label htmlFor="identifier">Email or Nickname</label>
-                <input type="text" id="identifier" name="identifier" required/>
+            <div className="auth-field">
+                <label className="auth-label" htmlFor="identifier">Email or Nickname</label>
+                <input className="auth-input" type="text" id="identifier" name="identifier" required/>
                 {errors.identifier && (
-                    <p>{errors.identifier}</p>
+                    <p className="auth-error">{errors.identifier}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="password">Password</label>
-                <input type="password" id="password" name="password" required/>
+            <div className="auth-field">
+                <label className="auth-label" htmlFor="password">Password</label>
+                <input className="auth-input" type="password" id="password" name="password" required/>
                 {errors.password && (
-                    <p>{errors.password}</p>
+                    <p className="auth-error">{errors.password}</p>
                 )}
             </div>
 
             
 
             {serverError && (
-                <p>{ serverError}</p>
+                <p className="auth-error auth-server-error">{ serverError}</p>
             )}
 
-            <button type="submit" disabled={loading}>
+            <button className="auth-submit" type="submit" disabled={loading}>
                 {loading?"logging in...":"login"}
             </button>
         </form>
