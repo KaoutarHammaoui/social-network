@@ -2,7 +2,7 @@ import { FetchFollowersByCurrentUser } from "@/lib/api/server/posts";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
 
-export default function ChooseUsersOfPrivatePost({ users, setUsers }) {
+export default function ChooseUsersOfPrivatePost({setUsers}) {
   const RefScroll = useRef(null)
   const { user } = useAuth();
   const [suggUsers, setSuggUsers] = useState([])
