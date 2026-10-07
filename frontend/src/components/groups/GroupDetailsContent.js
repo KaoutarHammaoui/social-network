@@ -27,47 +27,46 @@ export default function GroupContent({ groupId }) {
 
     return (
         <div className="group-content">
+                <GroupDetailSidebar
+                    groupId={groupId}
+                    onCreatePost={() => setShowPostModal(true)}
+                    onCreateEvent={() => setShowEventModal(true)}
+                />
 
-            <GroupDetailSidebar
-                groupId={groupId}
-                onCreatePost={() => setShowPostModal(true)}
-                onCreateEvent={() => setShowEventModal(true)}
-            />
+                <div className="group-main">
+                    <div className="group-tabs">
+                        <button
+                            className={`group-tab ${activeTab === "posts" ? "active" : ""}`}
+                            type="button"
+                            onClick={() => setActiveTab("posts")}
+                        >
+                            POSTS
+                        </button>
 
-            <div className="group-main">
-                <div className="group-tabs">
-                    <button
-                        className={`group-tab ${activeTab === "posts" ? "active" : ""}`}
-                        type="button"
-                        onClick={() => setActiveTab("posts")}
-                    >
-                        POSTS
-                    </button>
+                        <button
+                            className={`group-tab ${activeTab === "events" ? "active" : ""}`}
+                            type="button"
+                            onClick={() => setActiveTab("events")}
+                        >
+                            EVENTS
+                        </button>
+                    </div>
 
-                    <button
-                        className={`group-tab ${activeTab === "events" ? "active" : ""}`}
-                        type="button"
-                        onClick={() => setActiveTab("events")}
-                    >
-                        EVENTS
-                    </button>
+                    {activeTab === "posts" && (
+                        <GroupPosts
+                            groupId={groupId}
+                            refresh={postRefresh}
+                        />
+                    )}
+
+                    {activeTab === "events" && (
+                        <GroupEvents
+                            groupId={groupId}
+                            refresh={eventRefresh}
+                        />
+                    )}
                 </div>
-
-                {activeTab === "posts" && (
-                    <GroupPosts
-                        groupId={groupId}
-                        refresh={postRefresh}
-                    />
-                )}
-
-                {activeTab === "events" && (
-                    <GroupEvents
-                        groupId={groupId}
-                        refresh={eventRefresh}
-                    />
-                )}
-            </div>
-
+                
 
             <Modal
                 open={showPostModal}
