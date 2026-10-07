@@ -23,6 +23,11 @@ type incomingMsg struct {
 	GroupId    int64  `json:"group_id,omitempty"`
 }
 
+type outgoingPrivateMsg struct {
+	Type    string   `json:"type"`
+	Message *Message `json:"message"`
+}
+
 func (c *Client) writeWS() {
 	defer c.conn.Close()
 
@@ -57,12 +62,13 @@ func (c *Client) ReadFromWs() {
 				log.Println("error in sending msg", SavedMSgErr)
 				continue
 			}
-
-			pl, plErr := json.Marshal(savedMsg)
+			envelope := outgoingPrivateMsg{Type: "private", Message: savedMsg}
+			pl, plErr := json.Marshal(envelope)
 			if plErr != nil {
 				continue
 			}
 			c.hub.SendToUser(parsed.ReceiverId, pl)
+			c.hub.SendToUser(c.userId, pl)
 		} else if typeMsg == "group" {
 			grpMsg, err := c.service.SendGroupMsg(context.Background(), parsed.GroupId, c.userId, parsed.Content)
 			if err != nil {
