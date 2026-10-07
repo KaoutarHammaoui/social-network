@@ -33,7 +33,8 @@ export default function CreateGroupForm({ onCancel }) {
                 );
                 return;
             }
-
+            
+            form.reset()
             onCancel();
             router.push("/groups")
 

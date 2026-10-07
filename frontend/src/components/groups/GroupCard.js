@@ -9,7 +9,7 @@ export default function GroupCard({ group }) {
     const [error, setError] = useState("")
     const [btnState , setBtnState] = useState(group.membershipStatus)
     async function handleJoinRequest(groupId) {
-        const response = await requestToJoin(group.id)
+        const response = await requestToJoin(groupId)
         const result = await response.json()
         if (!response.ok) {
             setError(result.error || "failed to send Join Request")
@@ -20,13 +20,18 @@ export default function GroupCard({ group }) {
 
     return (
         <div className="group-card">
-            <h2 className="group-card-title">{group.title}</h2>
-            <ExpandableText
-                className="group-card-desc"
-                expandedClassName="is-expanded"
-                content={group.description}
-                maxLength={70}
-            />
+            <div className="group-card__top">
+                <div className="group-card__artwork" aria-hidden="true" />
+                <div className="group-card__details">
+                    <h2 className="group-card-title">{group.title}</h2>
+                    <ExpandableText
+                        className="group-card-desc"
+                        expandedClassName="is-expanded"
+                        content={group.description}
+                        maxLength={70}
+                    />
+                </div>
+            </div>
             {error && <p className="error-form">{error}</p>}
             <div className="group-card-actions">
                 {btnState === "member" ? (
