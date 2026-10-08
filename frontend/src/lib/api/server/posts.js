@@ -1,7 +1,7 @@
 'use server';
 
-import { Vampiro_One } from "next/font/google";
 import { apiFetch } from "./api";
+
 
 
 export default async function FetchPostsFeed(limit, cursorCreatedAt = "", cursorId = 0) {
@@ -16,9 +16,29 @@ export default async function FetchPostsFeed(limit, cursorCreatedAt = "", cursor
 
     return await res.json();
 }
+export async function FetchPostsByCurrentUser(limit, cursorCreatedAt = "", cursorId = 0) {
+    let url = `/api/posts/user/${userId}?limit=${limit}`;
+    if (cursorCreatedAt !== "") {
+        url += `&cursorCreatedAt=${cursorCreatedAt}&cursorId=${cursorId}`;
+    }
+    const res = await apiFetch(url, {
+        method: "GET"
+    });
+    return await res.json();
+}
 
+export async function FetchPostsByAccount(userId, limit, cursorCreatedAt = "", cursorId = 0) {
+    let url = `/api/posts/account/${userId}?limit=${limit}`;
+    if (cursorCreatedAt !== "") {
+        url += `&cursorCreatedAt=${cursorCreatedAt}&cursorId=${cursorId}`;
+    }
+    const res = await apiFetch(url, {
+        method: "GET"
+    });
+    return await res.json();
+}
 
-export  async function FetchCommentsPost(limit, cursorCreatedAt="", cursorId=0, id){
+export async function FetchCommentsPost(limit, cursorCreatedAt = "", cursorId = 0, id) {
     let url = `/api/post/${id}/comments?limit=${limit}`;
 
     if (cursorCreatedAt !== "") {
@@ -31,7 +51,7 @@ export  async function FetchCommentsPost(limit, cursorCreatedAt="", cursorId=0, 
     return await res.json();
 }
 
-export async function FetchCountCommentsByPost(postId){
+export async function FetchCountCommentsByPost(postId) {
     let url = `/api/comments/length/${postId}`
     let res = await apiFetch(url, {
         method: "GET"
@@ -39,9 +59,7 @@ export async function FetchCountCommentsByPost(postId){
     return await res.json()
 }
 
-
-
-export async function FetchFollowersByCurrentUser(idUser, value){
+export async function FetchFollowersByCurrentUser(idUser, value) {
     let url = `/api/users/${idUser}/followers?q=${value}`
     let res = await apiFetch(url, {
         method: "GET"
@@ -50,24 +68,4 @@ export async function FetchFollowersByCurrentUser(idUser, value){
 }
 
 
-export async function FetchPostsByAccount(userId, limit, cursorCreatedAt = "", cursorId = 0) {
-    let url = `/api/posts/account/${userId}?limit=${limit}`;    
-    if (cursorCreatedAt !== "") {
-        url += `&cursorCreatedAt=${cursorCreatedAt}&cursorId=${cursorId}`;
-    }
-    const res = await apiFetch(url, {
-        method: "GET"
-    });
-    return await res.json();
-}
 
-export async function FetchPostsByCurrentUser(limit, cursorCreatedAt = "", cursorId = 0) {
-    let url = `/api/posts/user/${userId}?limit=${limit}`;
-    if (cursorCreatedAt !== "") {
-        url += `&cursorCreatedAt=${cursorCreatedAt}&cursorId=${cursorId}`;
-    }
-    const res = await apiFetch(url, {
-        method: "GET"
-    });
-    return await res.json();
-}
