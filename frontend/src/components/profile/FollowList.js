@@ -99,28 +99,29 @@ export default function FollowList({profileId,type}) {
     }
 
     return (
-        <section className="followList">
-            <h2>{ capitalize(type)}</h2>
+        <section className="follow-list">
+            <h2 className="profile-section-title">{ capitalize(type)}</h2>
             {/* search followList
                 add search bar and error
             */}
-            <div>
+            <div className="follow-list-search">
                 <input
+                    className="follow-list-input"
                     type='search'
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder='Search users...'
                 />
-                {loading && <p>Searching...</p>}
-                {error && <p>{error}</p>}
+                {loading && <p className="follow-list-status">Searching...</p>}
+                {error && <p className="follow-list-error">{error}</p>}
                 
                 {!loading && !error && query.trim() && followList.length === 0 && (
-                    <p>No users found.</p>
+                    <p className="follow-list-empty">No users found.</p>
                 )}
             </div>
-            <div>
+            <div className="follow-list-results">
             {followList.length === 0 && !query.trim()? (
-                <p>No {type} yet.</p>
+                <p className="follow-list-empty">No {type} yet.</p>
             ) : (
                     followList.map((user) => (
                         <UserCard
@@ -132,6 +133,7 @@ export default function FollowList({profileId,type}) {
             </div>
             {hasMore && 
                 <button
+                    className="follow-list-load-more"
                     onClick={loadMore}
                     disabled={loading}
                 >

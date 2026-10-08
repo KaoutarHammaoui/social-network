@@ -8,19 +8,31 @@ export default function ProfileLists({followersCount,followingsCount,profileId})
     const [activeList, setActiveList] = useState(null);
 
     return (
-        <>
+        <section className="profile-lists">
             <ProfileStats
                 followers={followersCount}
                 followings={followingsCount}
                 onShowList={setActiveList}
             />
 
-            {activeList === "followers" && (
-                <FollowList profileId={profileId} type="followers" />
+            {activeList && (
+                <div className="follow-modal-backdrop">
+                    <div className="follow-modal" role="dialog" aria-modal="true">
+                        <button
+                            className="follow-modal-close"
+                            type="button"
+                            onClick={() => setActiveList(null)}
+                            aria-label="Close follow list"
+                        >
+                            Close
+                        </button>
+                        <FollowList
+                            profileId={profileId}
+                            type={activeList === "followers" ? "followers" : "following"}
+                        />
+                    </div>
+                </div>
             )}
-            {activeList === "followings" && (
-                <FollowList profileId={profileId} type="following"/>
-            )}
-        </>
+        </section>
     )
 }

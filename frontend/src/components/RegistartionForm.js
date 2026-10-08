@@ -72,97 +72,96 @@ export default function RegistrationForm() {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <div>
-                <label htmlFor="firstName">First name</label>
-                <input type="text" id="firstName" name="first_name" required />
+        <form className="auth-form auth-form-grid" onSubmit={handleSubmit}>
+            <div className="auth-field">
+                <label className="auth-label" htmlFor="firstName">First name</label>
+                <input className="auth-input" type="text" id="firstName" name="first_name" required />
                 {errors.first_name && (
-                    <p>{errors.first_name}</p>
+                    <p className="auth-error">{errors.first_name}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="lastName">Last name</label>
-                <input type="text" id="lastName" name="last_name" required />
+            <div className="auth-field">
+                <label className="auth-label" htmlFor="lastName">Last name</label>
+                <input className="auth-input" type="text" id="lastName" name="last_name" required />
                 {errors.last_name && (
-                    <p>{errors.last_name}</p>
+                    <p className="auth-error">{errors.last_name}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="email">Email</label>
-                <input type="email" id="email" name="email" required/>
+            <div className="auth-field">
+                <label className="auth-label" htmlFor="email">Email</label>
+                <input className="auth-input" type="email" id="email" name="email" required/>
                 {errors.email && (
-                    <p>{errors.email}</p>
+                    <p className="auth-error">{errors.email}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="password">Password</label>
-                <input type="password" id="password" name="password" required/>
+            <div className="auth-field">
+                <label className="auth-label" htmlFor="password">Password</label>
+                <input className="auth-input" type="password" id="password" name="password" required/>
                 {errors.password && (
-                    <p>{errors.password}</p>
+                    <p className="auth-error">{errors.password}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="dob">Date of birth</label>
-                <input type="date" id="dob" name="date_of_birth" required/>
+            <div className="auth-field">
+                <label className="auth-label" htmlFor="dob">Date of birth</label>
+                <input className="auth-input" type="date" id="dob" name="date_of_birth" required/>
                 {errors.date_of_birth && (
-                    <p>{errors.date_of_birth}</p>
+                    <p className="auth-error">{errors.date_of_birth}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="nickname">Nickname</label>
-                <input type="text" id="nickname" name="nickname" />
+            <div className="auth-field">
+                <label className="auth-label" htmlFor="nickname">Nickname</label>
+                <input className="auth-input" type="text" id="nickname" name="nickname" />
                 {errors.nickname && (
-                    <p>{errors.nickname}</p>
+                    <p className="auth-error">{errors.nickname}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="gender">Gender</label>
-                <select id="gender" name="gender">
+            <div className="auth-field">
+                <label className="auth-label" htmlFor="gender">Gender</label>
+                <select className="auth-input auth-select" id="gender" name="gender">
                 <option value="">Select gender</option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>
                 </select>
                 {errors.gender && (
-                    <p>{errors.gender}</p>
+                    <p className="auth-error">{errors.gender}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="aboutMe">About me</label>
-                <textarea id="aboutMe" name="about_me" maxLength={150}></textarea>
+            <div className="auth-field auth-field-full">
+                <label className="auth-label" htmlFor="aboutMe">About me</label>
+                <textarea className="auth-input auth-textarea" id="aboutMe" name="about_me" maxLength={150}></textarea>
                 {errors.about_me && (
-                    <p>{errors.about_me}</p>
+                    <p className="auth-error">{errors.about_me}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="isPublic">
-                <input type="checkbox" id="isPublic" name="is_public" />
+            <div className="auth-field auth-field-full">
+                <label className="auth-checkbox" htmlFor="isPublic">
+                <input className="auth-checkbox-input" type="checkbox" id="isPublic" name="is_public" />
                 Public Profile
                 </label>
             </div>
 
-            <div>
-                <label htmlFor="avatar">Avatar</label>
-                <input type="file" id="avatar" name="myImage" accept="image/*" />
+            <div className="auth-field auth-field-full">
+                <label className="auth-label" htmlFor="avatar">Avatar</label>
+                <input className="auth-file" type="file" id="avatar" name="myImage" accept="image/*" />
                 {errors.avatar && (
-                    <p>{errors.avatar}</p>
+                    <p className="auth-error">{errors.avatar}</p>
                 )}
             </div>
             {serverError && (
-                <p>{ serverError}</p>
+                <p className="auth-error auth-server-error">{ serverError}</p>
             )}
 
-            <button type="submit" disabled={loading}>
+            <button className="auth-submit auth-field-full" type="submit" disabled={loading}>
                 {loading?"Creating account...":"Register"}
             </button>
         </form>
     )
 }
-

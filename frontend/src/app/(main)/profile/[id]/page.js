@@ -35,15 +35,17 @@ export default async function ProfilePage({ params }) {
     
     return (
         <main className="profile-page">
-            <ProfileHeader profile={user} />
-            <ProfileInfo profile={user} />
-            {user.can_view_full_profile && (
-                <ProfileLists
-                    followersCount={user.followers_count}
-                    followingsCount={user.followings_count}
-                    profileId={user.id}
-                />
-            )}
+            <div className="profile-page-content">
+                <ProfileHeader profile={user} />
+                <ProfileInfo profile={user} />
+                {user.can_view_full_profile && (
+                    <ProfileLists
+                        followersCount={user.followers_count}
+                        followingsCount={user.followings_count}
+                        profileId={user.id}
+                    />
+                )}
+            </div>
         </main>
     );
 }
