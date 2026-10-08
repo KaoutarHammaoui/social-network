@@ -22,7 +22,7 @@ export default function GroupHearder({ group }) {
 
             <div className="group-header-actions">
                 <button
-                    className="group_chat"
+                    className="groups-secondary-btn"
                     type="button"
                     onClick={() => setShowChat(true)}
                 >
