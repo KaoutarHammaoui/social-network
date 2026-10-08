@@ -3,6 +3,7 @@ package users
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"strconv"
 	"strings"
@@ -13,7 +14,12 @@ import (
 )
 
 type Service struct {
-	repo *UserRepository
+	repo          *UserRepository
+	notifications NotificationCreator
+}
+
+type NotificationCreator interface {
+	CreateNotification(ctx context.Context, userID int, notificationType string, referenceID int64) error
 }
 
 const LIMIT = 10
@@ -42,6 +48,10 @@ var (
 
 func NewService(repo *UserRepository) *Service {
 	return &Service{repo: repo}
+}
+
+func (s *Service) SetNotificationCreator(creator NotificationCreator) {
+	s.notifications = creator
 }
 
 func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) (ValidationErrors, error) {
@@ -267,14 +277,14 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	nickname := derefString(userProfile.Nickname)
 	// Basic Profile
 	profile := &ProfileResponse{
-		ID:        userProfile.ID,
-		FirstName: userProfile.FirstName,
-		LastName:  userProfile.LastName,
-		AvatarURL: userProfile.AvatarURL,
-		Nickname:  nickname,
-		IsPublic:  userProfile.IsPublic,
-		AboutMe:   userProfile.AboutMe,
-		Relation:  relationship,
+		ID:                 userProfile.ID,
+		FirstName:          userProfile.FirstName,
+		LastName:           userProfile.LastName,
+		AvatarURL:          userProfile.AvatarURL,
+		Nickname:           nickname,
+		IsPublic:           userProfile.IsPublic,
+		AboutMe:            userProfile.AboutMe,
+		Relation:           relationship,
 		CanViewFullProfile: canViewFullProfile,
 	}
 
@@ -287,12 +297,12 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	profile.Gender = userProfile.Gender
 	profile.CreatedAt = userProfile.CreatedAt
 
-	profile.FollowersCount,err = s.repo.GetFollowersCount(ctx,profileId)
+	profile.FollowersCount, err = s.repo.GetFollowersCount(ctx, profileId)
 	if err != nil {
 		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
-	profile.FollowingsCount ,err= s.repo.GetFollowingsCount(ctx,profileId)
+	profile.FollowingsCount, err = s.repo.GetFollowingsCount(ctx, profileId)
 	if err != nil {
 		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
@@ -706,8 +716,16 @@ func (s *Service) FollowUser(ctx context.Context, followingId int) (string, erro
 
 	} else {
 		action = "requested"
-		if err = s.repo.CreateFollowRequest(ctx, userId, followingId); err != nil {
+		var requestID int64
+		requestID, err = s.repo.CreateFollowRequestWithID(ctx, userId, followingId)
+		if err != nil {
 			return "", ErrDatabase
+		}
+		if s.notifications == nil {
+			return "", errors.New("follow-request notifications are not configured")
+		}
+		if err := s.notifications.CreateNotification(ctx, followingId, "follow_request", requestID); err != nil {
+			return "", fmt.Errorf("create follow-request notification: %w", err)
 		}
 	}
 	return action, nil
