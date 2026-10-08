@@ -58,8 +58,10 @@ class ChatSocket {
   send(py) {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(py));
+      return true;
     } else {
       console.warn("cannot send, socket not open :>");
+      return false;
     }
   }
   disconnect() {

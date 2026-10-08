@@ -157,6 +157,14 @@
   background: #eaeaea;
 }
 
+.groupSender {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  opacity: 0.75;
+}
+
 .threadInput {
   display: flex;
   gap: 0.5rem;

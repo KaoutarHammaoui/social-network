@@ -5,9 +5,11 @@ import { useState } from "react";
 import GroupMembers from "./GroupMembers";
 import Modal from "../Modal";
 import ExpandableText from "./ExpandableText";
+import GroupChat from "./GroupChat";
 
 export default function GroupHearder({ group }) {
     const [showMembers, setShowMembers] = useState(false)
+    const [showChat, setShowChat] = useState(false)
     return (
         <div className="group-header">
             <Link className="groups-back-link" href="/groups">← Back to Groups</Link>
@@ -20,6 +22,13 @@ export default function GroupHearder({ group }) {
 
             <div className="group-header-actions">
                 <button
+                    className="group_chat"
+                    type="button"
+                    onClick={() => setShowChat(true)}
+                >
+                    Group Chat
+                </button>
+                <button
                     className="groups-secondary-btn"
                     type="button"
                     onClick={() => setShowMembers(true)}
@@ -27,6 +36,13 @@ export default function GroupHearder({ group }) {
                     Members
                 </button>
             </div>
+            <Modal
+                open={showChat}
+                onClose={() => setShowChat(false)}
+                title={`${group.title} Chat`}
+            >
+                {showChat && <GroupChat groupId={group.id} />}
+            </Modal>
             <Modal
                 open={showMembers}
                 onClose={() => setShowMembers(false)}
