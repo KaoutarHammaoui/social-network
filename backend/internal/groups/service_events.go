@@ -38,6 +38,18 @@ func (s *Service) CreateEvent(ctx context.Context, groupID int64, req CreateEven
 	if err := s.repo.CreateEvent(ctx, event); err != nil {
 		return nil, err
 	}
+	memberIDs, err := s.repo.ListMemberIDs(ctx, groupID)
+	if err != nil {
+		return nil, err
+	}
+	for _, memberID := range memberIDs {
+		if memberID == event.CreatorID {
+			continue
+		}
+		if err := s.createNotification(ctx, memberID, "event", event.ID); err != nil {
+			return nil, err
+		}
+	}
 	return event, nil
 }
 
