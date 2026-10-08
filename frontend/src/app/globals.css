@@ -1,3 +1,4 @@
+/*globals_generated.css*/
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 /*+++++++++++++++++++++++++++++++++++++++++++*/
@@ -105,13 +106,8 @@
   box-sizing: border-box;
 }
 
-body {
-  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  margin: 0;
-  background-color: var(--bg-main);
-  color: var(--color-dark);
+html {
+  min-height: 100%;
 }
 
 body {
@@ -228,6 +224,7 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-direction: column;
     min-height: 100vh;
     padding: 32px 16px;
     background: var(--color-page);
@@ -244,6 +241,17 @@ a {
 
 .auth-card-compact {
     width: min(100%, 440px);
+}
+
+.auth-message{
+    margin-top: 12px;
+}
+
+.auth-link{
+    color: var(--color-teal);
+}
+.auth-link:hover{
+    text-decoration: underline;
 }
 
 .auth-title {
@@ -484,20 +492,11 @@ a {
    The brand uses navy as its visual anchor while teal is reserved for
    the small interactive/accent element.
    ========================================================================== */
-.feed-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 24px;
-  width: 80%;
-  margin: 0 auto;
-  padding: 0 24px 40px 24px;
-}
 
 .header-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  position: relative;
 
   flex-shrink: 0;
 
@@ -1066,9 +1065,6 @@ a {
         display: none;
     }
 }
-/* ==========================================================================
-   COMMENTAIRES MOBILE : BOTTOM SHEET (AU-DESSUS DE TOUS LES ÉLÉMENTS)
-   ========================================================================== */
 
 /* ==========================================================================
    HEADER — MOBILE
@@ -1130,81 +1126,18 @@ a {
         width: 32px;
         height: 32px;
     }
-@media (max-width: 1100px) {
-  .comments-popover {
-    position: fixed !important;
-    top: auto !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100vw !important;
-    max-width: 60% !important;
-    margin: 0 auto;
-    max-height: 50vh !important; /* Hauteur max de 85% pour bien voir le contenu */
-    height: auto;
-    border-radius: 24px 24px 0 0 !important;
-    border: 1px solid #2a2d3a !important;
-    border-bottom: none !important;
-    box-shadow: 0 -12px 48px rgba(0, 0, 0, 0.233) !important;
-    
-    /* Z-INDEX ÉLEVÉ : Passe au-dessus du Header (999), du Dock (100) et des modales */
-    z-index: 99999 !important; 
-    
-    background-color: #16181f !important;
+}
 
-    /* Masqué sous le bas de l'écran par défaut */
-    transform: translateY(100%) !important;
-    opacity: 0;
-    visibility: hidden;
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
-                opacity 0.25s ease, 
-                visibility 0.25s ease !important;
+/* ==========================================================================
+   GROUPS MOTION TOKENS
+   ========================================================================== */
 
-  }
-
-  /* Masquer la petite flèche du popover sur mobile */
-  .comments-popover::after {
-    display: none !important;
-  }
-
-  /* Poignée visuelle en haut du tiroir */
-  .comments-popover-header {
-    position: relative;
-    padding-top: 20px;
-  }
-
-  .comments-popover-header::before {
-    content: "";
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 38px;
-    height: 4px;
-    background-color: rgba(255, 255, 255, 0.3);
-    border-radius: 99px;
-  }
-
-  /* Animation d'ouverture du bas vers le haut */
-  .comments-details[open] .comments-popover,
-  .toggle-comments-checkbox:checked ~ .comments-popover,
-  .actions-right:focus-within .comments-popover {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: translateY(0) !important;
-    pointer-events: auto !important;
-  }
-
-  /* Zone de défilement des commentaires */
-  .comments-popover-body {
-    max-height: calc(85vh - 120px);
-    padding: 12px 16px;
-  }
-
-  /* Adaptation pour la barre d'accueil iOS / Smart Modernes */
-  .comments-popover-footer {
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
-  }
+:root {
+  --groups-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --groups-ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --groups-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --groups-duration: 0.4s;
+  --groups-duration-fast: 0.22s;
 }
 
 /* ==========================================================================
@@ -1253,12 +1186,6 @@ a {
 
 /* ==========================================================================
    DOCK NAVIGATION ITEMS
-   --------------------------------------------------------------------------
-   Each item gets a consistent touch target.
-
-   The default state is intentionally muted. Navigation becomes visually
-   stronger when the user hovers over an item or when that item represents
-   the current page.
    ========================================================================== */
 
 .dock-item {
@@ -1291,12 +1218,6 @@ a {
 
 /* ==========================================================================
    DOCK ICONS
-   --------------------------------------------------------------------------
-   Icons inherit their color from the navigation item.
-
-   Keeping the icon color tied to the item state means we only need to
-   change .dock-item for hover/active behavior instead of maintaining
-   separate icon states.
    ========================================================================== */
 
 .dock-icon {
@@ -1316,12 +1237,6 @@ a {
 
 /* ==========================================================================
    DOCK HOVER STATE
-   --------------------------------------------------------------------------
-   Hover feedback uses a soft neutral surface instead of immediately using
-   teal.
-
-   Teal is reserved for stronger interaction states such as the active
-   navigation item.
    ========================================================================== */
 
 .dock-item:hover {
@@ -1339,11 +1254,6 @@ a {
 
 /* ==========================================================================
    ACTIVE NAVIGATION ITEM
-   --------------------------------------------------------------------------
-   The active item is the strongest element inside the dock.
-
-   Teal communicates "current / selected / primary interaction" without
-   making the entire navigation bar colorful.
    ========================================================================== */
 
 .dock-item.active {
@@ -1365,10 +1275,6 @@ a {
 
 /* ==========================================================================
    DOCK KEYBOARD FOCUS
-   --------------------------------------------------------------------------
-   Keyboard focus must remain visible even when the user is not using a
-   mouse. The outline is deliberately different from the active background
-   so both states can exist at the same time.
    ========================================================================== */
 
 .dock-item:focus-visible {
@@ -1377,12 +1283,6 @@ a {
 }
 /* ==========================================================================
    DOCK TOOLTIPS
-   --------------------------------------------------------------------------
-   Tooltips explain the meaning of icons when the navigation is collapsed
-   to icon-only controls.
-
-   Navy is used here because tooltips are temporary information surfaces,
-   not primary interactive elements.
    ========================================================================== */
 
 .dock-tooltip {
@@ -1419,9 +1319,6 @@ a {
 }
 /* ==========================================================================
    DESKTOP TOOLTIP VISIBILITY
-   --------------------------------------------------------------------------
-   The tooltip appears only when the user intentionally hovers a navigation
-   item.
    ========================================================================== */
 
 @media (hover: hover) and (pointer: fine) {
@@ -1435,11 +1332,6 @@ a {
 
 /* ==========================================================================
    MOBILE NAVIGATION DOCK
-   --------------------------------------------------------------------------
-   On smaller screens the dock moves to the bottom of the viewport.
-
-   This is easier to reach with the thumb and leaves the main content
-   available vertically.
    ========================================================================== */
 
 @media (max-width: 640px) {
@@ -1492,54 +1384,23 @@ a {
 }
 
 /* ==========================================================================
-   MAIN APPLICATION LAYOUT
-   --------------------------------------------------------------------------
-   The main layout separates the page into:
-   
-   - a primary content/feed area
-   - optional secondary/sidebar content
-
-   The layout remains relatively open so the page does not feel like a
-   collection of tightly packed cards.
+   APP LAYOUT & MAIN STRUCTURAL CONTAINER
    ========================================================================== */
 
-.feed-layout {
-  display: grid;
-
-  grid-template-columns: minmax(0, 1fr) 280px;
-
-  gap: 24px;
-
-  width: min(1180px, calc(100% - 48px));
-
-  margin: 0 auto;
-
-  align-items: start;
-}
-
-/* ==========================================================================
-   PRIMARY FEED COLUMN
-   --------------------------------------------------------------------------
-   The feed itself does not need a heavy background or border.
-
-   Individual posts provide the visual structure.
-   ========================================================================== */
-
-.feed-main {
-  min-width: 0;
-
+.app-layout {
   display: flex;
   flex-direction: column;
-
-  gap: 18px;
+  min-height: 100vh;
+  position: relative;
 }
 
-/* ==========================================================================
-   PAGE CONTENT AREA
-   --------------------------------------------------------------------------
-   Provides vertical breathing room between the header and the main content.
-   The content should feel connected to the header without touching it.
-   ========================================================================== */
+main {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 
 .main-content {
   width: 100%;
@@ -1547,57 +1408,99 @@ a {
   padding-bottom: 40px;
 }
 
-/* ==========================================================================
-   FEED — SIDEBAR
-   --------------------------------------------------------------------------
-   The sidebar remains visible while scrolling on larger screens.
+@media (min-width: 768px) {
+  .main-content {
+    margin-left: 100px;
+    padding: 32px;
+  }
+}
 
-   It is intentionally quieter than the main feed because it is secondary
-   navigation/information.
+/* ==========================================================================
+   GRID LAYOUT & FEED
    ========================================================================== */
+
+.feed-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  width: 80%;
+  margin: 0 auto;
+  padding: 0 24px 40px 24px;
+}
+
+.feed-main {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
 
 .feed-sidebar {
-    min-width: 0;
-
-    position: sticky;
-    top: 104px;
-
-    display: flex;
-    flex-direction: column;
-
-    gap: 16px;
+  position: sticky;
+  top: 100px;
+  height: fit-content;
+  width: 100%;
+  min-width: 0;
+  z-index: 10;
 }
+
+.posts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+}
+
 /* ==========================================================================
-   SIDEBAR SURFACES
-   --------------------------------------------------------------------------
-   Sidebar sections use the same surface language as cards elsewhere in
-   the application, creating consistency without making the sidebar
-   visually dominant.
+   POSTS FEED — LOADING INDICATOR
    ========================================================================== */
+
+.posts-container > p {
+    margin: 2px 0 4px;
+    padding: 8px 0;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* ==========================================================================
+   POSTS FEED — INFINITE SCROLL SENTINEL
+   ========================================================================== */
+
+.posts-container > div:last-child {
+    width: 100%;
+    height: 20px;
+    margin: 10px 0;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   SIDEBAR & USER LIST
+   ========================================================================== */
+
+.sidebar-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
 
 .sidebar-card {
-  padding: 16px;
-
   background: var(--color-surface);
-
   border: 1px solid var(--border-soft);
-  border-radius: var(--radius-lg);
-
+  border-radius: var(--radius-xl);
+  padding: 18px;
   box-shadow: var(--shadow-sm);
+  width: 100%;
 }
 
-
-/* ==========================================================================
-   SIDEBAR SECTION HEADINGS
-   --------------------------------------------------------------------------
-   Headings use navy because they establish hierarchy.
-
-   They remain compact so the sidebar doesn't become visually heavier than
-   the feed itself.
-   ========================================================================== */
-
 .sidebar-title {
-  margin-bottom: 12px;
+  margin: 0 0 14px 0;
 
   color: var(--text-primary);
 
@@ -1606,15 +1509,6 @@ a {
 
   letter-spacing: -0.1px;
 }
-
-
-
-/* ==========================================================================
-   SIDEBAR LIST ITEMS
-   --------------------------------------------------------------------------
-   Individual users are separated through spacing and hover feedback rather
-   than individual borders. This keeps the sidebar visually lightweight.
-   ========================================================================== */
 
 .sidebar-list {
   display: flex;
@@ -1646,145 +1540,121 @@ a {
   transform: translateX(2px);
 }
 
-/* ==========================================================================
-   SIDEBAR SECONDARY TEXT
-   -------------------------------------------------------------------------- */
-
 .sidebar-list-item .secondary-text {
   color: var(--text-muted);
 
   font-size: 11.5px;
 }
 
-/* ==========================================================================
-   TABLET LAYOUT
-   --------------------------------------------------------------------------
-   Once the viewport becomes narrower, the secondary sidebar is removed
-   from the layout so the primary feed remains comfortable.
-   ========================================================================== */
+.user-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 
-@media (max-width: 900px) {
-  .feed-layout {
-    grid-template-columns: minmax(0, 1fr);
+.user-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
 
-    width: min(720px, calc(100% - 32px));
-  }
+.user-info-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 
-  .feed-sidebar {
-    display: none;
-  }
+.small-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-surface);
+  flex-shrink: 0;
+}
+
+.user-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.display-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.username {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.follow-btn {
+  background: var(--color-teal);
+  color: var(--text-on-dark);
+  border: none;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(58, 141, 156, 0.22);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.follow-btn:hover {
+  background: var(--color-teal-dark);
+  transform: scale(1.04);
 }
 
 /* ==========================================================================
-   MOBILE FEED LAYOUT
-   --------------------------------------------------------------------------
-   On very small screens the feed uses almost the entire viewport width,
-   while preserving a small horizontal breathing space.
-   ========================================================================== */
-
-@media (max-width: 640px) {
-  .feed-layout {
-    width: calc(100% - 20px);
-  }
-
-  .feed-main {
-    gap: 12px;
-    padding-bottom: 84px;
-  }
-
-  .main-content {
-    padding-bottom: 96px;
-  }
-}
-
-/* ==========================================================================
-   CREATE POST — COLLAPSED TRIGGER
-   --------------------------------------------------------------------------
-   The trigger acts like a compact "entry point" for creating a post.
-
-   It should feel like a card, but visually lighter than an actual post.
+   CREATE POST CONTAINER
    ========================================================================== */
 
 .create-post-container {
-    position: relative;
-    width: 100%;
-    margin-bottom: 18px;
+  width: 100%;
+  margin: 0 0 20px 0;
+  outline: none;
+  position: relative;
 }
 
 .create-post-trigger {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    width: 100%;
-    min-height: 58px;
-    padding: 8px 12px;
-
-    background: var(--color-surface);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-
-    cursor: pointer;
-
-    transition:
-        border-color var(--transition-fast),
-        box-shadow var(--transition-fast),
-        background-color var(--transition-fast);
+  background-color: var(--color-surface);
+  border-radius: 16px;
+  padding: 14px 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.2s ease,
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow 0.2s ease;
 }
 
 .create-post-trigger:hover {
-    background: var(--color-surface-soft);
-    border-color: var(--border-default);
-    box-shadow: var(--shadow-md);
+  background: var(--color-surface-soft);
+  border-color: var(--border-default);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
-
-/* ==========================================================================
-   CREATE POST — TRIGGER ACTION
-   --------------------------------------------------------------------------
-   The teal button is the strongest visual element in the collapsed state.
-   ========================================================================== */
-
-.create-post-btn-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-
-    flex-shrink: 0;
-
-    min-height: 38px;
-    padding: 0 13px;
-
-    background: var(--color-teal);
-    border: 1px solid var(--color-teal);
-    border-radius: var(--radius-md);
-
-    color: var(--text-on-dark);
-    font-size: 12.5px;
-    font-weight: 700;
-
-    transition:
-        background-color var(--transition-fast),
-        border-color var(--transition-fast),
-        transform var(--transition-fast);
-}
-
-.create-post-trigger:hover .create-post-btn-toggle {
-    background: var(--color-teal-dark);
-    border-color: var(--color-teal-dark);
-}
-
-.create-post-trigger:active .create-post-btn-toggle {
-    transform: scale(0.97);
-}
-
-/* ==========================================================================
-   CREATE POST — TRIGGER PLACEHOLDER
-   --------------------------------------------------------------------------
-   The placeholder provides a subtle invitation without competing with
-   the primary "Create Post" action.
-   ========================================================================== */
 
 .trigger-placeholder {
     min-width: 0;
@@ -1798,843 +1668,947 @@ a {
     text-overflow: ellipsis;
 }
 
-/* ==========================================================================
-   CREATE POST — BACKDROP
-   --------------------------------------------------------------------------
-   The overlay separates the creation form from the rest of the feed.
-
-   The checkbox controls its visibility; no JavaScript is required.
-   ========================================================================== */
-
 .close-overlay {
-    position: fixed;
-    inset: 0;
-
-    z-index: 40;
-
-    background: rgba(13, 31, 42, 0.45);
-
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    transition:
-        opacity var(--transition-normal),
-        visibility var(--transition-normal);
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
 }
 
-/* ==========================================================================
-   CREATE POST — OPEN STATE
-   --------------------------------------------------------------------------
-   When the hidden checkbox is checked, the overlay becomes interactive.
-   ========================================================================== */
-
-.toggle-checkbox:checked ~ .close-overlay {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
+.toggle-checkbox:checked~.create-post-card {
+  max-height: 600px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  padding: 22px 24px;
+  margin-top: 12px;
+  position: relative;
+  z-index: 20;
 }
 
-/* ==========================================================================
-   CREATE POST — FORM CARD
-   --------------------------------------------------------------------------
-   The actual creation form sits above the overlay and acts as a focused
-   editing surface.
-   ========================================================================== */
+.toggle-checkbox:checked~.close-overlay {
+  display: block;
+}
+
+.create-post-btn-toggle {
+  background-color: var(--color-teal);
+  border: 1px solid var(--color-teal);
+  color: var(--text-on-dark);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.create-post-trigger:hover .create-post-btn-toggle {
+    background: var(--color-teal-dark);
+    border-color: var(--color-teal-dark);
+}
+
+.create-post-trigger:active .create-post-btn-toggle {
+    transform: scale(0.97);
+}
 
 .create-post-card {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-
-    z-index: 50;
-
-    width: min(620px, calc(100vw - 32px));
-    max-height: calc(100vh - 40px);
-
-    padding: 22px;
-
-    overflow-y: auto;
-
-    background: var(--color-surface);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-lg);
-
-    transform: translate(-50%, -48%);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    transition:
-        opacity var(--transition-normal),
-        transform var(--transition-normal),
-        visibility var(--transition-normal);
-}
-/* ==========================================================================
-   CREATE POST — FORM OPEN STATE
-   ========================================================================== */
-
-.toggle-checkbox:checked ~ .create-post-card {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-
-    transform: translate(-50%, -50%);
+  max-height: 0;
+  opacity: 0;
+  overflow: visible !important;
+  transform: translateY(-8px);
+  pointer-events: none;
+  background: var(--color-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  padding: 0 24px;
+  box-shadow: var(--shadow-lg);
+  margin-top: 0;
+  position: relative;
+  transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s ease,
+    transform 0.3s ease,
+    padding 0.3s ease,
+    margin-top 0.3s ease;
 }
 
-/* ==========================================================================
-   CREATE POST — FORM LAYOUT
-   ========================================================================== */
+.create-post-container:focus-within .create-post-card {
+  max-height: 600px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  padding: 22px 24px;
+  margin-top: 12px;
+}
 
 .create-post-form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 0;
 }
 
 .form-label {
-    color: var(--text-primary);
-    font-size: 12px;
-    font-weight: 700;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
 }
-
-/* ==========================================================================
-   CREATE POST — TEXT INPUT
-   --------------------------------------------------------------------------
-   Inputs use a soft surface by default and become more prominent when
-   focused.
-   ========================================================================== */
 
 .form-input,
 .form-textarea,
 .form-select {
-    width: 100%;
-
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-
-    background: var(--color-surface-soft);
-    color: var(--text-primary);
-
-    outline: none;
-
-    transition:
-        border-color var(--transition-fast),
-        background-color var(--transition-fast),
-        box-shadow var(--transition-fast);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 10px 14px;
+  outline: none;
+  width: 100%;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
-.form-input {
-    min-height: 44px;
-    padding: 0 12px;
-
-    font-size: 13px;
-}
-
-.form-textarea {
-    min-height: 100px;
-    padding: 11px 12px;
-
-    resize: vertical;
-
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-/* ==========================================================================
-   CREATE POST — INPUT PLACEHOLDERS
-   ========================================================================== */
 
 .form-input::placeholder,
 .form-textarea::placeholder {
-    color: var(--text-muted);
+  color: var(--text-muted);
 }
-
-/* ==========================================================================
-   CREATE POST — INPUT FOCUS
-   --------------------------------------------------------------------------
-   Teal is reserved for interaction, so the focus state clearly tells the
-   user which field is currently active.
-   ========================================================================== */
 
 .form-input:focus,
 .form-textarea:focus,
 .form-select:focus {
-    background: var(--color-surface);
-
-    border-color: var(--color-teal);
-
-    box-shadow: 0 0 0 3px rgba(58, 141, 156, 0.12);
+  background: var(--color-surface);
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 3px rgba(58, 141, 156, 0.12);
 }
 
-/* ==========================================================================
-   CREATE POST — SECONDARY FORM ROW
-   --------------------------------------------------------------------------
-   Image upload and post visibility sit side-by-side on larger screens.
-   ========================================================================== */
-
-.form-row {
-    display: flex;
-    gap: 12px;
-    width: 100%;
-}
-
-.flex-1 {
-    flex: 1;
-    min-width: 0;
-}
-
-/* ==========================================================================
-   CREATE POST — FILE UPLOAD
-   ========================================================================== */
-
-.file-upload-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-
-    min-height: 44px;
-    padding: 0 12px;
-
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius-md);
-
-    background: var(--color-surface-soft);
-    color: var(--text-secondary);
-
-    font-size: 12px;
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        background-color var(--transition-fast),
-        border-color var(--transition-fast),
-        color var(--transition-fast);
-}
-
-.file-upload-btn:hover {
-    background: var(--color-teal-soft);
-    border-color: var(--color-teal);
-    color: var(--color-teal-dark);
+.form-textarea {
+  resize: vertical;
+  min-height: 85px;
+  line-height: 1.5;
 }
 
 .file-input-hidden {
-    display: none;
+  display: none;
 }
 
-/* ==========================================================================
-   CREATE POST — POST VISIBILITY SELECT
-   ========================================================================== */
+.file-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-surface-soft);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  height: 40px;
+  width: 100%;
+}
+
+.file-upload-btn:hover {
+  background: var(--color-teal-soft);
+  border-color: var(--color-teal);
+  color: var(--color-teal-dark);
+}
 
 .form-select {
-    min-height: 44px;
-    padding: 0 12px;
-
-    font-size: 12.5px;
-    cursor: pointer;
+  cursor: pointer;
+  height: 40px;
 }
-
-/* ==========================================================================
-   CREATE POST — FORM ERROR
-   --------------------------------------------------------------------------
-   Error is one of the places where the semantic danger color is allowed.
-   ========================================================================== */
-
-.error-form {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-
-    padding: 10px 12px;
-
-    background: var(--color-danger-soft);
-    border: 1px solid rgba(212, 90, 99, 0.18);
-    border-radius: var(--radius-md);
-
-    color: var(--color-danger);
-
-    font-size: 12px;
-    line-height: 1.45;
-}
-
-.error-form svg {
-    flex-shrink: 0;
-    margin-top: 1px;
-}
-
-/* ==========================================================================
-   CREATE POST — SUBMIT ACTION
-   --------------------------------------------------------------------------
-   Sharing the post is the primary action, so it uses the brand teal.
-   ========================================================================== */
 
 .form-actions {
-    display: flex;
-    justify-content: flex-end;
-
-    padding-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
 }
 
 .submit-post-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    min-height: 40px;
-    padding: 0 18px;
-
-    border: 1px solid var(--color-teal);
-    border-radius: var(--radius-md);
-
-    background: var(--color-teal);
-    color: var(--text-on-dark);
-
-    font-size: 12.5px;
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition:
-        background-color var(--transition-fast),
-        border-color var(--transition-fast),
-        box-shadow var(--transition-fast),
-        transform var(--transition-fast);
+  background: var(--color-teal);
+  color: var(--text-on-dark);
+  border: 1px solid var(--color-teal);
+  padding: 9px 26px;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(58, 141, 156, 0.22);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .submit-post-btn:hover {
-    background: var(--color-teal-dark);
-    border-color: var(--color-teal-dark);
-    box-shadow: var(--shadow-sm);
+  background: var(--color-teal-dark);
+  border-color: var(--color-teal-dark);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 20px rgba(58, 141, 156, 0.35);
 }
 
 .submit-post-btn:active {
-    transform: scale(0.97);
+  transform: translateY(0) scale(0.98);
+}
+
+.error-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--color-danger-soft);
+  border: 1px solid rgba(212, 90, 99, 0.18);
+  color: var(--color-danger);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 600;
+  margin-bottom: 14px;
+  animation: fadeInError 0.25s ease-out;
+}
+
+.error-form svg {
+  flex-shrink: 0;
+}
+
+@keyframes fadeInError {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ==========================================================================
-   CREATE POST — MOBILE
-   --------------------------------------------------------------------------
-   On smaller screens the form becomes more compact and the two-column
-   section becomes a vertical stack.
+   FLOATING FOLLOWERS PANEL (BESIDE THE CREATE-POST CARD)
    ========================================================================== */
 
-@media (max-width: 640px) {
-    .create-post-trigger {
-        min-height: 54px;
-        padding: 7px 9px;
-    }
+.floating-followers-sidebar {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 16px);
+  width: 290px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 40;
+  animation: floatInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-    .create-post-btn-toggle {
-        min-height: 38px;
-        padding: 0 10px;
+@keyframes floatInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
 
-        font-size: 11.5px;
-    }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 
-    .trigger-placeholder {
-        font-size: 12px;
-    }
+.followers-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
-    .create-post-card {
-        width: calc(100vw - 20px);
-        max-height: calc(100vh - 20px);
-        padding: 16px;
+.followers-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
 
-        border-radius: var(--radius-lg);
-    }
+.followers-panel-title svg {
+  color: var(--color-teal);
+}
 
-    .form-row {
-        flex-direction: column;
-    }
+.followers-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-on-dark);
+  background: var(--color-teal);
+  padding: 3px 9px;
+  border-radius: 99px;
+  box-shadow: 0 6px 14px rgba(58, 141, 156, 0.22);
+}
 
-    .submit-post-btn {
-        width: 100%;
-    }
+.followers-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 7px 12px;
+  transition: all 0.2s ease;
+}
+
+.followers-search-box:focus-within {
+  background: var(--color-surface);
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 3px rgba(58, 141, 156, 0.12);
+}
+
+.followers-search-box svg {
+  color: var(--text-muted);
+}
+
+.followers-search-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text-primary);
+  width: 100%;
+}
+
+.followers-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.followers-vertical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.followers-vertical-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.followers-vertical-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.followers-vertical-list::-webkit-scrollbar-thumb {
+  background: rgba(20, 43, 58, 0.15);
+  border-radius: 4px;
+}
+
+.followers-vertical-list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-teal);
+}
+
+.follower-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--border-soft);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.follower-card-row:hover {
+  background: var(--color-surface);
+  border-color: rgba(58, 141, 156, 0.25);
+  transform: translateX(2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.follower-card-row.selected {
+  background: var(--color-teal-soft);
+  border-color: rgba(58, 141, 156, 0.25);
+}
+
+.follower-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.follower-avatar-wrapper {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.follower-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.online-status {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--color-success);
+  border: 1.5px solid var(--color-surface);
+  border-radius: 50%;
+}
+
+.follower-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.follower-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.follower-handle {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.follower-card-row.selected .check-btn {
+  background: var(--color-teal);
+  border-color: transparent;
+  color: var(--text-on-dark);
+  box-shadow: 0 6px 14px rgba(58, 141, 156, 0.22);
+}
+
+/* --- Search dropdown & check/uncheck button states --- */
+
+.followers-search-container {
+  position: relative;
+  width: 100%;
+}
+
+.search-dropdown-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: var(--shadow-md);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+  animation: dropdownFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.search-dropdown-results::-webkit-scrollbar {
+  width: 4px;
+}
+
+.search-dropdown-results::-webkit-scrollbar-thumb {
+  background: rgba(20, 43, 58, 0.15);
+  border-radius: 4px;
+}
+
+.dropdown-user-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dropdown-user-item:hover {
+  background: var(--color-teal-soft);
+}
+
+.dropdown-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.dropdown-user-info {
+  display: flex;
+  flex-direction: column;
+  margin-left: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dropdown-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-handle {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.add-action-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-teal-dark);
+  background: var(--color-teal-soft);
+  padding: 3px 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.dropdown-user-item:hover .add-action-text {
+  background: var(--color-teal);
+  color: var(--text-on-dark);
+}
+
+.check-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--color-surface);
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.check-btn:hover {
+  border-color: var(--color-teal);
+  color: rgba(58, 141, 156, 0.4);
+  transform: scale(1.06);
+}
+
+.check-btn.checked {
+  background: var(--color-teal);
+  border-color: transparent;
+  color: var(--text-on-dark);
+  box-shadow: 0 6px 14px rgba(58, 141, 156, 0.22);
+}
+
+.check-btn.checked:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(58, 141, 156, 0.4);
+}
+
+@media (max-width: 1200px) {
+  .floating-followers-sidebar {
+    position: static;
+    width: 100%;
+    margin-top: 14px;
+    animation: fadeInError 0.3s ease;
+  }
 }
 
 /* ==========================================================================
-   POSTS — CARD
-   --------------------------------------------------------------------------
-   Each post is treated as an independent content surface.
-
-   The card should have enough separation from the page background without
-   looking like a floating "glass" element.
+   POST CARDS
    ========================================================================== */
 
 .post-card {
-    width: 100%;
-    padding: 18px;
-
-    background: var(--color-surface);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-lg);
-
-    box-shadow: var(--shadow-sm);
-
-    transition:
-        border-color var(--transition-fast),
-        box-shadow var(--transition-fast);
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .post-card:hover {
-    border-color: var(--border-default);
-    box-shadow: var(--shadow-md);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
 }
-
-/* ==========================================================================
-   POSTS — HEADER
-   --------------------------------------------------------------------------
-   The header contains the author information on the left and the post-state
-   control on the right.
-   ========================================================================== */
 
 .post-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 12px;
-    margin-bottom: 15px;
-
-    min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
 }
-
-/* ==========================================================================
-   POSTS — AUTHOR AREA
-   ========================================================================== */
 
 .author-info {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    min-width: 0;
-    flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-/* ==========================================================================
-   POSTS — AVATAR
-   --------------------------------------------------------------------------
-   The wrapper gives the online indicator a positioning reference.
-   ========================================================================== */
-
 .avatar-wrapper {
-    position: relative;
-
-    width: 42px;
-    height: 42px;
-
-    flex-shrink: 0;
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
 }
 
 .avatar {
-    display: block;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-
-    border: 2px solid var(--color-surface);
-    border-radius: 50%;
-
-    box-shadow: var(--shadow-sm);
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease;
 }
 
-/* ==========================================================================
-   POSTS — ONLINE INDICATOR
-   ========================================================================== */
+.post-card:hover .avatar {
+  transform: scale(1.05);
+}
 
 .online-badge {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-
-    width: 10px;
-    height: 10px;
-
-    background: var(--color-success);
-    border: 2px solid var(--color-surface);
-
-    border-radius: 50%;
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  background: var(--color-success);
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
 }
 
-/* ==========================================================================
-   POSTS — AUTHOR DETAILS
-   ========================================================================== */
-
 .author-details {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-
-    min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .author-name {
-    margin: 0;
-
-    color: var(--text-primary);
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.3;
-
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.3;
 }
 
 .post-time {
-    color: var(--text-muted);
-    font-size: 11px;
-    line-height: 1.3;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.3;
+  font-weight: 500;
 }
-
-/* ==========================================================================
-   POSTS — STATE MENU
-   --------------------------------------------------------------------------
-   The wrapper is the positioning context for the floating state label.
-   ========================================================================== */
-
-.state-menu-wrapper {
-    position: relative;
-    flex-shrink: 0;
-}
-
-/* ==========================================================================
-   POSTS — STATE MENU BUTTON
-   ========================================================================== */
 
 .icon-action-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 34px;
-    height: 34px;
-
-    padding: 0;
-
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-
-    background: transparent;
-    color: var(--text-muted);
-
-    cursor: pointer;
-
-    transition:
-        background-color var(--transition-fast),
-        color var(--transition-fast),
-        border-color var(--transition-fast);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
 }
 
 .icon-action-btn:hover {
-    background: var(--color-surface-hover);
-    border-color: var(--border-soft);
-    color: var(--text-primary);
+  background: var(--color-surface-hover);
+  color: var(--text-primary);
+  transform: scale(1.08);
 }
-
-/* ==========================================================================
-   POSTS — STATE BADGE
-   --------------------------------------------------------------------------
-   The badge communicates post visibility without competing with the post
-   content.
-   ========================================================================== */
-
-.state-floating-badge {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-
-    z-index: 20;
-
-    min-width: 130px;
-    padding: 8px 10px;
-
-    background: var(--color-navy-dark);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--radius-md);
-
-    box-shadow: var(--shadow-md);
-
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    transform: translateY(-4px);
-
-    transition:
-        opacity var(--transition-fast),
-        visibility var(--transition-fast),
-        transform var(--transition-fast);
-}
-
-.state-floating-badge p {
-    margin: 0;
-
-    color: var(--text-on-dark);
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.4;
-}
-
-/* ==========================================================================
-   POSTS — STATE BADGE INTERACTION
-   ========================================================================== */
-
-.state-menu-wrapper:hover .state-floating-badge,
-.state-menu-wrapper:focus-within .state-floating-badge {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-
-    transform: translateY(0);
-}
-/* ==========================================================================
-   POSTS — BODY
-   ========================================================================== */
 
 .post-body {
     min-width: 0;
 }
-/* ==========================================================================
-   POSTS — TITLE
-   ========================================================================== */
 
 .post-title {
-    margin: 0 0 7px;
-
-    color: var(--text-primary);
-
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: -0.2px;
-
-    overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+  line-height: 1.35;
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: color 0.2s ease;
 }
-
-/* ==========================================================================
-   POSTS — CONTENT
-   ========================================================================== */
 
 .post-text {
-    margin: 0;
-
-    color: var(--text-secondary);
-
-    font-size: 13.5px;
-    line-height: 1.65;
-
-    overflow-wrap: anywhere;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0 0 14px 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
 }
-/* ==========================================================================
-   POSTS — SEE MORE BUTTON
-   --------------------------------------------------------------------------
-   This was previously styled inline. Keeping it in CSS makes it consistent
-   with the new teal design system.
-   ========================================================================== */
 
 .see-more-btn {
-    padding: 0 4px;
+  padding: 0 4px;
 
-    border: 0;
-    background: transparent;
+  border: 0;
+  background: transparent;
 
-    color: var(--color-teal-dark);
+  color: var(--color-teal-dark);
 
-    font-size: 13px;
-    font-weight: 700;
+  font-size: 13px;
+  font-weight: 700;
 
-    cursor: pointer;
+  cursor: pointer;
+  text-decoration: none;
 }
 
 .see-more-btn:hover {
-    color: var(--color-teal);
+  color: var(--color-teal);
 
-    text-decoration: underline;
-    text-underline-offset: 2px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
-/* ==========================================================================
-   POSTS — IMAGE WRAPPER
-   --------------------------------------------------------------------------
-   The wrapper clips the image and provides a positioning context for the
-   overlay.
-   ========================================================================== */
 
 .post-image-wrapper {
-    position: relative;
-
-    width: 100%;
-    margin-top: 14px;
-
-    overflow: hidden;
-
-    background: var(--color-surface-soft);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-md);
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  width: 70%;
+  margin: 0 auto 14px auto;
+  max-height: 200px;
+  aspect-ratio: 16 / 9;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--border-soft);
 }
-
-/* ==========================================================================
-   POSTS — IMAGE
-   ========================================================================== */
 
 .post-image {
-    display: block;
-
-    width: 100%;
-    max-height: 620px;
-
-    object-fit: contain;
-
-    border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
-/* ==========================================================================
-   POSTS — IMAGE OVERLAY
-   --------------------------------------------------------------------------
-   The overlay remains available for future image interactions, but does not
-   darken normal images unnecessarily.
-   ========================================================================== */
+
+.post-card:hover .post-image {
+  transform: scale(1.02);
+}
 
 .image-overlay {
-    position: absolute;
-    inset: 0;
-
-    background: transparent;
-
-    pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
 }
-
-/* ==========================================================================
-   POSTS — FOOTER
-   --------------------------------------------------------------------------
-   The footer separates interaction controls from the actual post content.
-   ========================================================================== */
 
 .post-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 10px;
-
-    margin-top: 14px;
-    padding-top: 12px;
-
-    border-top: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.actions-left,
-.actions-right {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+.actions-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-
-.actions-right {
-    margin-left: auto;
-}
-
-/* ==========================================================================
-   POSTS — FOOTER ACTIONS
-   ========================================================================== */
 
 .action-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-
-    min-height: 34px;
-    padding: 0 10px;
-
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-
-    background: transparent;
-    color: var(--text-muted);
-
-    font-size: 12px;
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        background-color var(--transition-fast),
-        border-color var(--transition-fast),
-        color var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .action-btn:hover {
-    background: var(--color-surface-hover);
-    border-color: var(--border-soft);
-    color: var(--text-primary);
+  background: var(--color-surface-hover);
+  border-color: var(--border-soft);
+  color: var(--text-primary);
 }
-/* ==========================================================================
-   POSTS — ACTION ICON
-   ========================================================================== */
 
 .action-icon {
-    flex-shrink: 0;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: all 0.25s ease;
 }
 
-/* ==========================================================================
-   POSTS — MOBILE
-   -------------------------------------------------------------------------- */
+.like-btn:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
 
-@media (max-width: 640px) {
-    .post-card {
-        padding: 14px;
-        border-radius: var(--radius-md);
-    }
+.like-btn:hover .action-icon {
+  color: var(--color-danger);
+  fill: rgba(212, 90, 99, 0.2);
+  transform: scale(1.15);
+}
 
-    .post-title {
-        font-size: 16px;
-    }
+.comment-btn:hover {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
 
-    .post-text {
-        font-size: 13px;
-        line-height: 1.6;
-    }
+.comment-btn:hover .action-icon {
+  color: var(--color-success);
+  transform: scale(1.15) rotate(-5deg);
+}
 
-    .post-image {
-        max-height: 480px;
-    }
+.share-btn:hover {
+  background: var(--color-teal-soft);
+  color: var(--color-teal-dark);
+}
 
-    .action-btn {
-        min-height: 36px;
-        padding: 0 8px;
-    }
+.share-btn:hover .action-icon {
+  color: var(--color-teal-dark);
+  transform: scale(1.15);
+}
+
+.bookmark-btn:hover {
+  color: var(--color-teal);
+}
+
+.bookmark-btn:hover svg {
+  fill: rgba(58, 141, 156, 0.15);
+}
+
+.action-btn:active,
+.icon-action-btn:active {
+  transform: scale(0.94);
+}
+
+/* --- Post state menu --- */
+
+.state-menu-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.state-floating-badge {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  background: var(--color-navy-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px 14px;
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  pointer-events: none;
+}
+
+.state-floating-badge p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text-on-dark);
+}
+
+.state-menu-wrapper:hover .state-floating-badge,
+.state-menu-wrapper:focus-within .state-floating-badge {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
 /* ==========================================================================
    COMMENTS — POPOVER
    --------------------------------------------------------------------------
-   The comments panel is attached to the post interaction area.
-
-   It uses a white surface and a stronger shadow so it feels layered above
-   the feed without using excessive decoration.
+   Visual styling comes from the comments system of the new design.
+   Positioning (side popover on desktop, bottom sheet on small screens)
+   is kept from the previous layout.
    ========================================================================== */
+
+.actions-right {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+}
 
 .comments-popover {
     position: absolute;
-    right: 0;
-    bottom: calc(100% + 10px);
+    left: calc(100% + 30px);
 
-    z-index: 50;
+    z-index: 100;
 
-    width: min(420px, calc(100vw - 32px));
-    max-height: 520px;
+    width: 400px;
+    max-height: 400px;
 
     display: flex;
     flex-direction: column;
@@ -2646,14 +2620,71 @@ a {
     border-radius: var(--radius-lg);
 
     box-shadow: var(--shadow-lg);
+
+    /* Closed state */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(8px);
+    pointer-events: none;
+
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.comments-popover::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  background-color: var(--color-surface);
+  border-left: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
+  transform: rotate(45deg);
 }
 
 /* ==========================================================================
-   COMMENTS — POSITIONING CONTEXT
+   COMMENTS — DETAILS & SUMMARY RESET
    ========================================================================== */
+.comments-details summary {
+    list-style: none;
+    cursor: pointer;
+}
+.comments-details summary::-webkit-details-marker {
+    display: none;
+}
 
-.actions-right {
-    position: relative;
+/* ==========================================================================
+   COMMENTS — OPEN STATE
+   ========================================================================== */
+.comments-details[open] .comments-popover {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.toggle-comments-checkbox:checked ~ .comments-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.actions-right:focus-within .comments-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   COMMENTS — ACTIVE COMMENT BUTTON
+   ========================================================================== */
+.comments-details[open] > .comment-btn {
+    background: var(--color-teal-soft);
+    border-color: rgba(58, 141, 156, 0.18);
+    color: var(--color-teal-dark);
 }
 
 /* ==========================================================================
@@ -2676,12 +2707,12 @@ a {
 
     font-size: 13px;
     font-weight: 700;
+
+    flex-shrink: 0;
 }
 
 /* ==========================================================================
    COMMENTS — SCROLLABLE BODY
-   --------------------------------------------------------------------------
-   Only the comments list scrolls. The input area stays visible at the bottom.
    ========================================================================== */
 
 .comments-popover-body {
@@ -2732,8 +2763,6 @@ a {
 
 /* ==========================================================================
    COMMENTS — COMMENT BUBBLE
-   --------------------------------------------------------------------------
-   The bubble visually groups the author, time, text and optional image.
    ========================================================================== */
 
 .comment-bubble {
@@ -2796,15 +2825,6 @@ a {
     line-height: 1.55;
 
     overflow-wrap: anywhere;
-  }
-  
-.groups-page {
-  display: flex;
-  /* grid-template-columns: 300px minmax(0, 1fr); */
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  /* align-items: start; */
 }
 
 /* ==========================================================================
@@ -2831,8 +2851,6 @@ a {
 
 /* ==========================================================================
    COMMENTS — INPUT FOOTER
-   --------------------------------------------------------------------------
-   The footer remains fixed while the comment list above it scrolls.
    ========================================================================== */
 
 .comments-popover-footer {
@@ -2845,6 +2863,8 @@ a {
 
     border-top: 1px solid var(--border-soft);
     background: var(--color-surface);
+
+    flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -2867,7 +2887,7 @@ a {
 
 /* ==========================================================================
    COMMENTS — INPUT BOX
-   -------------------------------------------------------------------------- */
+   ========================================================================== */
 
 .comment-input-box {
     display: flex;
@@ -2969,49 +2989,6 @@ a {
 
     border: 0;
     border-radius: 50%;
-  }
-.group-card__top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.group-card__artwork {
-  box-sizing: border-box;
-  width: 80px;
-  height: 80px;
-  flex: 0 0 80px;
-  overflow: hidden;
-  border-radius: 9px;
-  border: 1px solid rgba(167, 0, 30, 0.28);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
-  background-image: url("/Group-discussion.svg");
-  background-position: center;
-  background-size: cover;
-}
-
-.group-card__details {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.group-card-title {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--color-dark);
-  margin: 0;
-  line-height: 1.3;
-  word-break: break-word;
-  display: -webkit-box;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  transition: color var(--groups-duration-fast) var(--groups-ease-soft);
-}
 
     background: var(--color-teal);
     color: var(--text-on-dark);
@@ -3030,70 +3007,81 @@ a {
 .comment-send-btn:active {
     transform: scale(0.92);
 }
+
 /* ==========================================================================
-   COMMENTS — CLOSED STATE
-   --------------------------------------------------------------------------
-   The popover is hidden by default.
+   COMMENTS — MOBILE BOTTOM SHEET (ABOVE ALL OTHER ELEMENTS)
    ========================================================================== */
-
-.comments-popover {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    transform: translateY(5px);
-    
-    transition:
-        opacity var(--transition-normal),
-        visibility var(--transition-normal),
-        transform var(--transition-normal);
-}
-/* ==========================================================================
-   COMMENTS — OPEN STATE
-   --------------------------------------------------------------------------
-   The hidden checkbox controls whether the comments panel is visible.
-   ========================================================================== */
-
-.toggle-comments-checkbox:checked ~ .comments-popover {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-
-    transform: translateY(0);
-}
-/* ==========================================================================
-   COMMENTS — ACTIVE COMMENT BUTTON
-   -------------------------------------------------------------------------- */
-
-.toggle-comments-checkbox:checked + .comment-btn {
-    background: var(--color-teal-soft);
-    border-color: rgba(58, 141, 156, 0.18);
-    color: var(--color-teal-dark);
-}
-/* ==========================================================================
-   COMMENTS — MOBILE
-   -------------------------------------------------------------------------- */
-
-@media (max-width: 640px) {
-    .comments-popover {
-        position: fixed;
-
-        left: 50%;
-        right: auto;
-        bottom: 72px;
-
-        width: calc(100vw - 20px);
-        max-height: min(520px, calc(100vh - 100px));
-
-        transform: translate(-50%, 5px);
-    }
 
 @media (max-width: 1100px) {
-  .groups-container {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .comments-popover {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 60% !important;
+    margin: 0 auto;
+    max-height: 50vh !important;
+    height: auto;
+    border-radius: 24px 24px 0 0 !important;
+    border: 1px solid var(--border-default) !important;
+    border-bottom: none !important;
+    box-shadow: 0 -12px 40px rgba(20, 43, 58, 0.12) !important;
+
+    z-index: 99999 !important;
+
+    background-color: var(--color-surface) !important;
+
+    transform: translateY(100%) !important;
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.25s ease,
+                visibility 0.25s ease !important;
+  }
+
+  .comments-popover::after {
+    display: none !important;
+  }
+
+  .comments-popover-header {
+    position: relative;
+    padding-top: 20px;
+  }
+
+  .comments-popover-header::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 4px;
+    background-color: var(--border-strong);
+    border-radius: 99px;
+  }
+
+  .comments-details[open] .comments-popover,
+  .toggle-comments-checkbox:checked ~ .comments-popover,
+  .actions-right:focus-within .comments-popover {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(0) !important;
+    pointer-events: auto !important;
+  }
+
+  .comments-popover-body {
+    max-height: calc(85vh - 120px);
+    padding: 12px 16px;
+  }
+
+  .comments-popover-footer {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 }
 
+@media (max-width: 640px) {
     .comments-popover-header {
         min-height: 46px;
     }
@@ -3109,68 +3097,19 @@ a {
 }
 
 /* ==========================================================================
-   POSTS FEED — CONTAINER
-   --------------------------------------------------------------------------
-   The container controls the vertical rhythm of the feed.
-
-   Individual post cards should focus on their own appearance.
-   The feed container decides how much space exists between them.
-   ========================================================================== */
-
-.posts-container {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    width: 100%;
-    min-width: 0;
-}
-/* ==========================================================================
-   POSTS FEED — LOADING INDICATOR
-   --------------------------------------------------------------------------
-   Loading happens while posts may already be visible.
-
-   The indicator is intentionally subtle so it does not compete with
-   the actual feed content.
-   ========================================================================== */
-
-.posts-container > p {
-    margin: 2px 0 4px;
-    padding: 8px 0;
-    color: var(--text-muted);
-    font-size: 11.5px;
-    font-weight: 600;
-    text-align: center;
-}
-/* ==========================================================================
-   POSTS FEED — EMPTY STATE
-   --------------------------------------------------------------------------
-   The empty state explains that the feed currently contains no posts.
-
-   It uses the same surface/border system as the rest of the application,
-   but has more internal spacing because there is no content competing
-   for attention.
+   EMPTY STATE
    ========================================================================== */
 
 .empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 260px;
-    padding: 32px 24px;
-    background: var(--color-surface);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 36px 20px;
+  text-align: center;
+  width: 100%;
+  margin: 20px auto;
+  box-shadow: var(--shadow-sm);
 }
-/* ==========================================================================
-   POSTS FEED — EMPTY STATE ICON
-   --------------------------------------------------------------------------
-   The icon provides a small visual explanation without introducing
-   another semantic color into the interface.
-   ========================================================================== */
 
 .empty-feed-icon {
     width: 30px;
@@ -3179,101 +3118,1454 @@ a {
     color: var(--color-teal);
     stroke: currentColor;
 }
-/* ==========================================================================
-   POSTS FEED — EMPTY STATE TITLE
-   ========================================================================== */
 
 .empty-state h3 {
-    margin: 0 0 6px;
-    color: var(--text-primary);
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.4;
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-primary);
 }
-/* ==========================================================================
-   POSTS FEED — EMPTY STATE DESCRIPTION
-   ========================================================================== */
 
 .empty-state p {
-    max-width: 360px;
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 12.5px;
-    line-height: 1.6;
+  margin: 0 0 16px 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
 }
-/* ==========================================================================
-   POSTS FEED — EMPTY STATE ACTION
-   --------------------------------------------------------------------------
-   Refresh is a secondary action here, so it uses an outlined treatment
-   instead of competing with primary actions such as "Create Post".
-   ========================================================================== */
 
 .empty-state-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 38px;
-    margin-top: 18px;
-    padding: 0 14px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    color: var(--text-primary);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-        background-color var(--transition-fast),
-        border-color var(--transition-fast),
-        color var(--transition-fast),
-        transform var(--transition-fast);
+  background: var(--color-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  padding: 10px 24px;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-/* ==========================================================================
-   POSTS FEED — EMPTY STATE ACTION INTERACTION
-   ========================================================================== */
 
 .empty-state-btn:hover {
-    background: var(--color-teal-soft);
-    border-color: rgba(58, 141, 156, 0.25);
-    color: var(--color-teal-dark);
+  background: var(--color-teal-soft);
+  border-color: rgba(58, 141, 156, 0.25);
+  color: var(--color-teal-dark);
+  transform: translateY(-2px) scale(1.03);
 }
 
 .empty-state-btn:active {
-    transform: scale(0.97);
-}
-/* ==========================================================================
-   POSTS FEED — INFINITE SCROLL SENTINEL
-   --------------------------------------------------------------------------
-   This element is used by the IntersectionObserver to detect when the
-   user reaches the end of the currently loaded posts.
-
-   It remains visually empty because it is a technical element, not UI.
-   ========================================================================== */
-
-.posts-container > div:last-child {
-    width: 100%;
-    height: 20px;
-    margin: 10px 0;
-    flex-shrink: 0;
+  transform: translateY(0) scale(0.97);
 }
 
 /* ==========================================================================
-   POSTS FEED — EMPTY STATE MOBILE
+   GROUPS FEATURE
    ========================================================================== */
 
-@media (max-width: 640px) {
-    .empty-state {
-        min-height: 220px;
-        padding: 28px 18px;
-    }
+/* --- Page shells & layout grids --- */
+.groups {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 40px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
 
-    .empty-state h3 {
-        font-size: 14px;
-    }
+.groups-list-page {
+  width: 100%;
+}
 
-    .empty-state p {
-        font-size: 12px;
-    }
+.groups-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.group-content {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  align-items: start;
+}
+
+.group-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* --- Sidebars --- */
+.groups-sidebar,
+.group-detail-sidebar {
+  position: static;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.group-detail-sidebar hr {
+  border: none;
+  border-top: 1px solid var(--border-soft);
+  margin: 2px 0;
+  width: 100%;
+  transition: border-color var(--groups-duration-fast) var(--groups-ease-soft);
+}
+
+.groups-sidebar-subtitle {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  margin: 4px 0 0 0;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.groups-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    color var(--groups-duration) var(--groups-ease),
+    transform var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.group-nav-link:hover {
+  background: var(--color-teal-soft);
+  color: var(--color-teal-dark);
+  box-shadow: 0 2px 10px rgba(58, 141, 156, 0.1);
+}
+
+.group-nav-link:active {
+  transform: translateY(0) scale(0.99);
+  transition-duration: var(--groups-duration-fast);
+  transition-timing-function: var(--groups-ease-spring);
+}
+
+/* --- Buttons --- */
+.groups-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-teal);
+  color: var(--text-on-dark);
+  border: none;
+  padding: 9px 20px;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(58, 141, 156, 0.22);
+  transition:
+    transform var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease),
+    background-color var(--groups-duration) var(--groups-ease),
+    filter var(--groups-duration) var(--groups-ease),
+    opacity var(--groups-duration-fast) var(--groups-ease-soft);
+}
+
+.groups-primary-btn:hover:not(:disabled) {
+  background: var(--color-teal-dark);
+  box-shadow: 0 12px 28px rgba(58, 141, 156, 0.32);
+  filter: saturate(1.08);
+}
+
+.groups-primary-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+  box-shadow: 0 3px 10px rgba(58, 141, 156, 0.22);
+  transition-duration: var(--groups-duration-fast);
+  transition-timing-function: var(--groups-ease-spring);
+}
+
+.groups-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.groups-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  padding: 9px 20px;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    border-color var(--groups-duration) var(--groups-ease),
+    color var(--groups-duration) var(--groups-ease),
+    transform var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.groups-secondary-btn:hover:not(:disabled) {
+  background: var(--color-teal-soft);
+  border-color: rgba(58, 141, 156, 0.25);
+  color: var(--color-teal-dark);
+  box-shadow: 0 8px 20px rgba(58, 141, 156, 0.12);
+}
+
+.groups-secondary-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+  transition-duration: var(--groups-duration-fast);
+  transition-timing-function: var(--groups-ease-spring);
+}
+
+.groups-secondary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* --- Pagination --- */
+.groups-pagination {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  margin: 12px 0 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.group-page-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-surface-soft);
+  border: 1px solid transparent;
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    color var(--groups-duration) var(--groups-ease),
+    border-color var(--groups-duration) var(--groups-ease),
+    transform var(--groups-duration-fast) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.group-page-btn:hover {
+  background: var(--color-teal-soft);
+  color: var(--color-teal-dark);
+  border-color: rgba(58, 141, 156, 0.18);
+}
+
+.group-page-btn:active {
+  transform: scale(0.95);
+  transition-timing-function: var(--groups-ease-spring);
+}
+
+.pagination-page {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  transition: color var(--groups-duration-fast) var(--groups-ease-soft);
+}
+
+.groups-pagination .pagination-page {
+  margin: 0;
+  text-align: center;
+}
+
+.group-page-btn[aria-disabled="true"],
+.group-page-btn:disabled {
+  background: var(--color-surface-soft);
+  border-color: var(--border-soft);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  opacity: 1;
+}
+
+.group-page-btn[aria-disabled="true"]:hover,
+.group-page-btn:disabled:hover {
+  background: var(--color-surface-soft);
+  border-color: var(--border-soft);
+  color: var(--text-muted);
+  transform: none;
+}
+
+/* --- Search --- */
+.groups-search-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.groups-search-input {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 9px 14px;
+  outline: none;
+  width: 100%;
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    border-color var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.groups-search-input::placeholder {
+  color: var(--text-muted);
+  transition: color var(--groups-duration-fast) var(--groups-ease-soft);
+}
+
+.groups-search-input:hover {
+  background: var(--color-surface);
+  border-color: var(--border-default);
+}
+
+.groups-search-input:focus {
+  background: var(--color-surface);
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 3px rgba(58, 141, 156, 0.12);
+}
+
+/* --- Forms (reuses .form-group/.form-label/.form-input/.form-textarea) --- */
+.groups-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.groups-form .form-actions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.group-file-input {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--color-surface-soft);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 8px 12px;
+  width: 100%;
+  cursor: pointer;
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    border-color var(--groups-duration) var(--groups-ease),
+    color var(--groups-duration) var(--groups-ease);
+}
+
+.group-file-input:hover {
+  background: var(--color-teal-soft);
+  border-color: var(--color-teal);
+  color: var(--color-teal-dark);
+}
+
+.group-file-input::file-selector-button {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-on-dark);
+  background: var(--color-teal);
+  border: none;
+  border-radius: 99px;
+  padding: 6px 14px;
+  margin-right: 12px;
+  cursor: pointer;
+  transition: box-shadow var(--groups-duration-fast) var(--groups-ease);
+}
+
+.group-file-input:hover::file-selector-button {
+  box-shadow: 0 4px 14px rgba(58, 141, 156, 0.25);
+}
+
+.groups-form .error-form {
+  margin-bottom: 0;
+}
+
+/* --- Section headings, empty & error states --- */
+.group-section-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.group-empty-text {
+  margin: 0;
+  padding: 28px 20px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.groups-error-state,
+.groups-not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 40px 24px;
+  box-shadow: var(--shadow-sm);
+  margin: 20px auto;
+  max-width: 520px;
+  animation: groupsFadeUp 0.55s var(--groups-ease) both;
+}
+
+.groups-error-state h2,
+.groups-not-found h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.groups-error-state p,
+.groups-not-found p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.groups-loading {
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 24px;
+  animation: groupsPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes groupsPulse {
+
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes groupsFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Group card (list) — Facebook-style grid --- */
+.groups-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(200px, 1fr));
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.group-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease),
+    border-color var(--groups-duration) var(--groups-ease);
+}
+
+.group-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
+}
+
+.group-card:active {
+  transform: translateY(-1px) scale(0.995);
+  transition-duration: var(--groups-duration-fast);
+  transition-timing-function: var(--groups-ease-spring);
+}
+
+.group-card__top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.group-card__artwork {
+  box-sizing: border-box;
+  width: 80px;
+  height: 80px;
+  flex: 0 0 80px;
+  overflow: hidden;
+  border-radius: 9px;
+  border: 1px solid rgba(58, 141, 156, 0.28);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+  background-image: url("/Group-discussion.svg");
+  background-position: center;
+  background-size: cover;
+}
+
+.group-card__details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.group-card-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.3;
+  word-break: break-word;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color var(--groups-duration-fast) var(--groups-ease-soft);
+}
+
+.group-card:hover .group-card-title {
+  color: var(--color-teal-dark);
+}
+
+.group-card-desc {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-muted);
+  margin: 0;
+  word-break: break-word;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.group-card-desc.is-expanded {
+  display: block;
+  line-clamp: unset;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.group-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin-top: auto;
+}
+
+.group-card__action {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.3s var(--groups-ease),
+    border-color 0.3s var(--groups-ease),
+    color 0.3s var(--groups-ease),
+    box-shadow 0.3s var(--groups-ease);
+}
+
+.group-card__view-btn {
+  background: var(--color-surface-soft);
+  border: 1px solid var(--border-soft);
+  color: var(--color-teal);
+  box-shadow: none;
+}
+
+.group-card__view-btn:hover {
+  background: var(--color-teal-soft);
+  border-color: rgba(58, 141, 156, 0.25);
+  color: var(--color-teal-dark);
+  box-shadow: 0 4px 12px rgba(58, 141, 156, 0.12);
+}
+
+.group-card__send-request-btn {
+  background: var(--color-surface);
+  border: 1px solid rgba(58, 141, 156, 0.4);
+  color: var(--color-teal-dark);
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.group-card__send-request-btn:hover {
+  background: var(--color-teal-soft);
+  border-color: var(--color-teal);
+  color: var(--color-teal-dark);
+  box-shadow: 0 3px 10px rgba(58, 141, 156, 0.12);
+}
+
+.group-card__request-sent-btn {
+  background: var(--color-surface-soft);
+  border: 1px solid var(--border-default);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.group-card__request-sent-btn:disabled:hover {
+  background: var(--color-surface-soft);
+  border-color: var(--border-default);
+  color: var(--text-muted);
+  box-shadow: none;
+  filter: none;
+  cursor: not-allowed;
+}
+
+.group-card__request-sent-btn:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.group-card__view-btn:focus-visible,
+.group-card__send-request-btn:focus-visible,
+.group-card__request-sent-btn:focus-visible {
+  outline: 3px solid rgba(58, 141, 156, 0.35);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .groups-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .groups-container {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .group-card {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+}
+
+/* --- Group detail header --- */
+.group-header {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: groupsFadeUp 0.55s var(--groups-ease) both;
+  transition:
+    border-color var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.group-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 84px;
+  background: var(--color-teal);
+  opacity: 0.14;
+  pointer-events: none;
+  transition: opacity 0.5s var(--groups-ease), height 0.5s var(--groups-ease);
+}
+
+.group-header:hover::before {
+  opacity: 0.2;
+  height: 96px;
+}
+
+.group-header>* {
+  position: relative;
+}
+
+.group-header-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.02em;
+  word-break: break-word;
+}
+
+.group-header-desc {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
+  word-break: break-word;
+}
+
+.group-header-actions {
+  display: flex;
+  align-self: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.groups-back-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-teal-dark);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--color-teal-soft);
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    color var(--groups-duration) var(--groups-ease),
+    transform var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.groups-back-link:hover {
+  background: var(--color-teal);
+  color: var(--text-on-dark);
+  box-shadow: 0 5px 16px rgba(58, 141, 156, 0.28);
+}
+
+.groups-back-link:active {
+  transform: translateX(-2px) scale(0.95);
+  transition-duration: var(--groups-duration-fast);
+  transition-timing-function: var(--groups-ease-spring);
+}
+
+/* --- Tabs --- */
+.group-tabs {
+  display: flex;
+  gap: 6px;
+  width: fit-content;
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 99px;
+  padding: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.group-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 8px 20px;
+  border-radius: 99px;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition:
+    color var(--groups-duration) var(--groups-ease),
+    background var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease),
+    transform var(--groups-duration-fast) var(--groups-ease-spring);
+}
+
+.group-tab:hover {
+  color: var(--text-primary);
+  background: var(--color-surface-hover);
+}
+
+.group-tab.active {
+  color: var(--text-on-dark);
+  background: var(--color-teal);
+  box-shadow: 0 6px 14px rgba(58, 141, 156, 0.22);
+}
+
+.group-tab:active {
+  transform: scale(0.94);
+}
+
+/* --- Posts & comments --- */
+.group-posts,
+.group-events,
+.group-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.group-post-image {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 14px;
+  margin: 0 0 14px 0;
+  background: var(--color-surface-soft);
+}
+
+.groups .post-card .post-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+  line-height: 1.35;
+  letter-spacing: -0.2px;
+  word-break: break-word;
+}
+
+.post-comment-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-comment-header__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.post-comment-header__details {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.post-comment-header__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.post-comment-header__username {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-teal);
+}
+
+.post-comment-header__created-at {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.comment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 14px 16px;
+  animation: groupsFadeUp 0.5s var(--groups-ease) both;
+  transition:
+    border-color 0.35s var(--groups-ease),
+    box-shadow 0.35s var(--groups-ease),
+    background 0.35s var(--groups-ease);
+}
+
+.comment-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-sm);
+  background: var(--color-surface);
+}
+
+.comment-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.comment-card img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* --- Events --- */
+.events-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 18px 22px;
+  box-shadow: var(--shadow-sm);
+  animation: groupsFadeUp 0.55s var(--groups-ease) both;
+  animation-delay: calc(var(--stagger, 0) * 60ms);
+  transition:
+    transform var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease),
+    border-color var(--groups-duration) var(--groups-ease);
+}
+
+.events-container>.event-card:nth-child(1) {
+  --stagger: 0;
+}
+
+.events-container>.event-card:nth-child(2) {
+  --stagger: 1;
+}
+
+.events-container>.event-card:nth-child(3) {
+  --stagger: 2;
+}
+
+.events-container>.event-card:nth-child(4) {
+  --stagger: 3;
+}
+
+.events-container>.event-card:nth-child(5) {
+  --stagger: 4;
+}
+
+.events-container>.event-card:nth-child(6) {
+  --stagger: 5;
+}
+
+.event-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
+}
+
+.event-card:active {
+  transform: translateY(-1px) scale(0.996);
+  transition-duration: var(--groups-duration-fast);
+  transition-timing-function: var(--groups-ease-spring);
+}
+
+.event-card-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.3;
+  word-break: break-word;
+  transition: color var(--groups-duration-fast) var(--groups-ease-soft);
+}
+
+.event-card:hover .event-card-title {
+  color: var(--color-teal-dark);
+}
+
+.event-card-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
+  word-break: break-word;
+}
+
+.event-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.event-card-meta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 12px;
+  border: 1px solid rgba(58, 141, 156, 0.18);
+  border-radius: 12px;
+  background: var(--color-teal-soft);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.event-card-counts {
+  display: flex;
+  gap: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.event-card-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.event-card-btn {
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    border-color var(--groups-duration) var(--groups-ease),
+    color var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease),
+    transform var(--groups-duration-fast) var(--groups-ease-spring);
+}
+
+.event-card-btn.active,
+.event-card-btn.active:hover {
+  background: var(--color-teal);
+  border-color: transparent;
+  color: var(--text-on-dark);
+  box-shadow: 0 6px 14px rgba(58, 141, 156, 0.22);
+  transform: none;
+}
+
+/* --- Members & invites (UserCard is shared: styles scoped to groups) --- */
+.group-members,
+.invite-people {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.group-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.invite-people-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 350px;
+  overflow: auto;
+}
+
+.group-members-list {
+  margin-top: 12px;
+}
+
+.invite-people-list {
+  margin-top: 12px;
+}
+
+.invite-user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--border-soft);
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    border-color var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.invite-user-row:hover {
+  background: var(--color-surface);
+  border-color: rgba(58, 141, 156, 0.22);
+  box-shadow: var(--shadow-sm);
+}
+
+.invite-user-row>a {
+  flex: 1;
+  min-width: 0;
+}
+
+.group-members a,
+.invite-people a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.group-members a:hover,
+.invite-people a:hover {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.group-members a img,
+.invite-people a img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.group-members a>div,
+.invite-people a>div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.group-members a p,
+.invite-people a p {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--groups-duration-fast) var(--groups-ease-soft);
+}
+
+.group-members a:hover p,
+.invite-people a:hover p {
+  color: var(--color-teal-dark);
+}
+
+.group-members a span,
+.invite-people a span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* --- Modal --- */
+.modal-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(85vh, 720px);
+  overflow-y: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 22px 24px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  font-family: inherit;
+  animation: modalIn 0.4s var(--groups-ease) both;
+}
+
+.modal-dialog::backdrop {
+  background: rgba(13, 31, 42, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 0.3s var(--groups-ease-soft);
+}
+
+.modal-dialog::-webkit-scrollbar {
+  width: 5px;
+}
+
+.modal-dialog::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-dialog::-webkit-scrollbar-thumb {
+  background: rgba(20, 43, 58, 0.15);
+  border-radius: 99px;
+}
+
+.modal-dialog::-webkit-scrollbar-thumb:hover {
+  background: var(--color-teal);
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.965);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.modal-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-surface-soft);
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--groups-duration) var(--groups-ease),
+    color var(--groups-duration) var(--groups-ease),
+    transform var(--groups-duration) var(--groups-ease);
+}
+
+.modal-close-btn:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.modal-close-btn:active {
+  transform: rotate(90deg) scale(0.9);
+  transition-duration: var(--groups-duration-fast);
+  transition-timing-function: var(--groups-ease-spring);
+}
+
+/* --- Responsive --- */
+@media (max-width: 1000px) {
+
+  .groups-page,
+  .group-content {
+    grid-template-columns: 1fr;
+  }
+
+  .groups-sidebar,
+  .group-detail-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .groups {
+    padding: 0 12px 100px 12px;
+  }
+
+  .group-header-title {
+    font-size: 1.35rem;
+  }
+
+  .group-card,
+  .event-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .group-card,
+  .event-card,
+  .comment-card,
+  .group-nav-link,
+  .groups-primary-btn,
+  .groups-secondary-btn,
+  .group-tab,
+  .groups-back-link,
+  .invite-user-row,
+  .group-members a,
+  .invite-people a,
+  .modal-dialog,
+  .group-header,
+  .groups-loading {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+
+}
+
+/* ==========================================================================
+   MEDIA QUERIES — FEED / POSTS / FORMS (ADAPTATION MOBILE & TABLETTE)
+   ========================================================================== */
+
+@media (max-width: 1100px) {
+  .feed-layout {
+    grid-template-columns: 1fr;
+    max-width: 680px;
+    padding: 0 20px 40px 20px;
+  }
+
+  .feed-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .feed-layout {
+    padding: 0 12px 100px 12px;
+  }
+
+  .post-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .post-image-wrapper {
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 600px) {
+  .form-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .create-post-trigger {
+    padding: 10px 14px;
+  }
+
+  .action-btn {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  .comments-popover-header {
+    padding: 12px 16px;
+  }
+
+  .comments-popover-body {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .comment-item {
+    gap: 8px;
+  }
+
+  .comment-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .comment-bubble {
+    border-radius: 10px;
+    padding: 7px 11px;
+  }
+
+  .comments-popover-footer {
+    padding: 10px 12px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .comment-avatar-small,
+  .comment-send-btn {
+    width: 26px;
+    height: 26px;
+  }
 }
 
 /* ==========================================================================
@@ -3523,18 +4815,6 @@ a {
     background: var(--color-teal-soft);
     border-color: rgba(58, 141, 156, 0.22);
     transform: translateY(-1px);
-.group-members-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.invite-people-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  height: 350px;
-  overflow: auto;
 }
 
 .profile-stat-count {
@@ -3655,6 +4935,30 @@ a {
     outline: none;
 }
 
+.profile-editor-file::file-selector-button {
+    min-height: 30px;
+    margin-right: 12px;
+    padding: 0 13px;
+    border: 1px solid var(--color-teal);
+    border-radius: var(--radius-sm);
+    background: var(--color-teal);
+    color: var(--text-on-dark);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.profile-editor-file::file-selector-button:hover {
+    background: var(--color-teal-dark);
+    border-color: var(--color-teal-dark);
+    box-shadow: var(--shadow-sm);
+}
+
 .follow-list-status,
 .follow-list-empty {
     color: var(--text-muted);
@@ -3667,6 +4971,14 @@ a {
     color: var(--color-danger);
     font-size: 12px;
     font-weight: 700;
+}
+
+.follow-search-footer{
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 2px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border-soft);
 }
 
 .follow-list-results {
@@ -3698,6 +5010,7 @@ a {
     background: var(--color-teal-soft);
     border-color: rgba(58, 141, 156, 0.25);
     color: var(--color-teal-dark);
+    transform: translateY(-1px);
 }
 
 .user-card {
