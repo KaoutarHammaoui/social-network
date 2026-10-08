@@ -19,8 +19,6 @@ export default function ChooseUsersOfPrivatePost({setUsers}) {
       setHasMore(true)
     }
   }
-
-
   useEffect(() => {
     if (hasMore) {
       LoadingSearchFollowers(value)

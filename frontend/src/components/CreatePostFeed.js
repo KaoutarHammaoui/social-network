@@ -5,27 +5,27 @@ import { InsertPost } from "@/lib/api/client/posts";
 import ChooseUsersOfPrivatePost from "./ChooseUsersOfPrivatePost";
 
 export default function CreatePostFeed({ setRefreshP }) {
-    const [error, setError] = useState("");
-    const [title, setTitle] = useState("")
-    const [content, setContent] = useState("")
-    const [state, setState] = useState("0")
-    const [image, setImage] = useState(null)
-    const [users, setUsers] = useState([])
 
-    const InsertPostFeed = async (data) => {
+    let [title, setTitle] = useState("")
+    let [content, setContent] = useState("")
+    let [state, setState] = useState("0")
+    let [image, setImage] = useState(null)
+    let [users, setUsers] = useState([])
+    let [error, setError] = useState("")
+
+
+    let InsertPostSideDB = async (data) => {
         let res = await InsertPost(data)
         if (res.error) {
             setError(res.error)
             return
-        } else {
-            setTitle(""); setContent(""); setState("0"); setImage(null)
-            setRefreshP(true)
-        }
+        } 
+        setTitle(""); setContent(""); setState("0"); setImage(null); setRefreshP(true); setError(""); setUsers([])
     }
 
-    const CreatePost = () => {
+    let CreatePost = () => {
         if (title.length == 0 || content.length == 0) {
-            setError("Title, content, and state are required")
+            setError("Title, content are required")
             return
         }
         if (title.length > 100) {
@@ -36,8 +36,9 @@ export default function CreatePostFeed({ setRefreshP }) {
             setError("Content must not exceed 500 characters.")
             return
         }
+
         if (state != "1" && state != "2" && state != "0") {
-            setError("Invalid post state.")
+            setError("Invalid Post  State.")
             return
         }
 
@@ -48,14 +49,17 @@ export default function CreatePostFeed({ setRefreshP }) {
         if (image) {
             data.append("myImage", image)
         }
-        
-        if (users){
-            users.forEach((id)=>{
+
+        if (users) {
+            users.forEach((id) => {
                 data.append("users", id)
             })
         }
-        InsertPostFeed(data)
+        InsertPostSideDB(data)
     }
+
+
+
 
 
     return (

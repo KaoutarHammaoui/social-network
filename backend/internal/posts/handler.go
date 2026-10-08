@@ -115,18 +115,6 @@ func (h *Handler) GetPostsByUserId(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	nLimit := r.URL.Query().Get("limit")
-	limit, err := strconv.Atoi(nLimit)
-	if err != nil {
-		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
-		return
-	}
-	nOffset := r.URL.Query().Get("offset")
-	offset, err := strconv.Atoi(nOffset)
-	if err != nil {
-		httputil.Error(w, http.StatusBadRequest, "Invalid number Ofsset ")
-		return
-	}
 	nId := r.PathValue("id")
 	userId, err := strconv.Atoi(nId)
 	if err != nil {
@@ -134,7 +122,27 @@ func (h *Handler) GetPostsByUserId(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err := h.svc.repo.GetPostsByUserId(ctx, userId, limit, offset)
+	nLimit := r.URL.Query().Get("limit")
+	limit, err := strconv.Atoi(nLimit)
+	if err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Invalid number Limit")
+		return
+	}
+
+	cursorCreatedAt := r.URL.Query().Get("cursorCreatedAt")
+
+	cursorID := 0
+
+	if cursorCreatedAt != "" {
+		nCursorID := r.URL.Query().Get("cursorId")
+
+		cursorID, err = strconv.Atoi(nCursorID)
+		if err != nil {
+			httputil.Error(w, http.StatusBadRequest, "Invalid cursor ID")
+			return
+		}
+	}
+	posts, err := h.svc.repo.GetPostsByUserId(ctx, userId, limit, cursorCreatedAt, cursorID)
 
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, err.Error())

@@ -1,0 +1,225 @@
+"use client";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { getConversation } from "@/lib/api/client/chat";
+import { chatSocket } from "@/lib/api/client/websocket";
+import { useAuth } from "@/components/AuthProvider";
+import styles from "./Chat.module.css";
+
+const PAGE_SIZE = 20;
+
+export default function ChatThread({ otherUserId }) {
+  const { user } = useAuth();
+  const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
+  const [input, setInput] = useState("");
+  const messagesRef = useRef(null);
+  const loadedHistoryCountRef = useRef(0);
+  const hasMoreRef = useRef(false);
+  const loadingOlderRef = useRef(false);
+  const pendingScrollRef = useRef(null);
+  const stickToBottomRef = useRef(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadHistory() {
+      setLoading(true);
+      setMessages([]);
+      setHasMore(false);
+      hasMoreRef.current = false;
+      loadedHistoryCountRef.current = 0;
+      stickToBottomRef.current = true;
+      try {
+        const response = await getConversation(otherUserId, PAGE_SIZE, 0);
+        if (!response.ok) {
+          console.error("failed to load conversation");
+          return;
+        }
+        const data = await response.json();
+        if (!cancelled) {
+          const history = data || [];
+          loadedHistoryCountRef.current = history.length;
+          hasMoreRef.current = history.length === PAGE_SIZE;
+          setHasMore(hasMoreRef.current);
+          setMessages((current) => {
+            const byId = new Map(history.map((message) => [message.id, message]));
+            current.forEach((message) => byId.set(message.id, message));
+            return [...byId.values()].sort(
+              (a, b) =>
+                new Date(a.created_at) - new Date(b.created_at) || a.id - b.id,
+            );
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadHistory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [otherUserId]);
+
+  async function loadOlderMessages() {
+    if (
+      loadingOlderRef.current ||
+      !hasMoreRef.current ||
+      !messagesRef.current
+    ) {
+      return;
+    }
+    loadingOlderRef.current = true;
+    const container = messagesRef.current;
+    const previousHeight = container.scrollHeight;
+    const previousTop = container.scrollTop;
+
+    try {
+      const response = await getConversation(
+        otherUserId,
+        PAGE_SIZE,
+        loadedHistoryCountRef.current,
+      );
+      if (!response.ok) {
+        throw new Error("Could not load older messages.");
+      }
+
+      const olderMessages = await response.json();
+      if (olderMessages.length === 0) {
+        hasMoreRef.current = false;
+        setHasMore(false);
+        return;
+      }
+
+      loadedHistoryCountRef.current += olderMessages.length;
+      hasMoreRef.current = olderMessages.length === PAGE_SIZE;
+      setHasMore(hasMoreRef.current);
+      pendingScrollRef.current = { previousHeight, previousTop };
+      setMessages((current) => {
+        const byId = new Map(olderMessages.map((message) => [message.id, message]));
+        current.forEach((message) => byId.set(message.id, message));
+        return [...byId.values()].sort(
+          (a, b) =>
+            new Date(a.created_at) - new Date(b.created_at) || a.id - b.id,
+        );
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      loadingOlderRef.current = false;
+    }
+  }
+
+  useEffect(() => {
+    function handleIncoming(event) {
+      const msg = event.message ?? event;
+      const belongsToThisThread =
+        (Number(msg.sender_id) === Number(otherUserId) &&
+          Number(msg.receiver_id) === Number(user?.id)) ||
+        (Number(msg.sender_id) === Number(user?.id) &&
+          Number(msg.receiver_id) === Number(otherUserId));
+
+      if (!belongsToThisThread) return;
+
+      setMessages((prev) => {
+        if (prev.some((message) => message.id === msg.id)) return prev;
+        return [...prev, msg];
+      });
+    }
+
+    chatSocket.on("private", handleIncoming);
+
+    return () => {
+      chatSocket.off("private", handleIncoming);
+    };
+  }, [otherUserId, user?.id]);
+
+  useLayoutEffect(() => {
+    const container = messagesRef.current;
+    if (!container) return;
+
+    if (pendingScrollRef.current) {
+      const { previousHeight, previousTop } = pendingScrollRef.current;
+      container.scrollTop =
+        previousTop + container.scrollHeight - previousHeight;
+      pendingScrollRef.current = null;
+    } else if (stickToBottomRef.current) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [loading, messages]);
+
+  function handleMessagesScroll() {
+    const container = messagesRef.current;
+    if (!container) return;
+
+    stickToBottomRef.current =
+      container.scrollHeight - container.scrollTop - container.clientHeight <
+      80;
+
+    if (container.scrollTop < 50) {
+      loadOlderMessages();
+    }
+  }
+
+  function handleSend(e) {
+    e.preventDefault();
+    const content = input.trim();
+    if (!content) return;
+
+    chatSocket.send({
+      type: "private",
+      receiver_id: otherUserId,
+      content,
+    });
+
+    setInput("");
+  }
+
+  if (loading) {
+    return <div className={styles.status}>Loading conversation…</div>;
+  }
+
+  return (
+    <div className={styles.chatThread}>
+      <div
+        ref={messagesRef}
+        className={styles.chatMessages}
+        onScroll={handleMessagesScroll}
+        aria-label="Messages"
+      >
+        {messages.length === 0 && (
+          <p className={styles.status}>No messages yet. Say hi!</p>
+        )}
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            className={
+              msg.sender_id === user?.id
+                ? `${styles.message} ${styles.messageOwn}`
+                : `${styles.message} ${styles.messageOther}`
+            }
+          >
+            <p>{msg.content}</p>
+          </div>
+        ))}
+        {!hasMore && messages.length > 0 && (
+          <p className={styles.status}>Beginning of conversation</p>
+        )}
+      </div>
+
+      <form className={styles.threadInput} onSubmit={handleSend}>
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Type a message..."
+        />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  );
+}
