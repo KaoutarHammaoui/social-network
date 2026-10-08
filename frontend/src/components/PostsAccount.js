@@ -13,13 +13,7 @@ export default function PostsAccount(){
       const [end, setEnd] = useState(false);
       const [checkDetailsPost, setCheckDetailsPost] = useState({});
     
-      useEffect(()=>{
-          if (refresh) {
-            setPosts([]); setCursorCreatedAt(''); setCursorId(0); setLoading(false); setEnd(false);
-            setRefreshP(false);
-          }
-      }, [refresh])
-    
+  
       async function loadingPosts() {
         if (loading || end) return;
         setLoading(true);

@@ -12,7 +12,7 @@ func RegisterRoutes(mux *http.ServeMux, db *sql.DB, authentification func(http.H
 	h := NewHandler(postSvc)
 
 	mux.Handle("POST /api/posts", authentification(middleware.UploadsMiddleware(http.HandlerFunc(h.CreatePostHandler))))
-	mux.Handle("/api/posts/user/{id}", authentification(http.HandlerFunc(h.GetPostsByUserId)))
+	mux.Handle("GET /api/posts/user/{id}", authentification(http.HandlerFunc(h.GetPostsByUserId)))
 	mux.Handle("GET /api/posts", authentification(http.HandlerFunc(h.GetPostsFeed)))
 	mux.Handle("GET /api/posts/account/{id}", authentification(http.HandlerFunc(h.GetPostsAccount)))
 }

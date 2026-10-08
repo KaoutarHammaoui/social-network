@@ -60,3 +60,14 @@ export async function FetchPostsByAccount(userId, limit, cursorCreatedAt = "", c
     });
     return await res.json();
 }
+
+export async function FetchPostsByCurrentUser(limit, cursorCreatedAt = "", cursorId = 0) {
+    let url = `/api/posts/user/${userId}?limit=${limit}`;
+    if (cursorCreatedAt !== "") {
+        url += `&cursorCreatedAt=${cursorCreatedAt}&cursorId=${cursorId}`;
+    }
+    const res = await apiFetch(url, {
+        method: "GET"
+    });
+    return await res.json();
+}
