@@ -8,7 +8,7 @@ export default function LoginPage() {
                 <h2 className="auth-title">Login</h2>
                 <LoginForm/>
             </section>
-            <p>Not a member yet? <Link href={`/register`} >Register</Link></p>
+            <p className='auth-message'>Not a member yet? <Link className='auth-link' href={`/register`} >Register</Link></p>
         </>
     )
 }
