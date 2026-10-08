@@ -413,8 +413,7 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: 24px;
-  width: 100%;
-  max-width: 1180px;
+  width: 80%;
   margin: 0 auto;
   padding: 0 24px 40px 24px;
 }
@@ -427,7 +426,6 @@ main {
   flex-direction: column;
   align-items: center;
   position: relative;
-  z-index: 1;
 }
 
 .feed-sidebar {
@@ -931,14 +929,14 @@ main {
 
 .comments-popover {
   position: absolute;
-  top: -210;
+  top: -220;
   left: calc(100% + 30px);
   width: 400px;
   max-height: 400px;
   background-color: #16181f;
   border: 1px solid #2a2d3a;
   border-radius: 14px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
   z-index: 100;
   display: flex;
   flex-direction: column;
@@ -1202,28 +1200,84 @@ main {
 .comment-send-btn:active {
   transform: scale(0.94);
 }
+/* ==========================================================================
+   COMMENTAIRES MOBILE : BOTTOM SHEET (AU-DESSUS DE TOUS LES ÉLÉMENTS)
+   ========================================================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   .comments-popover {
-    position: absolute;
-    top: calc(100% + 12px);
-    left: auto;
-    right: 0;               /* S'aligne à droite par rapport au bouton */
-    width: min(340px, 85vw);/* S'adapte à la largeur de l'écran mobile */
-    max-height: 350px;
-    z-index: 200;
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 60% !important;
+    margin: 0 auto;
+    max-height: 50vh !important; /* Hauteur max de 85% pour bien voir le contenu */
+    height: auto;
+    border-radius: 24px 24px 0 0 !important;
+    border: 1px solid #2a2d3a !important;
+    border-bottom: none !important;
+    box-shadow: 0 -12px 48px rgba(0, 0, 0, 0.233) !important;
+    
+    /* Z-INDEX ÉLEVÉ : Passe au-dessus du Header (999), du Dock (100) et des modales */
+    z-index: 99999 !important; 
+    
+    background-color: #16181f !important;
+
+    /* Masqué sous le bas de l'écran par défaut */
+    transform: translateY(100%) !important;
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+                opacity 0.25s ease, 
+                visibility 0.25s ease !important;
+
   }
 
-  /* Modification de la flèche du popover pour qu'elle pointe vers le haut */
+  /* Masquer la petite flèche du popover sur mobile */
   .comments-popover::after {
-    top: -6px;
-    left: auto;
-    right: 18px;
-    border-left: none;
-    border-bottom: none;
-    border-top: 1px solid #2a2d3a;
-    border-right: 1px solid #2a2d3a;
-    transform: rotate(-45deg);
+    display: none !important;
+  }
+
+  /* Poignée visuelle en haut du tiroir */
+  .comments-popover-header {
+    position: relative;
+    padding-top: 20px;
+  }
+
+  .comments-popover-header::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 99px;
+  }
+
+  /* Animation d'ouverture du bas vers le haut */
+  .comments-details[open] .comments-popover,
+  .toggle-comments-checkbox:checked ~ .comments-popover,
+  .actions-right:focus-within .comments-popover {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(0) !important;
+    pointer-events: auto !important;
+  }
+
+  /* Zone de défilement des commentaires */
+  .comments-popover-body {
+    max-height: calc(85vh - 120px);
+    padding: 12px 16px;
+  }
+
+  /* Adaptation pour la barre d'accueil iOS / Smart Modernes */
+  .comments-popover-footer {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 }
 /* ==========================================================================
