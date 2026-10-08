@@ -16,8 +16,8 @@ export default function GroupMembers({ groupId }) {
             const response = await getGroupMembers(groupId, search, page);
 
             const data = await response.json();
-            setHasNext(data.length > 15);
-            setMembers(data.slice(0, 15));
+            setHasNext(data.length > 9);
+            setMembers(data.slice(0, 9));
         }
 
         fetchMembers();

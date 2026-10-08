@@ -2,7 +2,7 @@ import { FetchFollowersByCurrentUser } from "@/lib/api/server/posts";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
 
-export default function ChooseUsersOfPrivatePost({ users, setUsers }) {
+export default function ChooseUsersOfPrivatePost({setUsers}) {
   const RefScroll = useRef(null)
   const { user } = useAuth();
   const [suggUsers, setSuggUsers] = useState([])
@@ -26,12 +26,12 @@ export default function ChooseUsersOfPrivatePost({ users, setUsers }) {
     }
   }, [hasMore])
 
-  const SearchHandle = (e) => {
+const SearchHandle = (e) => {
     setValue(e.target.value)
-
     setShow(false)
     LoadingSearchFollowers(e.target.value)
-  }
+}
+
 const AddUser = (user) => {
   if (selectedUser.some((u) => u.id === user.id)) {
     return;
@@ -80,7 +80,7 @@ const AddUser = (user) => {
 
                   <div className="dropdown-user-item" key={index}>
                     {
-                      user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="dropdown-avatar" />) : (<svg className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
+                      user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="dropdown-avatar" />) : (<svg  width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
                     }
                     <div className="dropdown-user-info">
                       <span className="dropdown-name">{user.first_name} {user.last_name}</span>

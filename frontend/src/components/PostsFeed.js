@@ -143,7 +143,7 @@ export default function PostsFeed({refresh, setRefreshP}) {
               </header>
 
               <div className="post-body" style={{ maxHeight: isExpanded ? '300px' : 'none', overflowY: isExpanded ? 'auto' : 'none', paddingRight: isExpanded ? '6px' : '0' }}>
-                <h2 className="post-title">{post.title}</h2>
+                {/* <h2 className="post-title">{post.title}</h2> */}
                 <p className="post-text">
                   {displayedContent}
                   {isLongContent && (

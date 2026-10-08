@@ -100,20 +100,42 @@ func (p *PostRepository) TransactionPostAllowedUsers(ctx context.Context, post *
 	return tx.Commit()
 }
 
-func (p *PostRepository) GetPostsByUserId(ctx context.Context, userId, limit, offset int) ([]PostResponse, error) {
+func (p *PostRepository) GetPostsByUserId(ctx context.Context, userId, limit int, cursorCreatedAt string, cursorID int) ([]PostResponse, error) {
 	posts := []PostResponse{}
 	query := `
-		SELECT u.nickname, u.first_name, u.last_name, u.avatar_path, p.id, p.userId, p.title, p.content, p.image, p.state, p.createdAt 
-		FROM users u INNER JOIN posts p 
-		ON u.id = p.userId 
+		SELECT u.nickname, u.first_name, u.last_name, u.avatar_path, p.id, p.userId, p.title, p.content, p.image, p.state, p.createdAt
+		FROM users u
+		INNER JOIN posts p ON u.id = p.userId
 		WHERE u.id = ?
-		ORDER BY p.createdAt DESC
+	`
+
+	args := []interface{}{userId}
+
+	if cursorCreatedAt != "" {
+		query += `
+		AND (
+			datetime(p.createdAt) < datetime(?)
+			OR (
+				datetime(p.createdAt) = datetime(?)
+				AND p.id < ?
+			)
+		)
+		`
+		args = append(args, cursorCreatedAt, cursorCreatedAt, cursorID)
+	}
+
+	query += `
+		ORDER BY datetime(p.createdAt) DESC, p.id DESC
 		LIMIT ?
-		OFFSET ? `
-	rows, err := p.db.QueryContext(ctx, query, userId, limit, offset)
+	`
+	args = append(args, limit)
+
+	rows, err := p.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
+
 	for rows.Next() {
 		post := PostResponse{}
 		if err := rows.Scan(&post.NickName, &post.FirstName, &post.LastName, &post.Avatar, &post.Id, &post.UserId, &post.Title, &post.Content, &post.Image, &post.State, &post.CreatedAt); err != nil {
@@ -236,5 +258,86 @@ func (p *PostRepository) GetAllowedPostsUser(ctx context.Context, userId int, li
 		return nil, errors.New("no posts found for user")
 	}
 
+	return posts, nil
+}
+
+func (p *PostRepository) GetPostsAccount(ctx context.Context, userId, currentUserId int, limit int, cursorCreatedAt string, cursorID int) ([]PostResponse, error) {
+	posts := []PostResponse{}
+	query := `
+	SELECT
+		u.nickname,
+		u.first_name,
+		u.last_name,
+		u.avatar_path,
+		p.id,
+		p.userId,
+		p.title,
+		p.content,
+		p.image,
+		p.state,
+		p.createdAt
+	FROM posts p
+	INNER JOIN users u ON u.id = p.userId
+	WHERE p.userId = ?
+	AND (
+		p.userId = ?
+		OR p.state = 0
+		OR (
+			p.state = 1
+			AND EXISTS (
+				SELECT 1
+				FROM follows f
+				WHERE f.follower_id = ?
+				AND f.following_id = p.userId
+			)
+		)
+		OR (
+			p.state = 2
+			AND EXISTS (
+				SELECT 1
+				FROM post_allowed_users pau
+				WHERE pau.postId = p.id
+				AND pau.userId = ?
+			)
+		)
+	)
+	`
+
+	args := []interface{}{userId, currentUserId, currentUserId, currentUserId}
+	if cursorCreatedAt != "" {
+		query += `
+		AND (
+			datetime(p.createdAt) < datetime(?)
+			OR (
+				datetime(p.createdAt) = datetime(?)
+				AND p.id < ?
+			)
+		)
+		`
+		args = append(args, cursorCreatedAt, cursorCreatedAt, cursorID)
+	}
+
+	query += `
+	ORDER BY p.createdAt DESC, p.id DESC
+	LIMIT ?
+	`
+	args = append(args, limit)
+
+	rows, err := p.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		post := PostResponse{}
+		if err := rows.Scan(&post.NickName, &post.FirstName, &post.LastName, &post.Avatar, &post.Id, &post.UserId, &post.Title, &post.Content, &post.Image, &post.State, &post.CreatedAt); err != nil {
+			return nil, err
+		}
+		posts = append(posts, post)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return posts, nil
 }
