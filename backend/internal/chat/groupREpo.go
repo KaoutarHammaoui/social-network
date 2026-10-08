@@ -29,10 +29,14 @@ func (r *Repositiry) GetGroupMessageByID(id int) (*GroupMsg, error) {
 func (r *Repositiry) GetGroupMessages(groupID int64, limit, offset int) ([]GroupMsg, error) {
 	query := `
 		SELECT id, group_id, sender_id, content, created_at
-		FROM group_messages
-		WHERE group_id = ?
-		ORDER BY created_at ASC
-		LIMIT ? OFFSET ?
+		FROM (
+			SELECT id, group_id, sender_id, content, created_at
+			FROM group_messages
+			WHERE group_id = ?
+			ORDER BY created_at DESC, id DESC
+			LIMIT ? OFFSET ?
+		)
+		ORDER BY created_at ASC, id ASC
 	`
 	rows, err := r.db.Query(query, groupID, limit, offset)
 	if err != nil {

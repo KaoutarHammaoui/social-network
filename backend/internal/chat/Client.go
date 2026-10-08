@@ -28,6 +28,11 @@ type outgoingPrivateMsg struct {
 	Message *Message `json:"message"`
 }
 
+type outgoingGroupMsg struct {
+	Type    string    `json:"type"`
+	Message *GroupMsg `json:"message"`
+}
+
 func (c *Client) writeWS() {
 	defer c.conn.Close()
 
@@ -75,7 +80,8 @@ func (c *Client) ReadFromWs() {
 				log.Println("error in sending msg", err)
 				continue
 			}
-			pl, plErr := json.Marshal(grpMsg)
+			envelope := outgoingGroupMsg{Type: "group", Message: grpMsg}
+			pl, plErr := json.Marshal(envelope)
 			if plErr != nil {
 				log.Println("error encoding group message", plErr)
 				continue
