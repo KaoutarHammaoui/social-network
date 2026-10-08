@@ -15,11 +15,30 @@ var (
 )
 
 type Service struct {
-	repo *Repository
+	repo         *Repository
+	notifications NotificationCreator
+}
+
+type NotificationCreator interface {
+	CreateNotification(ctx context.Context, userID int, notificationType string, referenceID int64) error
 }
 
 func NewService(repo *Repository) *Service {
 	return &Service{repo: repo}
+}
+
+func (s *Service) SetNotificationCreator(creator NotificationCreator) {
+	s.notifications = creator
+}
+
+func (s *Service) createNotification(ctx context.Context, userID int64, notificationType string, referenceID int64) error {
+	if s.notifications == nil {
+		return fmt.Errorf("group notifications are not configured")
+	}
+	if err := s.notifications.CreateNotification(ctx, int(userID), notificationType, referenceID); err != nil {
+		return fmt.Errorf("groups: create %s notification: %w", notificationType, err)
+	}
+	return nil
 }
 
 func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) (*Group, error) {
@@ -87,6 +106,22 @@ func (s *Service) GetGroupDetails(ctx context.Context, id int64) (*Group, error)
 		return nil, fmt.Errorf("%w: only the group members can see the group", ErrForbidden)
 	}
 	return group, nil
+}
+
+func (s *Service) IsMember(ctx context.Context, groupID, userID int64) (bool, error) {
+	return s.repo.IsMember(ctx, groupID, userID)
+}
+
+func (s *Service) ListMemberIDs(ctx context.Context, groupID int64) ([]int, error) {
+	members, err := s.repo.ListMembersForGroup(ctx, groupID, "", 100000, 0)
+	if err != nil {
+		return nil, err
+	}
+	memberIDs := make([]int, 0, len(members))
+	for _, member := range members {
+		memberIDs = append(memberIDs, int(member.UserID))
+	}
+	return memberIDs, nil
 }
 
 func (s *Service) requireMember(ctx context.Context, groupID int64) (*Group, error) {

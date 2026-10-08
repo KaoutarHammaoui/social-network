@@ -14,7 +14,15 @@ export default function AuthGuard({children}) {
         }
     }, [loading, user, router]);
     if (loading) {
-        return <p>Checking authentication...</p>;
+        return (
+            <div className="auth-guard-loading">
+                <span className="auth-guard-spinner"></span>
+
+                <p className="auth-guard-message">
+                    Checking authentication...
+                </p>
+            </div>
+        );
     }
 
     if (!user) {

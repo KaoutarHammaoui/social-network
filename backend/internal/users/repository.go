@@ -266,14 +266,22 @@ func (r *UserRepository) DeleteSession(ctx context.Context, userId int) error {
 
 // FOLLOW_REQUEST MANAGEMENT
 func (r *UserRepository) CreateFollowRequest(ctx context.Context, senderId, receiverId int) error {
+	_, err := r.CreateFollowRequestWithID(ctx, senderId, receiverId)
+	return err
+}
+
+func (r *UserRepository) CreateFollowRequestWithID(ctx context.Context, senderId, receiverId int) (int64, error) {
 	// Implement the logic to retrieve a user by email from the database.
 	// Use r.db to execute the SQL query.
-	_, err := r.db.ExecContext(ctx, `INSERT INTO follow_requests (sender_id,receiver_id)
+	result, err := r.db.ExecContext(ctx, `INSERT INTO follow_requests (sender_id,receiver_id)
 		VALUES (?, ?)`,
 		senderId,
 		receiverId,
 	)
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return result.LastInsertId()
 }
 
 func (r *UserRepository) GetFollowRequest(ctx context.Context, senderId, receiverId int) (*FollowRequest, error) {

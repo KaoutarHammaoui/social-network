@@ -7,21 +7,22 @@ import (
 
 type UserCHekcer interface {
 	IsFollowing(ctx context.Context, followeID, followingID int) (bool, error)
+	IsPublicProfile(ctx context.Context, userID int) (bool, error)
 }
 
 type Service struct {
-	repo      *Repositiry
-	userCheck UserCHekcer
+	repo       *Repositiry
+	userCheck  UserCHekcer
+	groupCheck GroupMembershipChecker
 }
 
 var (
 	ErrCantMsg = errors.New("cannot send a message")
-	Err401= errors.New("unauthorized")
+	Err401     = errors.New("unauthorized")
 )
 
-
-func NewService(repo *Repositiry, userCheck UserCHekcer) *Service {
-	return &Service{repo: repo, userCheck: userCheck}
+func NewService(repo *Repositiry, userCheck UserCHekcer, groupCheck GroupMembershipChecker) *Service {
+	return &Service{repo: repo, userCheck: userCheck, groupCheck: groupCheck}
 }
 
 func (s *Service) canMessage(ctx context.Context, fstUser, ndUser int) (bool, error) {
@@ -29,14 +30,17 @@ func (s *Service) canMessage(ctx context.Context, fstUser, ndUser int) (bool, er
 	if err != nil {
 		return false, err
 	}
-	if respFstUser == true {
+	if respFstUser {
 		return true, nil
 	}
 	respNdUser, errNd := s.userCheck.IsFollowing(ctx, ndUser, fstUser)
 	if errNd != nil {
 		return false, errNd
 	}
-	return respNdUser, nil
+	if respNdUser {
+		return true, nil
+	}
+	return s.userCheck.IsPublicProfile(ctx, ndUser)
 }
 
 func (s *Service) SendMsg(ctx context.Context, sendeId, receiverID int, content string) (*Message, error) {
@@ -67,12 +71,16 @@ func (s *Service) GetConversation(ctx context.Context, senderID, ReceiverID, lim
 	return conv, nil
 }
 
-func (s *Service) MArkASRead(ctx context.Context,msgId,requesterUSerrID int) error{
-	msg,err:=s.repo.GetMessageByID(msgId)
-	if err!=nil{
-		return err 
+func (s *Service) GetRecentConversations(ctx context.Context, userID, limit, offset int) ([]ConversationSummary, error) {
+	return s.repo.GetRecentConversations(ctx, userID, limit, offset)
+}
+
+func (s *Service) MArkASRead(ctx context.Context, msgId, requesterUSerrID int) error {
+	msg, err := s.repo.GetMessageByID(msgId)
+	if err != nil {
+		return err
 	}
-	if msg.Receiver_id !=requesterUSerrID {
+	if msg.Receiver_id != requesterUSerrID {
 		return Err401
 	}
 	return s.repo.MarkASREad(msgId)

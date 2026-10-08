@@ -2584,7 +2584,7 @@ main {
 
 .comments-popover {
     position: absolute;
-    top: -199px;
+    top: -220;
     left: calc(100% + 30px);
 
     z-index: 100;
@@ -5257,4 +5257,418 @@ main {
 .profile-visibility.is-private {
     color: var(--text-secondary);
     background: var(--color-surface-hover);
+}
+
+/* ==========================================================================
+   PROFILE — ROUTE STATE PAGE
+   --------------------------------------------------------------------------
+   Shared outer layout for loading, error, and not-found states.
+
+   The state is centered within the available page area without affecting
+   the actual profile layout.
+   ========================================================================== */
+
+.profile-state-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: min(100%, 1180px);
+    min-height: 360px;
+
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* ==========================================================================
+   PROFILE — ROUTE STATE CARD
+   --------------------------------------------------------------------------
+   A neutral surface is shared by all three states so they feel like
+   different conditions of the same component rather than three unrelated
+   designs.
+   ========================================================================== */
+
+.profile-state-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: min(100%, 460px);
+
+    padding: 32px 28px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+
+    text-align: center;
+}
+
+/* ==========================================================================
+   PROFILE — STATE ICON
+   ========================================================================== */
+
+.profile-state-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+
+    margin-bottom: 14px;
+
+    border-radius: 50%;
+
+    color: var(--color-teal-dark);
+    background: var(--color-teal-soft);
+}
+
+/* ==========================================================================
+   PROFILE — ERROR ICON
+   ========================================================================== */
+
+.profile-error-state .profile-state-icon {
+    color: var(--color-danger);
+    background: var(--color-danger-soft);
+}
+
+/* ==========================================================================
+   PROFILE — STATE TITLE
+   ========================================================================== */
+
+.profile-state-title {
+    margin: 0;
+
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+/* ==========================================================================
+   PROFILE — STATE MESSAGE
+   ========================================================================== */
+
+.profile-state-message {
+    max-width: 360px;
+
+    margin: 8px 0 0;
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ==========================================================================
+   PROFILE — ERROR MESSAGE
+   ========================================================================== */
+
+.profile-error-state .profile-state-message {
+    color: var(--color-danger);
+}
+
+/* ==========================================================================
+   PROFILE — STATE ACTION
+   --------------------------------------------------------------------------
+   The retry action uses the primary teal interaction color because it is
+   the only available action in the error state.
+   ========================================================================== */
+
+.profile-state-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+
+    margin-top: 20px;
+    padding: 0 18px;
+
+    border: 1px solid var(--color-teal);
+    border-radius: var(--radius-md);
+
+    background: var(--color-teal);
+    color: var(--text-on-dark);
+
+    font-size: 12.5px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.profile-state-btn:hover {
+    background: var(--color-teal-dark);
+    border-color: var(--color-teal-dark);
+    box-shadow: var(--shadow-sm);
+}
+
+.profile-state-btn:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================================================
+   PROFILE — LOADING SPINNER
+   --------------------------------------------------------------------------
+   Only the spinner moves. The rest of the interface remains still.
+   ========================================================================== */
+
+.profile-loading-spinner {
+    width: 28px;
+    height: 28px;
+
+    margin-bottom: 12px;
+
+    border: 3px solid var(--color-teal-soft);
+    border-top-color: var(--color-teal);
+
+    border-radius: 50%;
+
+    animation: profile-spinner 0.8s linear infinite;
+}
+
+@keyframes profile-spinner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+   PROFILE — ROUTE STATES MOBILE
+   ========================================================================== */
+
+@media (max-width: 640px) {
+    .profile-state-page {
+        width: calc(100% - 20px);
+        min-height: 280px;
+        padding: 16px 0;
+    }
+
+    .profile-state-card {
+        padding: 28px 20px;
+        border-radius: var(--radius-md);
+    }
+
+    .profile-state-title {
+        font-size: 16px;
+    }
+
+    .profile-state-message {
+        font-size: 12px;
+    }
+
+    .profile-state-btn {
+        width: 100%;
+    }
+}
+
+/* ==========================================================================
+   AUTH GUARD — LOADING CONTAINER
+   --------------------------------------------------------------------------
+   AuthGuard briefly blocks the protected content while authentication
+   status is being determined.
+
+   The layout is intentionally minimal because this is a temporary state,
+   not a full page.
+   ========================================================================== */
+
+.auth-guard-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 180px;
+    width: 100%;
+
+    padding: 24px;
+
+    color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   AUTH GUARD — LOADING SPINNER
+   ========================================================================== */
+
+.auth-guard-spinner {
+    width: 26px;
+    height: 26px;
+
+    margin-bottom: 10px;
+
+    border: 3px solid var(--color-teal-soft);
+    border-top-color: var(--color-teal);
+
+    border-radius: 50%;
+
+    animation: auth-guard-spin 0.8s linear infinite;
+}
+
+@keyframes auth-guard-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+   AUTH GUARD — LOADING MESSAGE
+   ========================================================================== */
+
+.auth-guard-message {
+    margin: 0;
+
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+}
+/* ==========================================================================
+   GLOBAL 404 PAGE — PAGE CONTAINER
+   ========================================================================== */
+
+.not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: min(100%, 700px);
+    min-height: 60vh;
+    margin: 0 auto;
+    padding: 40px 24px;
+
+    text-align: center;
+}
+
+
+/* ==========================================================================
+   GLOBAL 404 PAGE — 404 NUMBER
+   ========================================================================== */
+
+/*
+   The large 404 is the visual focal point of the page.
+   We use navy instead of the danger color because a missing page
+   is not necessarily an error caused by the user.
+*/
+
+.not-found h1 {
+    margin: 0;
+
+    color: var(--color-navy);
+    font-size: clamp(72px, 12vw, 120px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+}
+
+
+/* ==========================================================================
+   GLOBAL 404 PAGE — PAGE TITLE
+   ========================================================================== */
+
+.not-found h2 {
+    margin: 18px 0 0;
+
+    color: var(--text-primary);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+
+/* ==========================================================================
+   GLOBAL 404 PAGE — DESCRIPTION
+   ========================================================================== */
+
+.not-found p {
+    max-width: 420px;
+    margin: 10px 0 0;
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================================================
+   GLOBAL 404 PAGE — HOME LINK
+   ========================================================================== */
+
+/*
+   The link is styled like a primary button so the user has
+   an obvious next action.
+*/
+
+.not-found a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+    margin-top: 22px;
+    padding: 0 18px;
+
+    border: 1px solid var(--color-teal);
+    border-radius: var(--radius-md);
+
+    background: var(--color-teal);
+    color: var(--text-on-dark);
+
+    font-size: 12.5px;
+    font-weight: 700;
+
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.not-found a:hover {
+    background: var(--color-teal-dark);
+    border-color: var(--color-teal-dark);
+    box-shadow: var(--shadow-sm);
+}
+
+.not-found a:active {
+    transform: scale(0.97);
+}
+
+
+/* ==========================================================================
+   GLOBAL 404 PAGE — MOBILE
+   ========================================================================== */
+
+@media (max-width: 640px) {
+    .not-found {
+        width: calc(100% - 20px);
+        min-height: 55vh;
+        padding: 32px 16px;
+    }
+
+    .not-found h1 {
+        font-size: clamp(64px, 22vw, 90px);
+    }
+
+    .not-found h2 {
+        margin-top: 14px;
+        font-size: 18px;
+    }
+
+    .not-found p {
+        font-size: 12px;
+    }
+
+    .not-found a {
+        width: 100%;
+        max-width: 260px;
+    }
 }

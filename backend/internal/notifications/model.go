@@ -15,7 +15,7 @@ type Notification struct{
 	ID int `json:"id"`
 	UserId int `json:"user_id"`
 	Type NotifType `json:"type"`
-	ReferenceID int `json:"reference_id"`
+	ReferenceID int64 `json:"reference_id"`
 	IsRead bool `json:"is_read"`
 	CreatedAt time.Time `json:"created_at"`
 }

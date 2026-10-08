@@ -413,6 +413,27 @@ func (r *Repository) ListMembersForGroup(ctx context.Context, groupID int64, sea
 	return members, nil
 }
 
+func (r *Repository) ListMemberIDs(ctx context.Context, groupID int64) ([]int64, error) {
+	rows, err := r.db.QueryContext(ctx, `SELECT user_id FROM group_members WHERE group_id = ?`, groupID)
+	if err != nil {
+		return nil, fmt.Errorf("groups: list member ids: %w", err)
+	}
+	defer rows.Close()
+
+	memberIDs := make([]int64, 0)
+	for rows.Next() {
+		var userID int64
+		if err := rows.Scan(&userID); err != nil {
+			return nil, fmt.Errorf("groups: scan member id: %w", err)
+		}
+		memberIDs = append(memberIDs, userID)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("groups: iterate member ids: %w", err)
+	}
+	return memberIDs, nil
+}
+
 func (r *Repository) ListNonMembers(ctx context.Context, groupID int64, search string, limit, offset int) ([]MemberResponse, error) {
 	condition, order, searchArgs := userSearchFilter(search)
 

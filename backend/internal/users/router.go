@@ -7,9 +7,12 @@ import (
 	mid "social/internal/middleware"
 )
 
-func RegisterRoutes(mux *http.ServeMux, db *sql.DB) {
+func RegisterRoutes(mux *http.ServeMux, db *sql.DB, notificationCreators ...NotificationCreator) {
 	repo := NewUserRepository(db)
 	svc := NewService(repo)
+	if len(notificationCreators) > 0 {
+		svc.SetNotificationCreator(notificationCreators[0])
+	}
 	h := NewHandler(svc)
 
 	// Authentication routes

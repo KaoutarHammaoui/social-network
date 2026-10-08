@@ -8,11 +8,6 @@ import (
 	"strings"
 )
 
-// const (
-// 	UploadAvatarDir= "uploads/avatars"
-// 	UploadPostsDir= "uploads/posts"
-// 	UploadGroupsDir= "uploads/groups"
-// )
 
 func SaveImage(image multipart.File, header *multipart.FileHeader, imageType string, category string) (string, error) {
 	if image == nil {

@@ -132,13 +132,16 @@ export default function FollowList({profileId,type}) {
                 )}
             </div>
             {hasMore && 
-                <button
-                    className="follow-list-load-more"
-                    onClick={loadMore}
-                    disabled={loading}
-                >
-                    {loading ? "Loading..." : "Load More"}
-                </button>
+                <div className="follow-search-footer">
+                    <button
+                        className="follow-list-load-more"
+                        onClick={loadMore}
+                        disabled={loading}
+                    >
+                        {loading ? "Loading..." : "Load More"}
+                    </button>
+                </div>
+               
             }
         </section>
     )

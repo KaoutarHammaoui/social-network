@@ -28,19 +28,20 @@ func NewServer(db *sql.DB) http.Handler {
 	})
 
 	authSvc := users.NewService(users.NewUserRepository(db))
+	notificationSvc := notifications.NewService(notifications.NewRepository(db))
 	auth := func(next http.Handler) http.Handler {
 		return mid.AuthMiddleware(authSvc, next)
 	}
 
-
-	groups.RegisterRoutes(mux, db, auth)
+	groupSvc := groups.RegisterRoutes(mux, db, auth)
+	groupSvc.SetNotificationCreator(notificationSvc)
 	// auth.RegisterRoutes(mux, db)
-	users.RegisterRoutes(mux, db)
-	chat.RegisterRoutes(mux, db)
-	notifications.RegisterRoutes(mux, db)
+	users.RegisterRoutes(mux, db, notificationSvc)
+	chat.RegisterRoutes(mux, db, authSvc, groupSvc, chat.NewCon())
+	notifications.RegisterRoutes(mux, db, authSvc, notificationSvc)
 
 	posts.RegisterRoutes(mux, db, auth)
 	comments.RegisterRoutes(mux, db, auth)
-	
+
 	return mid.CORSMiddleware(mux)
 }

@@ -14,9 +14,6 @@ export default function PostCommentHeader({ item }) {
 
             <div className="post-comment-header__details">
                 <p className="post-comment-header__name">{fullName}</p>
-                {item.username && (
-                    <p className="post-comment-header__username">@{item.username}</p>
-                )}
                 <time className="post-comment-header__created-at" dateTime={createdAt.toISOString()}>
                     {createdAt.toLocaleString()}
                 </time>
