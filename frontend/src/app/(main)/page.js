@@ -1,6 +1,6 @@
 "use client";
-import CreatePostFeed from "@/components/CreatePostFeed";
-import PostsFeed from "@/components/PostsFeed";
+import CreatePostFeed from "@/components/posts/CreatePostFeed";
+import PostContent from "@/components/posts/PostContent";
 import { useState } from "react";
 
 export default function HomePage() {
@@ -9,7 +9,7 @@ export default function HomePage() {
     <div className="feed-layout">
       <section className="feed-main">
         <CreatePostFeed  setRefreshP={setRefreshP} />
-        <PostsFeed refresh= {refreshP}  setRefreshP={setRefreshP} />
+        <PostContent typeContent={"feed"} refresh= {refreshP}  setRefreshP={setRefreshP} />
       </section>
 
       <aside className="feed-sidebar">

@@ -1,54 +1,66 @@
 import { FetchFollowersByCurrentUser } from "@/lib/api/server/posts";
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "./AuthProvider";
+import { useAuth } from "../AuthProvider";
 
-export default function ChooseUsersOfPrivatePost({setUsers}) {
-  const RefScroll = useRef(null)
-  const { user } = useAuth();
-  const [suggUsers, setSuggUsers] = useState([])
-  const [show, setShow] = useState(false)
-  const [hasMore, setHasMore] = useState(false)
+export default function ChooseUsersOfPrivatePost({ setUsers }) {
+  const { user } = useAuth()
+
   const [value, setValue] = useState("")
+  const [suggUsers, setSuggUsers] = useState([])
+  const [hasMore, setHasMore] = useState(false)
+
   const [selectedUser, setSelectedUser] = useState([]);
 
+  const RefScroll = useRef(null)
+  const [show, setShow] = useState(false)
 
-  const LoadingSearchFollowers = async (value) => {
-    let u = await FetchFollowersByCurrentUser(user.id, value)
-    setSuggUsers([...u.followers])
-    if (u.has_more) {
-      setHasMore(true)
-    }
-  }
+  const [error, setError] = useState("")
+
+
   useEffect(() => {
     if (hasMore) {
       LoadingSearchFollowers(value)
       setHasMore(false)
     }
   }, [hasMore])
-
-const SearchHandle = (e) => {
+  const LoadingSearchFollowers = async (value) => {
+    let u = await FetchFollowersByCurrentUser(user.id, value)
+    if (u.error) {
+      setError(u.error)
+      return
+    }
+    setSuggUsers([...u.followers])
+    if (u.has_more) {
+      setHasMore(true)
+    }
+  }
+  const SearchHandle = (e) => {
     setValue(e.target.value)
     setShow(false)
     LoadingSearchFollowers(e.target.value)
-}
-
-const AddUser = (user) => {
-  if (selectedUser.some((u) => u.id === user.id)) {
-    return;
   }
 
-  const newSelectedUsers = [...selectedUser, user];
 
-  setSelectedUser(newSelectedUsers);
-  setUsers(newSelectedUsers.map((u) => u.id));
 
-  setValue("");
-  setShow(true);
-};
+
+  const AddUserSelected = (user) => {
+    if (selectedUser.some((u) => u.id === user.id)) {
+      return;
+    }
+    const newSelectedUsers = [...selectedUser, user];
+    setSelectedUser((prev) => [...prev, user]);
+    setUsers(newSelectedUsers.map((u) => u.id));
+    setValue("");
+    setShow(true);
+  };
 
   const DeleteUserSelected = (userId) => {
     setSelectedUser((prev) => prev.filter((p) => p.id != userId))
+    const newSelectedUsers = selectedUser.filter((i) => i.id != userId)
+    setUsers(newSelectedUsers.map((u) => u.id))
   }
+
+
   return (
     <aside className="floating-followers-sidebar">
       <div className="followers-panel-header">
@@ -72,27 +84,26 @@ const AddUser = (user) => {
           </svg>
           <input type="text" placeholder="Search followers..." className="followers-search-input" onChange={(e) => SearchHandle(e)} value={value} />
         </div>
-        <div className="search-dropdown-results" style={{ display: !show ? 'block' : 'none' }}>
-          {
-            suggUsers.length > 0 && (
+        {suggUsers.length > 0 &&
+          (<div className="search-dropdown-results" style={{ display: !show ? 'block' : 'none' }}>
+            {
               suggUsers.map((user, index) => {
                 return (
-
                   <div className="dropdown-user-item" key={index}>
                     {
-                      user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="dropdown-avatar" />) : (<svg  width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
+                      user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="dropdown-avatar" />) : (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
                     }
                     <div className="dropdown-user-info">
                       <span className="dropdown-name">{user.first_name} {user.last_name}</span>
                     </div>
-                    <span className="add-action-text" onClick={() => AddUser(user)}>+ Add</span>
+                    <span className="add-action-text" onClick={() => AddUserSelected(user)}>+ Add</span>
                   </div>
                 )
               })
-            )
-          }
-        </div>
 
+            }
+          </div>
+          )}
         <div ref={RefScroll}></div>
       </div>
 
@@ -117,16 +128,7 @@ const AddUser = (user) => {
                   className="check-btn subtract-btn"
                   onClick={() => { DeleteUserSelected(user.id); }}
                 >
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
                 </button>
@@ -135,6 +137,16 @@ const AddUser = (user) => {
           })
         }
       </div>
+      {error && (
+        <div className="error-form" role="alert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>{error}</span>
+        </div>
+      )}
     </aside>
   );
 }

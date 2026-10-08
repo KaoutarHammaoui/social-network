@@ -50,7 +50,8 @@ export default function CreatePostFeed({ setRefreshP }) {
             data.append("myImage", image)
         }
 
-        if (users) {
+        if (users && state == 2) {
+            console.log(users)
             users.forEach((id) => {
                 data.append("users", id)
             })
@@ -81,22 +82,16 @@ export default function CreatePostFeed({ setRefreshP }) {
             <div className="create-post-card">
                 <form className="create-post-form">
                     <div className="form-group">
-                        <label className="form-label" htmlFor="post-title">Title</label>
-                        <input
-                            type="text"
-                            id="post-title"
-                            className="form-input"
-                            placeholder="Give your post a title..."
-                            name="title"
+                        <label className="form-label" >Title</label>
+                        <input type="text" className="form-input"  placeholder="Give your post a title..." name="title"
                             onChange={(e) => { setTitle(e.target.value) }}
                             value={title}
                         />
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label" htmlFor="post-content">Content</label>
+                        <label className="form-label" >Content</label>
                         <textarea
-                            id="post-content"
                             className="form-textarea"
                             rows="3"
                             placeholder="Write something..."
@@ -148,7 +143,7 @@ export default function CreatePostFeed({ setRefreshP }) {
                     <div className="form-actions">
                         <button className="submit-post-btn" onClick={(e) => {
                             e.preventDefault()
-                            CreatePost()
+                            CreatePost() 
                         }}>
                             Share
                         </button>

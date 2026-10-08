@@ -4,7 +4,7 @@ import { InsertCommentByPost } from "@/lib/api/client/posts";
 import { FetchCommentsPost, FetchCountCommentsByPost } from "@/lib/api/server/posts";
 import UpdateDate from "@/lib/utils/formatDate";
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "./AuthProvider";
+import { useAuth } from "../AuthProvider";
 
 export default function CommentsPost({ idPost, setPosts }) {
   const { user } = useAuth();

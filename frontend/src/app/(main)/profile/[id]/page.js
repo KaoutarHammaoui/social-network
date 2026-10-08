@@ -1,4 +1,5 @@
 
+import PostContent from "@/components/posts/PostContent";
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProfileInfo from "@/components/profile/ProfileInfo";
 import ProfileLists from "@/components/profile/ProfileLists";
@@ -45,6 +46,7 @@ export default async function ProfilePage({ params }) {
                         profileId={user.id}
                     />
                 )}
+                <PostContent typeContent={"accountUser"} userAccount={id} />
             </div>
         </main>
     );

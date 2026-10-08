@@ -1,24 +1,7 @@
-/*globals_generated.css*/
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-/*+++++++++++++++++++++++++++++++++++++++++++*/
-
-/* ==========================================================================
-   GLOBAL DESIGN TOKENS
-   --------------------------------------------------------------------------
-   This section defines the visual language used throughout the application.
-
-   The palette is intentionally divided into:
-   - Navy: primary dark / navigation / headings
-   - Teal: primary interactive accent
-   - Neutral surfaces: page, cards, inputs
-   - Semantic colors: success, error, warning
-
-   Components should use these variables instead of hard-coding colors.
-   ========================================================================== */
 
 :root {
-  /* ---------- Page & Surface Colors ---------- */
 
   --color-page: #F4F7F8;
   --color-surface: #FFFFFF;
@@ -26,7 +9,6 @@
   --color-surface-hover: #EEF4F5;
 
 
-  /* ---------- Brand Colors ---------- */
 
   --color-navy: #142B3A;
   --color-navy-dark: #0D1F2A;
@@ -112,7 +94,6 @@ html {
 
 body {
   margin: 0;
-  min-height: 100vh;
 
   font-family:
     'Space Grotesk',
@@ -124,6 +105,7 @@ body {
   background: var(--color-page);
   color: var(--text-primary);
 
+  overflow-y: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1423,18 +1405,17 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: 24px;
-  width: 80%;
+  width: 100%;
   margin: 0 auto;
   padding: 0 24px 40px 24px;
 }
 
 .feed-main {
-  width: 100%;
-  min-width: 0;
+  width: 60%;
   display: flex;
   flex-direction: column;
+  margin: 0 auto;
   align-items: center;
-  position: relative;
 }
 
 .feed-sidebar {
@@ -2603,6 +2584,7 @@ main {
 
 .comments-popover {
     position: absolute;
+    top: -199px;
     left: calc(100% + 30px);
 
     z-index: 100;
@@ -4492,7 +4474,6 @@ main {
 @media (max-width: 1100px) {
   .feed-layout {
     grid-template-columns: 1fr;
-    max-width: 680px;
     padding: 0 20px 40px 20px;
   }
 

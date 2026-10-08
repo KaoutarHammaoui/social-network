@@ -16,7 +16,7 @@ export default async function FetchPostsFeed(limit, cursorCreatedAt = "", cursor
 
     return await res.json();
 }
-export async function FetchPostsByCurrentUser(limit, cursorCreatedAt = "", cursorId = 0) {
+export async function FetchPostsByCurrentUser(userId, limit, cursorCreatedAt = "", cursorId = 0) {
     let url = `/api/posts/user/${userId}?limit=${limit}`;
     if (cursorCreatedAt !== "") {
         url += `&cursorCreatedAt=${cursorCreatedAt}&cursorId=${cursorId}`;
