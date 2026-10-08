@@ -50,7 +50,10 @@ func (s *Service) InviteUser(ctx context.Context, groupID int64, req InviteUserR
 		Status:    statusPending,
 		CreatedAt: time.Now().Unix(),
 	}
-	return s.repo.CreateInvitation(ctx, inv)
+	if err := s.repo.CreateInvitation(ctx, inv); err != nil {
+		return err
+	}
+	return s.createNotification(ctx, int64(req.UserID), "group_invitation", inv.ID)
 }
 
 func (s *Service) ListMyInvitations(ctx context.Context) ([]Invitation, error) {
@@ -136,7 +139,10 @@ func (s *Service) RequestToJoin(ctx context.Context, groupID int64) error {
 		Status:    statusPending,
 		CreatedAt: time.Now().Unix(),
 	}
-	return s.repo.CreateJoinRequest(ctx, req)
+	if err := s.repo.CreateJoinRequest(ctx, req); err != nil {
+		return err
+	}
+	return s.createNotification(ctx, group.CreatorID, "group_join_request", req.ID)
 }
 
 func (s *Service) ListJoinRequests(ctx context.Context, groupID int64) ([]JoinRequest, error) {

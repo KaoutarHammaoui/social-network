@@ -1,6 +1,7 @@
 package notifications
 
 import (
+	"context"
 	"database/sql"
 )
 
@@ -12,9 +13,9 @@ func NewRepository(db *sql.DB) *Repository {
 	return &Repository{db: db}
 }
 
-func (r *Repository) CreateNotification(userID int, nType NotifType, referenceID int) (*Notification, error) {
+func (r *Repository) CreateNotification(ctx context.Context, userID int, nType NotifType, referenceID int64) (*Notification, error) {
 	query := `INSERT INTO notifications (user_id, type, reference_id) VALUES (?, ?, ?)`
-	res, err := r.db.Exec(query, userID, nType, referenceID)
+	res, err := r.db.ExecContext(ctx, query, userID, nType, referenceID)
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +55,7 @@ func (r *Repository) GetNotificationsForUser(userID, limit, offset int) ([]Notif
 	}
 	defer rows.Close()
 
-	var notifs []Notification
+	notifs := make([]Notification, 0)
 	for rows.Next() {
 		var n Notification
 		if err := rows.Scan(&n.ID, &n.UserId, &n.Type, &n.ReferenceID, &n.IsRead, &n.CreatedAt); err != nil {
