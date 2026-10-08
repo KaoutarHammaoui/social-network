@@ -1,6 +1,7 @@
 package notifications
 
 import (
+	"context"
 	"errors"
 )
 
@@ -15,7 +16,12 @@ func NewService(repo *Repository) *Service {
 }
 
 func (s *Service) Create(userID int, nType NotifType, referenceID int) (*Notification, error) {
-	return s.repo.CreateNotification(userID, nType, referenceID)
+	return s.repo.CreateNotification(context.Background(), userID, nType, int64(referenceID))
+}
+
+func (s *Service) CreateNotification(ctx context.Context, userID int, nType string, referenceID int64) error {
+	_, err := s.repo.CreateNotification(ctx, userID, NotifType(nType), referenceID)
+	return err
 }
 
 func (s *Service) GetForUser(userID, limit, offset int) ([]Notification, error) {
