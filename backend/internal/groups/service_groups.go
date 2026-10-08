@@ -15,11 +15,30 @@ var (
 )
 
 type Service struct {
-	repo *Repository
+	repo         *Repository
+	notifications NotificationCreator
+}
+
+type NotificationCreator interface {
+	CreateNotification(ctx context.Context, userID int, notificationType string, referenceID int64) error
 }
 
 func NewService(repo *Repository) *Service {
 	return &Service{repo: repo}
+}
+
+func (s *Service) SetNotificationCreator(creator NotificationCreator) {
+	s.notifications = creator
+}
+
+func (s *Service) createNotification(ctx context.Context, userID int64, notificationType string, referenceID int64) error {
+	if s.notifications == nil {
+		return fmt.Errorf("group notifications are not configured")
+	}
+	if err := s.notifications.CreateNotification(ctx, int(userID), notificationType, referenceID); err != nil {
+		return fmt.Errorf("groups: create %s notification: %w", notificationType, err)
+	}
+	return nil
 }
 
 func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) (*Group, error) {
