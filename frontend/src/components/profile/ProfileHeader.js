@@ -3,8 +3,6 @@ import { avatarImage, getAvatar } from "@/lib/utils/helpers";
 
 export default function ProfileHeader({ profile }) {
     const avatar = getAvatar(profile.avatar);
-    console.log(avatar);
-    // const image = avatarImage(avatar,profile.avatar,profile.first_name)
     
     return (
         <section className="profile-header">

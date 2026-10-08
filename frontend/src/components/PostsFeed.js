@@ -163,16 +163,6 @@ export default function PostsFeed({refresh, setRefreshP}) {
                       }
 
                       className="see-more-btn"
-                      // style={{
-                      //   background: 'none',
-                      //   border: 'none',
-                      //   color: '#7AA95C',
-                      //   fontWeight: '700',
-                      //   cursor: 'pointer',
-                      //   padding: '0 4px',
-                      //   fontSize: '13px',
-                      //   textDecoration: 'none'
-                      // }}
                     >
                       {isExpanded ? "see less" : "see more"}
 
