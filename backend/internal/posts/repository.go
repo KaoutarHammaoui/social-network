@@ -103,7 +103,7 @@ func (p *PostRepository) TransactionPostAllowedUsers(ctx context.Context, post *
 func (p *PostRepository) GetPostsByUserId(ctx context.Context, userId, limit, offset int) ([]PostResponse, error) {
 	posts := []PostResponse{}
 	query := `
-		SELECT u.nickname, u.first_name, u.last_name, u.avatar_path, p.id, p.userId, p.title, p.content, p.image, p.state, p.createdAt 
+		SELECT u.nickname, u.first_name, u.last_name, COALESCE(u.avatar_path, ''), p.id, p.userId, p.title, p.content, p.image, p.state, p.createdAt
 		FROM users u INNER JOIN posts p 
 		ON u.id = p.userId 
 		WHERE u.id = ?
@@ -124,9 +124,6 @@ func (p *PostRepository) GetPostsByUserId(ctx context.Context, userId, limit, of
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	if len(posts) == 0 {
-		return nil, errors.New("No Posts Found For this User Id")
-	}
 	return posts, nil
 }
 
@@ -138,7 +135,7 @@ func (p *PostRepository) GetAllowedPostsUser(ctx context.Context, userId int, li
 		u.nickname,
 		u.first_name,
 		u.last_name,
-		u.avatar_path,
+		COALESCE(u.avatar_path, ''),
 		p.id,
 		p.userId,
 		p.title,
@@ -230,10 +227,6 @@ func (p *PostRepository) GetAllowedPostsUser(ctx context.Context, userId int, li
 
 	if err := rows.Err(); err != nil {
 		return nil, err
-	}
-
-	if len(posts) == 0 {
-		return nil, errors.New("no posts found for user")
 	}
 
 	return posts, nil
