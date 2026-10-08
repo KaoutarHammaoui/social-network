@@ -2,11 +2,11 @@ import RegistartionForm from '@/components/RegistartionForm'
 
 export default function RegisterPage() {
     return (
-        <main>
-            <h2>Create an account</h2>
+        <section className="auth-card">
+            <h2 className="auth-title">Create an account</h2>
 
             <RegistartionForm />
             
-        </main>
+        </section>
     )
 }

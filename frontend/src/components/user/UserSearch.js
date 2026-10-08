@@ -18,11 +18,6 @@ export default function UserSearch() {
         const trimedQuery=query.trim()
 
         if (!trimedQuery) {
-            setUsers([]);
-            setError("");
-            setPage(1);
-            setHasMore(false);
-            setLoading(false);
             return;
         }
 
@@ -35,6 +30,21 @@ export default function UserSearch() {
             controllerRef.current?.abort();
         }
     },[query])
+
+    function handleQueryChange(e) {
+        const nextQuery = e.target.value;
+
+        setQuery(nextQuery);
+
+        if (!nextQuery.trim()) {
+            controllerRef.current?.abort();
+            setUsers([]);
+            setError("");
+            setPage(1);
+            setHasMore(false);
+            setLoading(false);
+        }
+    }
 
     async function handleSearch(searchQuery,requestedPage,append=false) {
         setError("");
@@ -101,35 +111,61 @@ export default function UserSearch() {
         );
     }
 
+
+    const showDropdown = query.trim() || loading || error;
+
     return (
-        <div>
-            <input
-                type='search'
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder='Search users...'
-            />
-            {loading && <p>Searching...</p>}
-            {error && <p>{error}</p>}
-            
-            {!loading && !error && query.trim() && users.length === 0 && (
-                <p>No users found.</p>
-            )}
-            <div>
-                {users.map((user) => (
-                    <UserCard
-                        key={user.id}
-                        user={user}
-                    />
-                ))}
+        <div className='header-center user-search'>
+            <div className="search-container">
+                <span className="search-icon"> 
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                </span>
+                <input
+                    type='search'
+                    value={query}
+                    onChange={handleQueryChange}
+                    placeholder='Search users...'
+                    className="search-input"
+                />
+                <kbd className="search-shortcut">⌘K</kbd>
             </div>
-            {hasMore && (
-                <button
-                    onClick={loadMore}
-                    disabled={loading}
-                >
-                   {loading ? "Loading..." : "Load More"}
-                </button>
+
+            {showDropdown && (
+                <div className="user-search-dropdown">
+                    <div className="user-search-results">
+                        {loading && users.length === 0 && (
+                            <p className="user-search-message">Searching...</p>
+                        )}
+                        {error && (
+                            <p className="user-search-message user-search-error">{error}</p>
+                        )}
+                        
+                        {!loading && !error && query.trim() && users.length === 0 && (
+                            <p className="user-search-message">No users found.</p>
+                        )}
+                        {users.map((user) => (
+                            <UserCard
+                                key={user.id}
+                                user={user}
+                                onClick={()=>setQuery("")}
+                            />
+                        ))}
+                    </div>
+                    {hasMore && (
+                        <div className="user-search-footer">
+                            <button
+                                className="user-search-load-more"
+                                onClick={loadMore}
+                                disabled={loading}
+                            >
+                               {loading ? "Loading..." : "Load More"}
+                            </button>
+                        </div>
+                    )}
+                </div>
             )}
         </div>
     )

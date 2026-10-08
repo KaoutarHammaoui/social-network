@@ -1,10 +1,14 @@
 import LoginForm from '@/components/LoginForm';
+import Link from 'next/link';
 
 export default function LoginPage() {
     return (
-        <main>
-            <h2>Login</h2>
-            <LoginForm/>
-        </main>
+        <>
+            <section className="auth-card auth-card-compact">
+                <h2 className="auth-title">Login</h2>
+                <LoginForm/>
+            </section>
+            <p>Not a member yet? <Link href={`/register`} >Register</Link></p>
+        </>
     )
 }

@@ -448,11 +448,13 @@ func (s *Service) GetFollowings(ctx context.Context, query string, page, profile
 	if queryLength > 0 {
 		following, err = s.repo.SearchFollowings(ctx, searchQuery, offset, profileId)
 		if err != nil {
+			log.Println("Erroo==========or SearchFollowings: ", err.Error())
 			return nil, ErrDatabase
 		}
 	} else {
 		following, err = s.repo.GetFollowings(ctx, profileId, offset)
 		if err != nil {
+			log.Println("Erroo==========or GetFollowings: ", err.Error())
 			return nil, ErrDatabase
 		}
 	}

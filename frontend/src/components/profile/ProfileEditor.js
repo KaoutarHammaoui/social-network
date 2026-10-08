@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useRouter } from 'next/navigation';
 import { capitalize } from "@/lib/utils/helpers";
 
-export default function ProfileEditor({ profile , onSuccess }) {
+export default function ProfileEditor({ profile , onSuccess, onCancel }) {
     const router = useRouter();
     
     const [firstName, setFirstName] = useState(profile.first_name);
@@ -82,58 +82,58 @@ export default function ProfileEditor({ profile , onSuccess }) {
 
 
     return (
-        <form onSubmit={handleSubmit}>
-            <div>
-                <label htmlFor="firstName">First name</label>
-                <input type="text" id="firstName" name="first_name" value={firstName}  onChange={(e)=>{setFirstName(e.target.value)}} />
+        <form className="profile-editor-form" onSubmit={handleSubmit}>
+            <div className="profile-editor-field">
+                <label className="profile-editor-label" htmlFor="firstName">First name</label>
+                <input className="profile-editor-input" type="text" id="firstName" name="first_name" value={firstName}  onChange={(e)=>{setFirstName(e.target.value)}} />
                 {errors.first_name && (
-                    <p>{errors.first_name}</p>
+                    <p className="profile-editor-error">{errors.first_name}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="lastName">Last name</label>
-                <input type="text" id="lastName" name="last_name" value={lastName}  onChange={(e)=>{setLastName(e.target.value)}} />
+            <div className="profile-editor-field">
+                <label className="profile-editor-label" htmlFor="lastName">Last name</label>
+                <input className="profile-editor-input" type="text" id="lastName" name="last_name" value={lastName}  onChange={(e)=>{setLastName(e.target.value)}} />
                 {errors.last_name && (
-                    <p>{errors.last_name}</p>
+                    <p className="profile-editor-error">{errors.last_name}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="email">Email</label>
-                <input type="email" id="email" name="email" value={email}  onChange={(e)=>{setEmail(e.target.value)}}/>
+            <div className="profile-editor-field">
+                <label className="profile-editor-label" htmlFor="email">Email</label>
+                <input className="profile-editor-input" type="email" id="email" name="email" value={email}  onChange={(e)=>{setEmail(e.target.value)}}/>
                 {errors.email && (
-                    <p>{errors.email}</p>
+                    <p className="profile-editor-error">{errors.email}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="New password" value={password}  onChange={(e)=>{setPassword(e.target.value)}}/>
+            <div className="profile-editor-field">
+                <label className="profile-editor-label" htmlFor="password">Password</label>
+                <input className="profile-editor-input" type="password" id="password" name="password" placeholder="New password" value={password}  onChange={(e)=>{setPassword(e.target.value)}}/>
                 {errors.password && (
-                    <p>{errors.password}</p>
+                    <p className="profile-editor-error">{errors.password}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="dob">Date of birth</label>
-                <input type="date" id="dob" name="date_of_birth" value={dob}  onChange={(e)=>{setDOB(e.target.value)}}/>
+            <div className="profile-editor-field">
+                <label className="profile-editor-label" htmlFor="dob">Date of birth</label>
+                <input className="profile-editor-input" type="date" id="dob" name="date_of_birth" value={dob}  onChange={(e)=>{setDOB(e.target.value)}}/>
                 {errors.date_of_birth && (
-                    <p>{errors.date_of_birth}</p>
+                    <p className="profile-editor-error">{errors.date_of_birth}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="nickname">Nickname</label>
-                <input type="text" id="nickname" name="nickname" value={nickname}  onChange={(e)=>{setNickname(e.target.value)}}/>
+            <div className="profile-editor-field">
+                <label className="profile-editor-label" htmlFor="nickname">Nickname</label>
+                <input className="profile-editor-input" type="text" id="nickname" name="nickname" value={nickname}  onChange={(e)=>{setNickname(e.target.value)}}/>
                 {errors.nickname && (
-                    <p>{errors.nickname}</p>
+                    <p className="profile-editor-error">{errors.nickname}</p>
                 )}
             </div>
             
-            <div>
-                <label htmlFor="gender">Gender</label>
-                <select id="gender" name="gender" value={gender} onChange={(e)=>{setGender(e.target.value)}}>
+            <div className="profile-editor-field">
+                <label className="profile-editor-label" htmlFor="gender">Gender</label>
+                <select className="profile-editor-input" id="gender" name="gender" value={gender} onChange={(e)=>{setGender(e.target.value)}}>
                     <option value="">Prefer not to say.</option>
                     {profile.gender == "male" || profile.gender == "female" ? (
                         <option value={profile.gender}>{capitalize(profile.gender)}</option>
@@ -146,40 +146,54 @@ export default function ProfileEditor({ profile , onSuccess }) {
                 
                 </select>
                 {errors.gender && (
-                    <p>{errors.gender}</p>
+                    <p className="profile-editor-error">{errors.gender}</p>
                 )}
             </div>
             
 
-            <div>
-                <label htmlFor="aboutMe">About me</label>
-                <textarea id="aboutMe" name="about_me" maxLength={150} value={aboutMe} onChange={(e)=>{setAboutMe(e.target.value)}}></textarea>
+            <div className="profile-editor-field profile-editor-field-full">
+                <label className="profile-editor-label" htmlFor="aboutMe">About me</label>
+                <textarea className="profile-editor-input profile-editor-textarea" id="aboutMe" name="about_me" maxLength={150} value={aboutMe} onChange={(e)=>{setAboutMe(e.target.value)}}></textarea>
                 {errors.about_me && (
-                    <p>{errors.about_me}</p>
+                    <p className="profile-editor-error">{errors.about_me}</p>
                 )}
             </div>
 
-            <div>
-                <label htmlFor="isPublic">
+            <div className="profile-editor-field profile-editor-field-full">
+                <label className="profile-editor-checkbox" htmlFor="isPublic">
                 <input type="checkbox" id="isPublic" name="is_public" checked={isPublic}  onChange={(e)=>{setIsPublic(e.target.checked)}}/>
                 Public Profile
                 </label>
             </div>
 
-            <div>
-                <label htmlFor="avatar">Avatar</label>
-                <input type="file" id="avatar" name="myImage" accept="image/*"/>
+            <div className="profile-editor-field profile-editor-field-full">
+                <label className="profile-editor-label" htmlFor="avatar">Avatar</label>
+                <input className="profile-editor-file" type="file" id="avatar" name="myImage" accept="image/*"/>
                 {errors.avatar && (
-                    <p>{errors.avatar}</p>
+                    <p className="profile-editor-error">{errors.avatar}</p>
                 )}
             </div>
             {serverError && (
-                <p>{ serverError}</p>
+                <p className="profile-editor-error profile-editor-server-error">{ serverError}</p>
             )}
 
-            <button type="submit" disabled={loading}>
-                {loading?"Updating Profile...":"Save"}
-            </button>
+            <div className="profile-editor-actions">
+                <button
+                    className="profile-action-btn profile-action-btn-secondary profile-editor-action"
+                    type="button"
+                    onClick={onCancel}
+                    disabled={loading}
+                >
+                    Cancel
+                </button>
+                <button
+                    className="profile-action-btn profile-action-btn-primary profile-editor-action"
+                    type="submit"
+                    disabled={loading}
+                >
+                    {loading?"Saving...":"Save"}
+                </button>
+            </div>
         </form>
     )
 }

@@ -129,37 +129,6 @@ func (r *UserRepository) GetBasicUserById(ctx context.Context, id int) (UserBasi
 	return user, nil
 }
 
-// func (r *UserRepository) ListUsers(ctx context.Context, id, offset int) (UserBasic, error) {
-// 	row := r.db.QueryRowContext(ctx, `
-// 		SELECT 
-// 			id, 
-// 			first_name, 
-// 			last_name, 
-// 			COALESCE("avatar_path",'') AS avatar_path, 
-// 			nickname, 
-// 		FROM users 
-// 		ORDER BY id ASC
-// 		LIMIT ?
-// 		OFFSET ?
-// 		`, LIMIT+1, offset)
-// 	var user UserBasic
-// 	err := row.Scan(
-// 		&user.ID,
-// 		&user.FirstName,
-// 		&user.LastName,
-// 		&user.AvatarURL,
-// 		&user.Nickname,
-// 	)
-// 	if err != nil {
-// 		if err == sql.ErrNoRows {
-// 			return UserBasic{}, nil
-// 		}
-// 		return UserBasic{}, err
-// 	}
-
-// 	return user, nil
-// }
-
 func (r *UserRepository) GetUserByIdentifier(ctx context.Context, identifier string) (*User, error) {
 	row := r.db.QueryRowContext(ctx, `
 		SELECT 
@@ -344,6 +313,7 @@ func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId
 	if err != nil {
 		return err
 	}
+	log.Println("Creating follow from request: followerId =", followerId, ", followingId =", followingId)
 
 	defer tx.Rollback()
 
@@ -354,7 +324,7 @@ func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId
 	}
 
 	// Delete from follow Request
-	_, err = r.db.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
+	_, err = tx.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
 	if err != nil {
 		return err
 	}
@@ -418,7 +388,7 @@ func (r *UserRepository) GetFollowers(ctx context.Context, userId, offset int) (
 	// Implement the logic to retrieve a user's followers from the database.
 	// Use r.db to execute the SQL query.
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
+		SELECT u.id, u.first_name, u.last_name, COALESCE(u.avatar_path, '') AS avatar_path, COALESCE(u.nickname, '') AS nickname
 		FROM users u
 		INNER JOIN follows f ON u.id = f.follower_id
 		WHERE f.following_id = ?
@@ -459,7 +429,7 @@ func (r *UserRepository) GetFollowings(ctx context.Context, userId, offset int) 
 	// Implement the logic to retrieve a user's following from the database.
 	// Use r.db to execute the SQL query.
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT u.id, u.first_name, u.last_name, u.avatar_path, u.nickname
+		SELECT u.id, u.first_name, u.last_name, COALESCE(u.avatar_path, '') AS avatar_path, COALESCE(u.nickname, '') AS nickname
 		FROM users u
 		INNER JOIN follows f ON u.id = f.following_id
 		WHERE f.follower_id = ?
@@ -467,6 +437,7 @@ func (r *UserRepository) GetFollowings(ctx context.Context, userId, offset int) 
 		OFFSET ?
 		`, userId, LIMIT+1, offset)
 	if err != nil {
+		log.Println("Error in GetFollowings query: ", err.Error())
 		return nil, err
 	}
 
@@ -484,12 +455,14 @@ func (r *UserRepository) GetFollowings(ctx context.Context, userId, offset int) 
 			&user.Nickname,
 		)
 		if err != nil {
+			log.Println("Error scanning row in GetFollowings: ", err.Error())
 			return nil, err
 		}
 		following = append(following, user)
 	}
 
 	if err := rows.Err(); err != nil {
+		log.Println("Error during row iteration in GetFollowings: ", err.Error())
 		return nil, err
 	}
 
@@ -533,7 +506,7 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 			first_name, 
 			last_name, 
 			COALESCE("avatar_path",'') AS avatar_path, 
-			COALESCE(nickname,'') 
+			COALESCE(nickname,'') AS nickname
 		FROM users 
 		WHERE 
 		`
@@ -555,8 +528,8 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 				u.id, 
 				u.first_name, 
 				u.last_name, 
-				u.avatar_path, 
-				u.nickname
+				COALESCE(u.avatar_path, '') AS avatar_path, 
+				COALESCE(u.nickname, '') AS nickname
 			FROM users u
 			INNER JOIN follows f ON u.id = ` + userColomn + `
 			WHERE ` + whereColomn + ` = ?
