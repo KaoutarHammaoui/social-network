@@ -33,11 +33,11 @@ func NewServer(db *sql.DB) http.Handler {
 	}
 
 
-	groups.RegisterRoutes(mux, db, auth)
+	groupSvc := groups.RegisterRoutes(mux, db, auth)
 	// auth.RegisterRoutes(mux, db)
 	users.RegisterRoutes(mux, db)
-	chat.RegisterRoutes(mux, db)
-	notifications.RegisterRoutes(mux, db)
+	chat.RegisterRoutes(mux, db, authSvc, groupSvc, chat.NewCon())
+	notifications.RegisterRoutes(mux, db, authSvc)
 
 	posts.RegisterRoutes(mux, db, auth)
 	comments.RegisterRoutes(mux, db, auth)
