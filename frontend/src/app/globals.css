@@ -2603,6 +2603,7 @@ main {
 
 .comments-popover {
     position: absolute;
+    top: -220;
     left: calc(100% + 30px);
 
     z-index: 100;
