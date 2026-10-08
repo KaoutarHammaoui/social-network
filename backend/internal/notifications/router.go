@@ -8,9 +8,13 @@ import (
 	"social/internal/users"
 )
 
-func RegisterRoutes(mux *http.ServeMux, db *sql.DB, userSvc *users.Service) {
-	repo := NewRepository(db)
-	svc := NewService(repo)
+func RegisterRoutes(mux *http.ServeMux, db *sql.DB, userSvc *users.Service, services ...*Service) {
+	var svc *Service
+	if len(services) > 0 && services[0] != nil {
+		svc = services[0]
+	} else {
+		svc = NewService(NewRepository(db))
+	}
 	h := NewHandler(svc)
 
 	mux.Handle("GET /api/notifications", mid.CORSMiddleware(mid.AuthMiddleware(userSvc, http.HandlerFunc(h.GetNotifications))))
