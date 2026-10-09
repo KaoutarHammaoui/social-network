@@ -25,15 +25,15 @@ func (r *Repository) CreateNotification(ctx context.Context, userID int, nType N
 		return nil, err
 	}
 
-	return r.GetNotificationByID(int(id))
+	return r.GetNotificationByID(ctx, int(id))
 }
 
-func (r *Repository) GetNotificationByID(id int) (*Notification, error) {
+func (r *Repository) GetNotificationByID(ctx context.Context, id int) (*Notification, error) {
 	query := `SELECT id, user_id, type, reference_id, is_read, created_at FROM notifications WHERE id = ?`
 
 	var n Notification
-	err := r.db.QueryRow(query, id).Scan(
-		&n.ID, &n.UserId, &n.Type, &n.ReferenceID, &n.IsRead, &n.CreatedAt,
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
+		&n.ID, &n.UserID, &n.Type, &n.ReferenceID, &n.IsRead, &n.CreatedAt,
 	)
 	if err != nil {
 		return nil, err
@@ -41,15 +41,15 @@ func (r *Repository) GetNotificationByID(id int) (*Notification, error) {
 	return &n, nil
 }
 
-func (r *Repository) GetNotificationsForUser(userID, limit, offset int) ([]Notification, error) {
+func (r *Repository) GetNotificationsForUser(ctx context.Context, userID, limit, offset int) ([]Notification, error) {
 	query := `
 		SELECT id, user_id, type, reference_id, is_read, created_at
 		FROM notifications
 		WHERE user_id = ?
-		ORDER BY created_at DESC
+		ORDER BY created_at DESC, id DESC
 		LIMIT ? OFFSET ?
 	`
-	rows, err := r.db.Query(query, userID, limit, offset)
+	rows, err := r.db.QueryContext(ctx, query, userID, limit, offset)
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (r *Repository) GetNotificationsForUser(userID, limit, offset int) ([]Notif
 	notifs := make([]Notification, 0)
 	for rows.Next() {
 		var n Notification
-		if err := rows.Scan(&n.ID, &n.UserId, &n.Type, &n.ReferenceID, &n.IsRead, &n.CreatedAt); err != nil {
+		if err := rows.Scan(&n.ID, &n.UserID, &n.Type, &n.ReferenceID, &n.IsRead, &n.CreatedAt); err != nil {
 			return nil, err
 		}
 		notifs = append(notifs, n)
@@ -66,16 +66,21 @@ func (r *Repository) GetNotificationsForUser(userID, limit, offset int) ([]Notif
 	return notifs, rows.Err()
 }
 
-func (r *Repository) MarkAsRead(notificationID int) error {
-	query := `UPDATE notifications SET is_read = 1 WHERE id = ?`
-	_, err := r.db.Exec(query, notificationID)
+func (r *Repository) MarkAsRead(ctx context.Context, notificationID, userID int) error {
+	query := `UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?`
+	_, err := r.db.ExecContext(ctx, query, notificationID, userID)
 	return err
 }
 
-func (r *Repository) GetUnreadCount(userID int) (int, error) {
+func (r *Repository) MarkAllAsRead(ctx context.Context, userID int) error {
+	_, err := r.db.ExecContext(ctx, `UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0`, userID)
+	return err
+}
+
+func (r *Repository) GetUnreadCount(ctx context.Context, userID int) (int, error) {
 	query := `SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0`
 	var count int
-	err := r.db.QueryRow(query, userID).Scan(&count)
+	err := r.db.QueryRowContext(ctx, query, userID).Scan(&count)
 	if err != nil {
 		return 0, err
 	}
