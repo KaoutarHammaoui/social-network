@@ -1,10 +1,10 @@
 package notifications
 
 import (
-	"encoding/json"
 	"net/http"
 	"strconv"
 
+	"social/pkg/httputil"
 	"social/pkg/utils"
 )
 
@@ -17,73 +17,99 @@ func NewHandler(svc *Service) *Handler {
 }
 
 func (h *Handler) GetNotifications(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	userID, ok := notificationUserID(r)
+	if !ok {
+		httputil.Error(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
 
-	userID := r.Context().Value(utils.UserIdContextKey).(int)
-
-	limit, err := strconv.Atoi(r.URL.Query().Get("limit"))
-	if err != nil || limit <= 0 {
-		limit = 20
+	limit := DefaultPageSize
+	if raw := r.URL.Query().Get("limit"); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || parsed <= 0 {
+			httputil.Error(w, http.StatusBadRequest, "limit must be a positive integer")
+			return
+		}
+		limit = parsed
+		if limit > MaxPageSize {
+			limit = MaxPageSize
+		}
 	}
-	offset, err := strconv.Atoi(r.URL.Query().Get("offset"))
-	if err != nil || offset < 0 {
-		offset = 0
+	offset := 0
+	if raw := r.URL.Query().Get("offset"); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || parsed < 0 {
+			httputil.Error(w, http.StatusBadRequest, "offset must be a non-negative integer")
+			return
+		}
+		offset = parsed
 	}
 
-	notifs, err := h.svc.GetForUser(userID, limit, offset)
+	notifs, err := h.svc.GetForUser(r.Context(), userID, limit, offset)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
-		http.Error(w, msg, status)
+		httputil.Error(w, status, msg)
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(notifs)
+	httputil.JSON(w, http.StatusOK, notifs)
 }
 
 func (h *Handler) MarkAsRead(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost && r.Method != http.MethodPatch {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	userID, ok := notificationUserID(r)
+	if !ok {
+		httputil.Error(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-
-	userID := r.Context().Value(utils.UserIdContextKey).(int)
 
 	notifID, err := strconv.Atoi(r.PathValue("id"))
-	if err != nil {
-		http.Error(w, "invalid notification id", http.StatusBadRequest)
+	if err != nil || notifID <= 0 {
+		httputil.Error(w, http.StatusBadRequest, "invalid notification id")
 		return
 	}
 
-	if err := h.svc.MarkAsRead(notifID, userID); err != nil {
+	if err := h.svc.MarkAsRead(r.Context(), notifID, userID); err != nil {
 		status, msg := ErrorNormalizer(err)
-		http.Error(w, msg, status)
+		httputil.Error(w, status, msg)
 		return
 	}
 
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (h *Handler) GetUnreadCount(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+func (h *Handler) MarkAllAsRead(w http.ResponseWriter, r *http.Request) {
+	userID, ok := notificationUserID(r)
+	if !ok {
+		httputil.Error(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
 
-	userID := r.Context().Value(utils.UserIdContextKey).(int)
+	if err := h.svc.MarkAllAsRead(r.Context(), userID); err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, msg)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
 
-	count, err := h.svc.GetUnreadCount(userID)
+func (h *Handler) GetUnreadCount(w http.ResponseWriter, r *http.Request) {
+	userID, ok := notificationUserID(r)
+	if !ok {
+		httputil.Error(w, http.StatusUnauthorized, "authentication required")
+		return
+	}
+
+	count, err := h.svc.GetUnreadCount(r.Context(), userID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
-		http.Error(w, msg, status)
+		httputil.Error(w, status, msg)
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]int{"unread_count": count})
+	httputil.JSON(w, http.StatusOK, map[string]int{"unread_count": count})
+}
+
+func notificationUserID(r *http.Request) (int, bool) {
+	userID, ok := r.Context().Value(utils.UserIdContextKey).(int)
+	return userID, ok && userID > 0
 }
