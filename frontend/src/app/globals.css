@@ -2757,8 +2757,7 @@ main {
 }
 
 .groups {
-  width: 100%;
-  max-width: 1180px;
+  width: 70%;
   margin: 0 auto;
   padding: 0 24px 40px 24px;
   display: flex;
@@ -4140,8 +4139,8 @@ main {
 }
 
 .profile-page {
-    width: 100%;
-    min-width: 0;
+    width: 70%;
+    margin : 0 auto;
     padding: 0 24px 56px;
 }
 
