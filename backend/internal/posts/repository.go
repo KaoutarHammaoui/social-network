@@ -69,10 +69,7 @@ func (p *PostRepository) TransactionPostAllowedUsers(ctx context.Context, post *
 			return err
 		}
 		if count == 0 {
-			return errors.New(fmt.Sprintf(
-				"User %d must follow you to access this private post",
-				userId))
-		}
+			return errors.New(fmt.Sprintf("User %d must follow you to access this private post", userId))}
 	}
 
 	res, err := tx.ExecContext(ctx, qInsertPost, &post.UserId, &post.Title, &post.Content, &post.Image, &post.State)

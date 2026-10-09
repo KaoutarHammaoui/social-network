@@ -2,7 +2,6 @@ package posts
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"social/pkg/httputil"
 	"social/pkg/storage"
@@ -30,8 +29,6 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusBadRequest, "Content Type :multipart/form-data")
 		return
 	}
-
-	//Extraire les données
 	data := PostRequest{}
 	data.Title = r.FormValue("title")
 	data.Content = r.FormValue("content")
@@ -59,7 +56,6 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil && !errors.Is(err, http.ErrMissingFile) {
 		httputil.Error(w, http.StatusBadRequest, err.Error())
-		fmt.Println(err)
 		return
 	}
 
