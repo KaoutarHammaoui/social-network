@@ -2,10 +2,23 @@ package notifications
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"fmt"
 )
 
-var CantModifyErr = errors.New("not authorized to modify this notification")
+var (
+	CantModifyErr               = errors.New("not authorized to modify this notification")
+	ErrNotificationNotFound     = errors.New("notification not found")
+	ErrInvalidNotificationType  = errors.New("invalid notification type")
+	ErrInvalidNotification      = errors.New("invalid notification")
+	ErrInvalidPagination        = errors.New("invalid notification pagination")
+)
+
+const (
+	DefaultPageSize = 20
+	MaxPageSize     = 100
+)
 
 type Service struct {
 	repo *Repository
@@ -15,30 +28,64 @@ func NewService(repo *Repository) *Service {
 	return &Service{repo: repo}
 }
 
-func (s *Service) Create(userID int, nType NotifType, referenceID int) (*Notification, error) {
-	return s.repo.CreateNotification(context.Background(), userID, nType, int64(referenceID))
+func (s *Service) Create(ctx context.Context, userID int, nType NotifType, referenceID int64) (*Notification, error) {
+	if !isValidNotificationType(nType) {
+		return nil, ErrInvalidNotificationType
+	}
+	if userID <= 0 || referenceID <= 0 {
+		return nil, fmt.Errorf("%w: user and reference IDs must be positive", ErrInvalidNotification)
+	}
+	return s.repo.CreateNotification(ctx, userID, nType, referenceID)
 }
 
 func (s *Service) CreateNotification(ctx context.Context, userID int, nType string, referenceID int64) error {
-	_, err := s.repo.CreateNotification(ctx, userID, NotifType(nType), referenceID)
+	_, err := s.Create(ctx, userID, NotifType(nType), referenceID)
 	return err
 }
 
-func (s *Service) GetForUser(userID, limit, offset int) ([]Notification, error) {
-	return s.repo.GetNotificationsForUser(userID, limit, offset)
+func (s *Service) GetForUser(ctx context.Context, userID, limit, offset int) ([]Notification, error) {
+	if userID <= 0 || limit <= 0 || limit > MaxPageSize || offset < 0 {
+		return nil, ErrInvalidPagination
+	}
+	return s.repo.GetNotificationsForUser(ctx, userID, limit, offset)
 }
 
-func (s *Service) MarkAsRead(notificationID, requestingUserID int) error {
-	notif, err := s.repo.GetNotificationByID(notificationID)
+func (s *Service) MarkAsRead(ctx context.Context, notificationID, requestingUserID int) error {
+	if notificationID <= 0 || requestingUserID <= 0 {
+		return ErrNotificationNotFound
+	}
+	notif, err := s.repo.GetNotificationByID(ctx, notificationID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrNotificationNotFound
+	}
 	if err != nil {
 		return err
 	}
-	if notif.UserId != requestingUserID {
+	if notif.UserID != requestingUserID {
 		return CantModifyErr
 	}
-	return s.repo.MarkAsRead(notificationID)
+	return s.repo.MarkAsRead(ctx, notificationID, requestingUserID)
 }
 
-func (s *Service) GetUnreadCount(userID int) (int, error) {
-	return s.repo.GetUnreadCount(userID)
+func (s *Service) MarkAllAsRead(ctx context.Context, userID int) error {
+	if userID <= 0 {
+		return ErrInvalidPagination
+	}
+	return s.repo.MarkAllAsRead(ctx, userID)
+}
+
+func (s *Service) GetUnreadCount(ctx context.Context, userID int) (int, error) {
+	if userID <= 0 {
+		return 0, ErrInvalidPagination
+	}
+	return s.repo.GetUnreadCount(ctx, userID)
+}
+
+func isValidNotificationType(nType NotifType) bool {
+	switch nType {
+	case FollowRequest, GroupInvitation, GroupJoinRequest, Event:
+		return true
+	default:
+		return false
+	}
 }
