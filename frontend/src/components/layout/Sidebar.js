@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useAuth } from "./AuthProvider";
+import { useAuth } from "../AuthProvider";
 
 export default function SideBar() {
   const [activeTab, setActiveTab] = useState("home");
