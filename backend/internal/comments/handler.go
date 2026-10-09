@@ -1,9 +1,7 @@
-
 package comments
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"social/pkg/httputil"
 	"social/pkg/utils"
@@ -146,6 +144,5 @@ func (c *Handler) GetCommentsLengthByPostId(w http.ResponseWriter, r *http.Reque
 		httputil.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	fmt.Println(postId, count)
 	httputil.JSON(w, http.StatusOK, map[string]int{"count": count})
 }
