@@ -33,22 +33,25 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
 
         switch (typeContent) {
             case "feed":
-                var p = await FetchPostsFeed(limit, cursorCreatedAt, cursorId );
+                var p = await FetchPostsFeed(limit, cursorCreatedAt, cursorId);
                 break;
             case "accountUser":
                 if (userAccount === user.id) {
-                    var p = await FetchPostsByCurrentUser(user.id, limit,  cursorCreatedAt, cursorId );
+                    var p = await FetchPostsByCurrentUser(user.id, limit, cursorCreatedAt, cursorId);
                 } else {
-                    var p = await FetchPostsByAccount(userAccount, limit, cursorCreatedAt, cursorId ); }
+                    var p = await FetchPostsByAccount(userAccount, limit, cursorCreatedAt, cursorId);
+                }
                 break;
             default:
                 return;
         }
 
         if (!p || p.error || p.length === 0) {
-            setError(p.error)
+            if (p?.error) {
+                setError(p.error);
+            }
+
             setEnd(true);
-            setPosts([])
             setLoading(false);
             return;
         }
@@ -101,14 +104,14 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
                                 <path d="M15 18h-5" />
                                 <path d="M10 6h8v4h-8V6Z" />
                             </svg>
-                           
+
                             {
                                 error ? (
                                     <p>{error}</p>
-                                ):(
+                                ) : (
                                     <>
-                                    <h3>No Posts Found</h3>
-                                    <p>There are no posts to display right now.</p></>
+                                        <h3>No Posts Found</h3>
+                                        <p>There are no posts to display right now.</p></>
                                 )
                             }
                             <button className="empty-state-btn" onClick={() => window.location.reload()}>

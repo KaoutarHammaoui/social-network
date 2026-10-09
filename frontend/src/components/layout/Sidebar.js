@@ -3,9 +3,10 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import { useAuth } from "../AuthProvider";
+import { usePathname } from "next/navigation";
 
 export default function SideBar() {
-  const [activeTab, setActiveTab] = useState("home");
+  const pathname = usePathname();
   const user = useAuth()
   const menuItems = [
     { id: "home", label: "Home", href: "/", icon: (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>) },
@@ -20,8 +21,11 @@ export default function SideBar() {
         {menuItems.map((item) => (
           <Link
             key={item.id}
-            href={item.href} onClick={() => setActiveTab(item.id)}
-            className={`dock-item ${activeTab === item.id ? "active" : ""}`}
+            href={item.href} className={`dock-item ${pathname === item.href ||
+              (item.id === "profil" && pathname.startsWith("/profile/"))
+              ? "active"
+              : ""
+              }`}
           >
             <div className="dock-icon">{item.icon}</div>
             <span className="dock-tooltip">{item.label}</span>
