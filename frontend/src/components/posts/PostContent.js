@@ -18,6 +18,7 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
     const [loading, setLoading] = useState(false);
     const [end, setEnd] = useState(false);
     const [checkDetailsPost, setCheckDetailsPost] = useState({});
+    const [error, setError] = useState("")
 
     useEffect(() => {
         if (refresh) {
@@ -45,7 +46,9 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
         }
 
         if (!p || p.error || p.length === 0) {
+            setError(p.error)
             setEnd(true);
+            setPosts([])
             setLoading(false);
             return;
         }
@@ -79,7 +82,7 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
         return () => {
             observer.disconnect();
         };
-    }, [loading, end, cursorId, cursorCreatedAt]);
+    }, [loading, end, cursorId, cursorCreatedAt, error]);
 
     return (
         <>
@@ -98,8 +101,16 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
                                 <path d="M15 18h-5" />
                                 <path d="M10 6h8v4h-8V6Z" />
                             </svg>
-                            <h3>No Posts Found</h3>
-                            <p>There are no posts to display right now.</p>
+                           
+                            {
+                                error ? (
+                                    <p>{error}</p>
+                                ):(
+                                    <>
+                                    <h3>No Posts Found</h3>
+                                    <p>There are no posts to display right now.</p></>
+                                )
+                            }
                             <button className="empty-state-btn" onClick={() => window.location.reload()}>
                                 Refresh Feed
                             </button>
