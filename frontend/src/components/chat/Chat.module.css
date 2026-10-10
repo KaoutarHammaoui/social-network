@@ -29,12 +29,12 @@
 
 .conversation:hover,
 .selected {
-  border-color: #a7001e;
+  border-color: #C4457A;
 }
 
 .avatar {
   align-items: center;
-  background: #a7001e;
+  background: #C4457A;
   border-radius: 50%;
   color: white;
   display: flex;
@@ -78,7 +78,7 @@
 
 .unreadCount {
   align-items: center;
-  background: #a7001e;
+  background: #C4457A;
   border-radius: 999px;
   color: white;
   display: inline-flex;
@@ -91,7 +91,7 @@
 }
 
 .error {
-  color: #a7001e;
+  color: #C4457A;
 }
 
 .chatPage {
@@ -148,7 +148,7 @@
 
 .messageOwn {
   align-self: flex-end;
-  background: #a7001e;
+  background: #C4457A;
   color: white;
 }
 
@@ -180,7 +180,7 @@
 }
 
 .threadInput button {
-  background: #a7001e;
+  background: #C4457A;
   border: 0;
   border-radius: 999px;
   color: white;
