@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useEffect} from 'react';
 import { getCurrentUser } from '@/lib/api/client/auth';
 
 import { chatSocket } from '@/lib/api/client/websocket';
+import { logoutRequest } from '@/lib/api/client/users';
 
 const AuthContext = createContext(null);
 
@@ -42,13 +43,7 @@ export function AuthProvider({children}) {
 
     async function logout() {
         try {
-            const response = await fetch(
-                "http://localhost:8080/api/auth/logout",
-                {
-                    method: "POST",
-                    credentials: "include",
-                }
-            );
+            const response = await logoutRequest();
 
             if (!response.ok) {
                 console.error("Logout failed");

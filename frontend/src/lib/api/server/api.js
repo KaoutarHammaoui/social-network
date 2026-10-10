@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 
-const API_URL = "http://localhost:8080";
+const API_URL = `http://localhost:8080`;
 
 export async function apiFetch(path,options={}) {
     const cookieStore = await cookies();  

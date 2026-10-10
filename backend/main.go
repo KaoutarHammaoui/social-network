@@ -9,6 +9,7 @@ import (
 	"social/pkg/db/migrations"
 	"social/pkg/db/sqlite"
 	"social/server"
+	"social/pkg/utils"
 )
 
 func main() {
@@ -30,7 +31,8 @@ func main() {
 		Addr:              addr,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-
+	ip,_ := utils.GetLocalIP()
+	log.Printf("Local IP: %s",ip )
 	log.Printf("listening on %s", addr)
 	if err := srv.ListenAndServe(); err != nil {
 		log.Fatalf("server: %v", err)

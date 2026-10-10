@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-
+import {loginRequest} from '@/lib/api/client/users'
 
 export default function LoginForm() {
     const router = useRouter();
@@ -37,11 +37,7 @@ export default function LoginForm() {
             const data = Object.fromEntries(formData);
             const loginData = JSON.stringify(data);
 
-            const response = await fetch("http://localhost:8080/api/auth/login", {
-                method: "POST",
-                body: loginData,
-                credentials:"include",
-            });
+            const response = await loginRequest(loginData);
 
             const result = await response.json();
 

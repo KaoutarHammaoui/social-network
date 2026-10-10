@@ -8,7 +8,7 @@ class ChatSocket {
   connect() {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) return;
     this.disconnectFlag = false;
-    this.ws = new WebSocket("ws://localhost:8080/ws/chat");
+    this.ws = new WebSocket(`ws://${window.location.hostname}:8080/ws/chat`);
 
     this.ws.onopen = () => {
       this.reconnectionAttempts = 0;
