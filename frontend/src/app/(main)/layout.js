@@ -1,7 +1,7 @@
 import AuthGuard from "@/components/AuthGuard";
 import { AuthProvider } from "@/components/AuthProvider";
-import Header from "@/components/Header";
-import SideBar from "@/components/Sidebar";
+import Header from "@/components/layout/Header";
+import SideBar from "@/components/layout/Sidebar";
 
 export default function MainLayout({ children }) {
   return (

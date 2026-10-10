@@ -1,6 +1,6 @@
 "use client";
-import CreatePostFeed from "@/components/posts/CreatePostFeed";
-import PostContent from "@/components/posts/PostContent";
+import CreatePostFeed from "@/components/feed/CreatePostFeed";
+import PostContent from "@/components/feed/PostContent";
 import { useState } from "react";
 
 export default function HomePage() {

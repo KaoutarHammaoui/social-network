@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-
 :root {
 
   --color-page: #F4F7F8;
@@ -8,34 +7,21 @@
   --color-surface-soft: #F8FAFA;
   --color-surface-hover: #EEF4F5;
 
-
-
   --color-navy: #142B3A;
   --color-navy-dark: #0D1F2A;
-  --color-navy-light: #24485A;
 
   --color-teal: #3A8D9C;
   --color-teal-dark: #2E7180;
-  --color-teal-light: #6FB6C2;
   --color-teal-soft: #E5F2F4;
-
-
-  /* ---------- Text ---------- */
 
   --text-primary: #142B3A;
   --text-secondary: #52656D;
   --text-muted: #829198;
   --text-on-dark: #FFFFFF;
 
-
-  /* ---------- Borders ---------- */
-
   --border-soft: rgba(20, 43, 58, 0.08);
   --border-default: rgba(20, 43, 58, 0.14);
   --border-strong: rgba(20, 43, 58, 0.22);
-
-
-  /* ---------- Semantic Colors ---------- */
 
   --color-success: #36A269;
   --color-success-soft: #E7F6ED;
@@ -44,10 +30,6 @@
   --color-danger-soft: #FBECEE;
 
   --color-warning: #C8943D;
-  --color-warning-soft: #FBF3E5;
-
-
-  /* ---------- Shadows ---------- */
 
   --shadow-sm:
     0 2px 8px rgba(20, 43, 58, 0.06);
@@ -58,29 +40,15 @@
   --shadow-lg:
     0 16px 40px rgba(20, 43, 58, 0.12);
 
-
-  /* ---------- Radius ---------- */
-
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-pill: 999px;
 
-
-  /* ---------- Motion ---------- */
-
   --transition-fast: 0.15s ease;
   --transition-normal: 0.2s ease;
-  --transition-slow: 0.3s ease;
 }
-
-/* ==========================================================================
-   GLOBAL RESET & PAGE FOUNDATION
-   --------------------------------------------------------------------------
-   Removes browser inconsistencies and establishes the base environment
-   shared by every page and component.
-   ========================================================================== */
 
 *,
 *::before,
@@ -109,12 +77,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-/* ==========================================================================
-   GLOBAL TYPOGRAPHY
-   --------------------------------------------------------------------------
-   Creates a consistent hierarchy for headings, body text, labels and
-   secondary information.
-   ========================================================================== */
 
 h1,
 h2,
@@ -155,13 +117,6 @@ a {
   text-decoration: none;
 }
 
-/* ==========================================================================
-   ACCESSIBILITY & INTERACTION STATES
-   --------------------------------------------------------------------------
-   Provides a consistent focus indicator for keyboard navigation and
-   interactive elements.
-   ========================================================================== */
-
 :focus-visible {
   outline: 3px solid rgba(58, 141, 156, 0.35);
   outline-offset: 2px;
@@ -171,11 +126,6 @@ a {
   background: var(--color-teal);
   color: var(--text-on-dark);
 }
-/* ==========================================================================
-   GLOBAL SCROLLBAR
-   --------------------------------------------------------------------------
-   Keeps scrollable areas visually consistent with the navy/teal theme.
-   ========================================================================== */
 
 ::-webkit-scrollbar {
   width: 8px;
@@ -194,13 +144,6 @@ a {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(58, 141, 156, 0.55);
 }
-
-/* ==========================================================================
-   AUTH — LOGIN & REGISTRATION
-   --------------------------------------------------------------------------
-   Auth screens use the same navy/teal palette, soft surfaces, and focused
-   form treatment as the main application.
-   ========================================================================== */
 
 .auth-shell {
     display: flex;
@@ -433,14 +376,6 @@ a {
         grid-template-columns: 1fr;
     }
 }
-/* ==========================================================================
-   HEADER — MAIN CONTAINER
-   --------------------------------------------------------------------------
-   The header acts as the primary navigation bar.
-
-   It stays visible while scrolling and uses a compact "floating card"
-   appearance instead of stretching across the entire viewport.
-   ========================================================================== */
 
 .app-header {
     position: sticky;
@@ -449,12 +384,9 @@ a {
 
     display: flex;
     align-items: center;
-
-    width: calc(100% - 32px);
-    max-width: 1400px;
+    width: 80%;
     min-height: 64px;
-
-    margin: 16px auto 24px;
+    margin:0 auto 4% auto;
     padding: 8px 12px 8px 20px;
 
     background: rgba(255, 255, 255, 0.94);
@@ -466,15 +398,6 @@ a {
     -webkit-backdrop-filter: blur(12px);
 }
 
-/* ==========================================================================
-   HEADER BRAND
-   --------------------------------------------------------------------------
-   Groups the logo and application name.
-
-   The brand uses navy as its visual anchor while teal is reserved for
-   the small interactive/accent element.
-   ========================================================================== */
-
 .header-brand {
   display: flex;
   align-items: center;
@@ -485,10 +408,6 @@ a {
   color: var(--text-primary);
   min-width: 0;
 }
-
-/* ==========================================================================
-   HEADER — LOGO WRAPPER
-   ========================================================================== */
 
 .brand-logo-wrapper {
     display: flex;
@@ -502,10 +421,6 @@ a {
     border-radius: var(--radius-md);
     background: var(--color-navy);
 }
-
-/* ==========================================================================
-   HEADER — LOGO LETTER
-   ========================================================================== */
 
 .brand-logo-icon {
     display: flex;
@@ -527,10 +442,6 @@ a {
   box-shadow: var(--shadow-md);
 }
 
-/* ==========================================================================
-   HEADER — BRAND TEXT
-   ========================================================================== */
-
 .brand-text {
     min-width: 0;
 }
@@ -546,15 +457,6 @@ a {
 .brand-highlight {
   color: var(--color-teal);
 }
-
-/* ==========================================================================
-   HEADER SEARCH
-   --------------------------------------------------------------------------
-   The search field is treated as a secondary surface.
-
-   Its default state is deliberately quiet. Teal appears primarily during
-   interaction so the user receives clear feedback when the field is active.
-   ========================================================================== */
 
 .header-center {
   display: flex;
@@ -622,10 +524,6 @@ a {
   color: var(--color-teal);
 }
 
-/* ==========================================================================
-   HEADER — SEARCH INPUT
-   ========================================================================== */
-
 .search-input {
     min-width: 0;
     flex: 1;
@@ -645,10 +543,6 @@ a {
 .search-input::placeholder {
   color: var(--text-muted);
 }
-
-/* ==========================================================================
-   HEADER — SEARCH KEYBOARD SHORTCUT
-   ========================================================================== */
 
 .search-shortcut {
     display: inline-flex;
@@ -671,13 +565,6 @@ a {
     font-weight: 600;
     line-height: 1;
 }
-
-/* ==========================================================================
-   HEADER USER SEARCH DROPDOWN
-   --------------------------------------------------------------------------
-   Results are positioned under the header search without participating in
-   the header's flex sizing.
-   ========================================================================== */
 
 .user-search.header-center {
     position: relative;
@@ -763,14 +650,6 @@ a {
     transform: none;
 }
 
-/* ==========================================================================
-   HEADER ACTIONS
-   --------------------------------------------------------------------------
-   Groups notifications, messages and other utility controls.
-
-   These controls remain visually quiet until the user interacts with them.
-   ========================================================================== */
-
 .header-actions {
   display: flex;
   align-items: center;
@@ -779,10 +658,6 @@ a {
 
   flex-shrink: 0;
 }
-
-/* ==========================================================================
-   HEADER — NOTIFICATION BUTTON
-   ========================================================================== */
 
 .icon-btn {
     position: relative;
@@ -820,14 +695,6 @@ a {
     transform: scale(0.95);
 }
 
-
-/* ==========================================================================
-   NOTIFICATION BADGE
-   --------------------------------------------------------------------------
-   The badge intentionally uses the danger/accent color because its purpose
-   is to attract attention to unread activity.
-   ========================================================================== */
-
 .notification-badge {
   position: absolute;
 
@@ -845,11 +712,6 @@ a {
   box-shadow: 0 0 0 2px rgba(212, 90, 99, 0.12);
 }
 
-
-/* ==========================================================================
-   HEADER DIVIDER
-   ========================================================================== */
-
 .header-divider {
   width: 1px;
   height: 24px;
@@ -858,13 +720,6 @@ a {
 
   background: var(--border-default);
 }
-
-/* ==========================================================================
-   HEADER USER PROFILE
-   --------------------------------------------------------------------------
-   Makes the current user's identity easy to find without turning it into
-   another large card.
-   ========================================================================== */
 
 .user-profile {
   display: flex;
@@ -906,25 +761,8 @@ a {
   border: 2px solid var(--color-surface);
   border-radius: 50%;
 
+  background: var(--color-surface-soft);
   box-shadow: var(--shadow-sm);
-}
-
-/* ==========================================================================
-   HEADER — USER AVATAR IMAGE
-   ========================================================================== */
-
-.user-avatar-wrapper .user-avatar-img {
-    display: block;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-
-    border: 2px solid var(--color-surface);
-    border-radius: 50%;
-
-    background: var(--color-surface-soft);
 }
 
 .user-info {
@@ -948,12 +786,6 @@ a {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* ==========================================================================
-   ONLINE STATUS
-   --------------------------------------------------------------------------
-   Green is reserved for status information. It is not part of the brand
-   palette.
-   ========================================================================== */
 
 .online-indicator {
   position: absolute;
@@ -969,20 +801,6 @@ a {
 
   background: var(--color-success);
 }
-
-/* ==========================================================================
-   LOGOUT
-   --------------------------------------------------------------------------
-   Logout remains neutral in its default state because it is a utility
-   action. The destructive color is introduced only during interaction.
-   ========================================================================== */
-
-/* ==========================================================================
-   HEADER — LOGOUT BUTTON
-   --------------------------------------------------------------------------
-   Logout is intentionally quiet because it is not the primary navigation
-   action. It becomes more prominent only when the user interacts with it.
-   ========================================================================== */
 
 .logout-btn {
     display: inline-flex;
@@ -1018,13 +836,6 @@ a {
     transform: scale(0.95);
 }
 
-/* ==========================================================================
-   HEADER — TABLET RESPONSIVE
-   --------------------------------------------------------------------------
-   At this width the header still keeps all major functions, but reduces
-   spacing and gives the search less visual weight.
-   ========================================================================== */
-
 @media (max-width: 900px) {
     .app-header {
         width: calc(100% - 24px);
@@ -1047,12 +858,6 @@ a {
         display: none;
     }
 }
-
-/* ==========================================================================
-   HEADER — MOBILE
-   --------------------------------------------------------------------------
-   On small screens the brand name becomes secondary to the core actions.
-   ========================================================================== */
 
 @media (max-width: 640px) {
     .app-header {
@@ -1110,10 +915,6 @@ a {
     }
 }
 
-/* ==========================================================================
-   GROUPS MOTION TOKENS
-   ========================================================================== */
-
 :root {
   --groups-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --groups-ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -1121,19 +922,6 @@ a {
   --groups-duration: 0.4s;
   --groups-duration-fast: 0.22s;
 }
-
-/* ==========================================================================
-   FLOATING NAVIGATION DOCK
-   --------------------------------------------------------------------------
-   The dock is the application's quick-navigation control.
-
-   Unlike the header, it is intentionally compact and floating. The white
-   surface keeps it visible against the page background while the shadow
-   separates it from the content underneath.
-
-   z-index is slightly lower than the header so the header remains the
-   highest-priority navigation surface when elements overlap.
-   ========================================================================== */
 
 .floating-dock-container {
   position: fixed;
@@ -1166,10 +954,6 @@ a {
   -webkit-backdrop-filter: blur(16px);
 }
 
-/* ==========================================================================
-   DOCK NAVIGATION ITEMS
-   ========================================================================== */
-
 .dock-item {
   position: relative;
 
@@ -1198,10 +982,6 @@ a {
     box-shadow var(--transition-fast);
 }
 
-/* ==========================================================================
-   DOCK ICONS
-   ========================================================================== */
-
 .dock-icon {
   display: flex;
   align-items: center;
@@ -1217,10 +997,6 @@ a {
     transform var(--transition-fast);
 }
 
-/* ==========================================================================
-   DOCK HOVER STATE
-   ========================================================================== */
-
 .dock-item:hover {
   background: var(--color-surface-hover);
   border-color: var(--border-soft);
@@ -1233,10 +1009,6 @@ a {
 .dock-item:hover .dock-icon {
   transform: scale(1.05);
 }
-
-/* ==========================================================================
-   ACTIVE NAVIGATION ITEM
-   ========================================================================== */
 
 .dock-item.active {
   background: var(--color-teal);
@@ -1254,18 +1026,10 @@ a {
   color: var(--text-on-dark);
 }
 
-
-/* ==========================================================================
-   DOCK KEYBOARD FOCUS
-   ========================================================================== */
-
 .dock-item:focus-visible {
   outline: 3px solid rgba(58, 141, 156, 0.3);
   outline-offset: 3px;
 }
-/* ==========================================================================
-   DOCK TOOLTIPS
-   ========================================================================== */
 
 .dock-tooltip {
   position: absolute;
@@ -1299,9 +1063,6 @@ a {
     visibility var(--transition-fast),
     transform var(--transition-fast);
 }
-/* ==========================================================================
-   DESKTOP TOOLTIP VISIBILITY
-   ========================================================================== */
 
 @media (hover: hover) and (pointer: fine) {
   .dock-item:hover .dock-tooltip {
@@ -1311,10 +1072,6 @@ a {
     transform: translateY(-50%) translateX(0);
   }
 }
-
-/* ==========================================================================
-   MOBILE NAVIGATION DOCK
-   ========================================================================== */
 
 @media (max-width: 640px) {
   .floating-dock-container {
@@ -1341,10 +1098,6 @@ a {
   }
 }
 
-/* ==========================================================================
-   MOBILE TOOLTIP POSITION
-   ========================================================================== */
-
 @media (max-width: 640px) {
   .dock-tooltip {
     left: 50%;
@@ -1355,19 +1108,11 @@ a {
   }
 }
 
-/* ==========================================================================
-   MOBILE TOOLTIP HOVER STATE
-   ========================================================================== */
-
 @media (max-width: 640px) and (hover: hover) and (pointer: fine) {
   .dock-item:hover .dock-tooltip {
     transform: translateX(-50%) translateY(0);
   }
 }
-
-/* ==========================================================================
-   APP LAYOUT & MAIN STRUCTURAL CONTAINER
-   ========================================================================== */
 
 .app-layout {
   display: flex;
@@ -1390,24 +1135,10 @@ main {
   padding-bottom: 40px;
 }
 
-@media (min-width: 768px) {
-  .main-content {
-    margin-left: 100px;
-    padding: 32px;
-  }
-}
-
-/* ==========================================================================
-   GRID LAYOUT & FEED
-   ========================================================================== */
-
 .feed-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
   gap: 24px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 0 24px 40px 24px;
+  width: 90%;
 }
 
 .feed-main {
@@ -1415,7 +1146,7 @@ main {
   display: flex;
   flex-direction: column;
   margin: 0 auto;
-  align-items: center;
+
 }
 
 .feed-sidebar {
@@ -1432,13 +1163,8 @@ main {
   flex-direction: column;
   gap: 20px;
   width: 100%;
-  min-width: 0;
   margin: 0 auto;
 }
-
-/* ==========================================================================
-   POSTS FEED — LOADING INDICATOR
-   ========================================================================== */
 
 .posts-container > p {
     margin: 2px 0 4px;
@@ -1449,20 +1175,12 @@ main {
     text-align: center;
 }
 
-/* ==========================================================================
-   POSTS FEED — INFINITE SCROLL SENTINEL
-   ========================================================================== */
-
 .posts-container > div:last-child {
     width: 100%;
     height: 20px;
     margin: 10px 0;
     flex-shrink: 0;
 }
-
-/* ==========================================================================
-   SIDEBAR & USER LIST
-   ========================================================================== */
 
 .sidebar-wrapper {
   display: flex;
@@ -1600,10 +1318,6 @@ main {
   background: var(--color-teal-dark);
   transform: scale(1.04);
 }
-
-/* ==========================================================================
-   CREATE POST CONTAINER
-   ========================================================================== */
 
 .create-post-container {
   width: 100%;
@@ -1887,10 +1601,6 @@ main {
   }
 }
 
-/* ==========================================================================
-   FLOATING FOLLOWERS PANEL (BESIDE THE CREATE-POST CARD)
-   ========================================================================== */
-
 .floating-followers-sidebar {
   position: absolute;
   top: 0;
@@ -2096,8 +1806,6 @@ main {
   box-shadow: 0 6px 14px rgba(58, 141, 156, 0.22);
 }
 
-/* --- Search dropdown & check/uncheck button states --- */
-
 .followers-search-container {
   position: relative;
   width: 100%;
@@ -2244,10 +1952,6 @@ main {
   }
 }
 
-/* ==========================================================================
-   POST CARDS
-   ========================================================================== */
-
 .post-card {
   position: relative;
   background: var(--color-surface);
@@ -2261,7 +1965,7 @@ main {
   word-wrap: break-word;
   overflow-wrap: break-word;
   width: 100%;
-  min-width: 0;
+
   box-sizing: border-box;
 }
 
@@ -2355,10 +2059,6 @@ main {
   background: var(--color-surface-hover);
   color: var(--text-primary);
   transform: scale(1.08);
-}
-
-.post-body {
-    min-width: 0;
 }
 
 .post-title {
@@ -2525,8 +2225,6 @@ main {
   transform: scale(0.94);
 }
 
-/* --- Post state menu --- */
-
 .state-menu-wrapper {
   position: relative;
   display: inline-block;
@@ -2566,14 +2264,6 @@ main {
   pointer-events: auto;
 }
 
-/* ==========================================================================
-   COMMENTS — POPOVER
-   --------------------------------------------------------------------------
-   Visual styling comes from the comments system of the new design.
-   Positioning (side popover on desktop, bottom sheet on small screens)
-   is kept from the previous layout.
-   ========================================================================== */
-
 .actions-right {
     position: relative;
     display: flex;
@@ -2603,7 +2293,6 @@ main {
 
     box-shadow: var(--shadow-lg);
 
-    /* Closed state */
     opacity: 0;
     visibility: hidden;
     transform: translateX(8px);
@@ -2625,9 +2314,6 @@ main {
   transform: rotate(45deg);
 }
 
-/* ==========================================================================
-   COMMENTS — DETAILS & SUMMARY RESET
-   ========================================================================== */
 .comments-details summary {
     list-style: none;
     cursor: pointer;
@@ -2636,9 +2322,6 @@ main {
     display: none;
 }
 
-/* ==========================================================================
-   COMMENTS — OPEN STATE
-   ========================================================================== */
 .comments-details[open] .comments-popover {
     opacity: 1;
     visibility: visible;
@@ -2660,18 +2343,11 @@ main {
   pointer-events: auto;
 }
 
-/* ==========================================================================
-   COMMENTS — ACTIVE COMMENT BUTTON
-   ========================================================================== */
 .comments-details[open] > .comment-btn {
     background: var(--color-teal-soft);
     border-color: rgba(58, 141, 156, 0.18);
     color: var(--color-teal-dark);
 }
-
-/* ==========================================================================
-   COMMENTS — HEADER
-   ========================================================================== */
 
 .comments-popover-header {
     display: flex;
@@ -2693,10 +2369,6 @@ main {
     flex-shrink: 0;
 }
 
-/* ==========================================================================
-   COMMENTS — SCROLLABLE BODY
-   ========================================================================== */
-
 .comments-popover-body {
     flex: 1;
     min-height: 0;
@@ -2707,10 +2379,6 @@ main {
 
     scrollbar-width: thin;
 }
-
-/* ==========================================================================
-   COMMENTS — COMMENT ITEM
-   ========================================================================== */
 
 .comment-item {
     display: flex;
@@ -2724,10 +2392,6 @@ main {
 .comment-item + .comment-item {
     border-top: 1px solid var(--border-soft);
 }
-
-/* ==========================================================================
-   COMMENTS — AVATAR
-   ========================================================================== */
 
 .comment-avatar {
     width: 32px;
@@ -2743,10 +2407,6 @@ main {
     background: var(--color-surface-soft);
 }
 
-/* ==========================================================================
-   COMMENTS — COMMENT BUBBLE
-   ========================================================================== */
-
 .comment-bubble {
     min-width: 0;
     flex: 1;
@@ -2757,10 +2417,6 @@ main {
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-md);
 }
-
-/* ==========================================================================
-   COMMENTS — METADATA
-   ========================================================================== */
 
 .comment-meta {
     display: flex;
@@ -2794,10 +2450,6 @@ main {
     font-size: 10px;
 }
 
-/* ==========================================================================
-   COMMENTS — TEXT
-   ========================================================================== */
-
 .comment-text {
     margin: 0;
 
@@ -2808,10 +2460,6 @@ main {
 
     overflow-wrap: anywhere;
 }
-
-/* ==========================================================================
-   COMMENTS — IMAGE
-   ========================================================================== */
 
 .comment-image-wrapper {
     margin-top: 8px;
@@ -2831,10 +2479,6 @@ main {
     object-fit: cover;
 }
 
-/* ==========================================================================
-   COMMENTS — INPUT FOOTER
-   ========================================================================== */
-
 .comments-popover-footer {
     display: flex;
     align-items: center;
@@ -2849,10 +2493,6 @@ main {
     flex-shrink: 0;
 }
 
-/* ==========================================================================
-   COMMENTS — CURRENT USER AVATAR
-   ========================================================================== */
-
 .comment-avatar-small {
     width: 30px;
     height: 30px;
@@ -2866,10 +2506,6 @@ main {
 
     background: var(--color-surface-soft);
 }
-
-/* ==========================================================================
-   COMMENTS — INPUT BOX
-   ========================================================================== */
 
 .comment-input-box {
     display: flex;
@@ -2898,10 +2534,6 @@ main {
     box-shadow: 0 0 0 3px rgba(58, 141, 156, 0.10);
 }
 
-/* ==========================================================================
-   COMMENTS — ATTACH BUTTON
-   ========================================================================== */
-
 .comment-attach-btn {
     display: inline-flex;
     align-items: center;
@@ -2928,10 +2560,6 @@ main {
     color: var(--color-teal-dark);
 }
 
-/* ==========================================================================
-   COMMENTS — TEXT INPUT
-   ========================================================================== */
-
 .comment-input {
     min-width: 0;
     flex: 1;
@@ -2952,10 +2580,6 @@ main {
 .comment-input::placeholder {
     color: var(--text-muted);
 }
-
-/* ==========================================================================
-   COMMENTS — SEND BUTTON
-   ========================================================================== */
 
 .comment-send-btn {
     display: inline-flex;
@@ -2990,19 +2614,15 @@ main {
     transform: scale(0.92);
 }
 
-/* ==========================================================================
-   COMMENTS — MOBILE BOTTOM SHEET (ABOVE ALL OTHER ELEMENTS)
-   ========================================================================== */
-
-@media (max-width: 1100px) {
+@media (max-width: 1420px) {
   .comments-popover {
     position: fixed !important;
     top: auto !important;
     bottom: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    width: 100vw !important;
-    max-width: 60% !important;
+    width: 40% !important;
+
     margin: 0 auto;
     max-height: 50vh !important;
     height: auto;
@@ -3078,10 +2698,6 @@ main {
     }
 }
 
-/* ==========================================================================
-   EMPTY STATE
-   ========================================================================== */
-
 .empty-state {
   background: var(--color-surface);
   border: 1px solid var(--border-soft);
@@ -3140,14 +2756,8 @@ main {
   transform: translateY(0) scale(0.97);
 }
 
-/* ==========================================================================
-   GROUPS FEATURE
-   ========================================================================== */
-
-/* --- Page shells & layout grids --- */
 .groups {
-  width: 100%;
-  max-width: 1180px;
+  width: 70%;
   margin: 0 auto;
   padding: 0 24px 40px 24px;
   display: flex;
@@ -3181,7 +2791,6 @@ main {
   gap: 20px;
 }
 
-/* --- Sidebars --- */
 .groups-sidebar,
 .group-detail-sidebar {
   position: static;
@@ -3244,7 +2853,6 @@ main {
   transition-timing-function: var(--groups-ease-spring);
 }
 
-/* --- Buttons --- */
 .groups-primary-btn {
   display: inline-flex;
   align-items: center;
@@ -3333,7 +2941,6 @@ main {
   cursor: not-allowed;
 }
 
-/* --- Pagination --- */
 .groups-pagination {
   margin-top: auto;
   display: flex;
@@ -3413,7 +3020,6 @@ main {
   transform: none;
 }
 
-/* --- Search --- */
 .groups-search-form {
   display: flex;
   align-items: center;
@@ -3454,7 +3060,6 @@ main {
   box-shadow: 0 0 0 3px rgba(58, 141, 156, 0.12);
 }
 
-/* --- Forms (reuses .form-group/.form-label/.form-input/.form-textarea) --- */
 .groups-form {
   display: flex;
   flex-direction: column;
@@ -3512,7 +3117,6 @@ main {
   margin-bottom: 0;
 }
 
-/* --- Section headings, empty & error states --- */
 .group-section-title {
   font-size: 1.05rem;
   font-weight: 800;
@@ -3601,7 +3205,6 @@ main {
   }
 }
 
-/* --- Group card (list) — Facebook-style grid --- */
 .groups-container {
   display: grid;
   grid-template-columns: repeat(3, minmax(200px, 1fr));
@@ -3810,7 +3413,6 @@ main {
 
 }
 
-/* --- Group detail header --- */
 .group-header {
   position: relative;
   overflow: hidden;
@@ -3904,7 +3506,6 @@ main {
   transition-timing-function: var(--groups-ease-spring);
 }
 
-/* --- Tabs --- */
 .group-tabs {
   display: flex;
   gap: 6px;
@@ -3950,7 +3551,6 @@ main {
   transform: scale(0.94);
 }
 
-/* --- Posts & comments --- */
 .group-posts,
 .group-events,
 .group-comments {
@@ -4062,7 +3662,6 @@ main {
   border-radius: 12px;
 }
 
-/* --- Events --- */
 .events-container {
   display: flex;
   flex-direction: column;
@@ -4196,7 +3795,6 @@ main {
   transform: none;
 }
 
-/* --- Members & invites (UserCard is shared: styles scoped to groups) --- */
 .group-members,
 .invite-people {
   display: flex;
@@ -4314,7 +3912,6 @@ main {
   color: var(--text-muted);
 }
 
-/* --- Modal --- */
 .modal-dialog {
   width: min(560px, calc(100vw - 32px));
   max-height: min(85vh, 720px);
@@ -4413,7 +4010,6 @@ main {
   transition-timing-function: var(--groups-ease-spring);
 }
 
-/* --- Responsive --- */
 @media (max-width: 1000px) {
 
   .groups-page,
@@ -4467,10 +4063,6 @@ main {
 
 }
 
-/* ==========================================================================
-   MEDIA QUERIES — FEED / POSTS / FORMS (ADAPTATION MOBILE & TABLETTE)
-   ========================================================================== */
-
 @media (max-width: 1100px) {
   .feed-layout {
     grid-template-columns: 1fr;
@@ -4483,9 +4075,6 @@ main {
 }
 
 @media (max-width: 768px) {
-  .feed-layout {
-    padding: 0 12px 100px 12px;
-  }
 
   .post-card {
     padding: 16px;
@@ -4549,16 +4138,9 @@ main {
   }
 }
 
-/* ==========================================================================
-   PROFILE PAGE
-   --------------------------------------------------------------------------
-   Centers the profile experience as a single readable column while keeping
-   each section aligned with the app's existing card and surface language.
-   ========================================================================== */
-
 .profile-page {
-    width: 100%;
-    min-width: 0;
+    width: 70%;
+    margin : 0 auto;
     padding: 0 24px 56px;
 }
 
@@ -4609,16 +4191,6 @@ main {
 .profile-title-block {
     min-width: 0;
 }
-
-/* .profile-name {
-    margin-bottom: 4px;
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1.15;
-} */
-/* ==========================================================================
-   PROFILE — PROFILE NAME
-   ========================================================================== */
 
 .profile-name {
     min-width: 0;
@@ -5211,19 +4783,11 @@ main {
     }
 }
 
-/* ==========================================================================
-   PROFILE — NAME + VISIBILITY ROW
-   ========================================================================== */
-
 .profile-name-row {
     display: flex;
     align-items: center;
     gap: 8px;
 }
-
-/* ==========================================================================
-   PROFILE — NAME
-   ========================================================================== */
 
 .profile-name {
     margin: 0;
@@ -5232,10 +4796,6 @@ main {
     font-weight: 700;
     line-height: 1.25;
 }
-
-/* ==========================================================================
-   PROFILE — VISIBILITY ICON
-   ========================================================================== */
 
 .profile-visibility {
     display: inline-flex;
@@ -5259,15 +4819,6 @@ main {
     background: var(--color-surface-hover);
 }
 
-/* ==========================================================================
-   PROFILE — ROUTE STATE PAGE
-   --------------------------------------------------------------------------
-   Shared outer layout for loading, error, and not-found states.
-
-   The state is centered within the available page area without affecting
-   the actual profile layout.
-   ========================================================================== */
-
 .profile-state-page {
     display: flex;
     align-items: center;
@@ -5279,14 +4830,6 @@ main {
     margin: 0 auto;
     padding: 24px;
 }
-
-/* ==========================================================================
-   PROFILE — ROUTE STATE CARD
-   --------------------------------------------------------------------------
-   A neutral surface is shared by all three states so they feel like
-   different conditions of the same component rather than three unrelated
-   designs.
-   ========================================================================== */
 
 .profile-state-card {
     display: flex;
@@ -5305,10 +4848,6 @@ main {
     text-align: center;
 }
 
-/* ==========================================================================
-   PROFILE — STATE ICON
-   ========================================================================== */
-
 .profile-state-icon {
     display: flex;
     align-items: center;
@@ -5325,18 +4864,10 @@ main {
     background: var(--color-teal-soft);
 }
 
-/* ==========================================================================
-   PROFILE — ERROR ICON
-   ========================================================================== */
-
 .profile-error-state .profile-state-icon {
     color: var(--color-danger);
     background: var(--color-danger-soft);
 }
-
-/* ==========================================================================
-   PROFILE — STATE TITLE
-   ========================================================================== */
 
 .profile-state-title {
     margin: 0;
@@ -5346,10 +4877,6 @@ main {
     font-weight: 700;
     line-height: 1.35;
 }
-
-/* ==========================================================================
-   PROFILE — STATE MESSAGE
-   ========================================================================== */
 
 .profile-state-message {
     max-width: 360px;
@@ -5361,20 +4888,9 @@ main {
     line-height: 1.6;
 }
 
-/* ==========================================================================
-   PROFILE — ERROR MESSAGE
-   ========================================================================== */
-
 .profile-error-state .profile-state-message {
     color: var(--color-danger);
 }
-
-/* ==========================================================================
-   PROFILE — STATE ACTION
-   --------------------------------------------------------------------------
-   The retry action uses the primary teal interaction color because it is
-   the only available action in the error state.
-   ========================================================================== */
 
 .profile-state-btn {
     display: inline-flex;
@@ -5414,12 +4930,6 @@ main {
     transform: scale(0.97);
 }
 
-/* ==========================================================================
-   PROFILE — LOADING SPINNER
-   --------------------------------------------------------------------------
-   Only the spinner moves. The rest of the interface remains still.
-   ========================================================================== */
-
 .profile-loading-spinner {
     width: 28px;
     height: 28px;
@@ -5439,10 +4949,6 @@ main {
         transform: rotate(360deg);
     }
 }
-
-/* ==========================================================================
-   PROFILE — ROUTE STATES MOBILE
-   ========================================================================== */
 
 @media (max-width: 640px) {
     .profile-state-page {
@@ -5469,16 +4975,6 @@ main {
     }
 }
 
-/* ==========================================================================
-   AUTH GUARD — LOADING CONTAINER
-   --------------------------------------------------------------------------
-   AuthGuard briefly blocks the protected content while authentication
-   status is being determined.
-
-   The layout is intentionally minimal because this is a temporary state,
-   not a full page.
-   ========================================================================== */
-
 .auth-guard-loading {
     display: flex;
     flex-direction: column;
@@ -5492,10 +4988,6 @@ main {
 
     color: var(--text-secondary);
 }
-
-/* ==========================================================================
-   AUTH GUARD — LOADING SPINNER
-   ========================================================================== */
 
 .auth-guard-spinner {
     width: 26px;
@@ -5517,10 +5009,6 @@ main {
     }
 }
 
-/* ==========================================================================
-   AUTH GUARD — LOADING MESSAGE
-   ========================================================================== */
-
 .auth-guard-message {
     margin: 0;
 
@@ -5530,9 +5018,6 @@ main {
     line-height: 1.5;
     text-align: center;
 }
-/* ==========================================================================
-   GLOBAL 404 PAGE — PAGE CONTAINER
-   ========================================================================== */
 
 .not-found {
     display: flex;
@@ -5548,17 +5033,6 @@ main {
     text-align: center;
 }
 
-
-/* ==========================================================================
-   GLOBAL 404 PAGE — 404 NUMBER
-   ========================================================================== */
-
-/*
-   The large 404 is the visual focal point of the page.
-   We use navy instead of the danger color because a missing page
-   is not necessarily an error caused by the user.
-*/
-
 .not-found h1 {
     margin: 0;
 
@@ -5569,11 +5043,6 @@ main {
     letter-spacing: -0.06em;
 }
 
-
-/* ==========================================================================
-   GLOBAL 404 PAGE — PAGE TITLE
-   ========================================================================== */
-
 .not-found h2 {
     margin: 18px 0 0;
 
@@ -5583,11 +5052,6 @@ main {
     line-height: 1.3;
 }
 
-
-/* ==========================================================================
-   GLOBAL 404 PAGE — DESCRIPTION
-   ========================================================================== */
-
 .not-found p {
     max-width: 420px;
     margin: 10px 0 0;
@@ -5596,16 +5060,6 @@ main {
     font-size: 13px;
     line-height: 1.6;
 }
-
-
-/* ==========================================================================
-   GLOBAL 404 PAGE — HOME LINK
-   ========================================================================== */
-
-/*
-   The link is styled like a primary button so the user has
-   an obvious next action.
-*/
 
 .not-found a {
     display: inline-flex;
@@ -5641,11 +5095,6 @@ main {
 .not-found a:active {
     transform: scale(0.97);
 }
-
-
-/* ==========================================================================
-   GLOBAL 404 PAGE — MOBILE
-   ========================================================================== */
 
 @media (max-width: 640px) {
     .not-found {

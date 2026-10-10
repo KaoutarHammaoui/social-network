@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { useAuth } from "./AuthProvider";
-import UserSearch from "./user/UserSearch";
+import { useAuth } from "../AuthProvider";
+import UserSearch from "../user/UserSearch";
 
 export default function Header() {
   const { user, logout } = useAuth();
