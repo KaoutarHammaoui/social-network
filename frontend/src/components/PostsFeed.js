@@ -98,8 +98,8 @@ export default function PostsFeed({refresh, setRefreshP}) {
         }
         {posts.map((post, index) => {
           const time = UpdateDate(post.createdAt)
-          const avatar = post.avatar ? `http://localhost:8080${post.avatar.replaceAll("\\", "/")}` : false
-          const image = post.image ? `http://localhost:8080${post.image.replaceAll("\\", "/")}` : false
+          const avatar = post.avatar ? `http://${window.location.hostname}:8080${post.avatar.replaceAll("\\", "/")}` : false
+          const image = post.image ? `http://${window.location.hostname}:8080${post.image.replaceAll("\\", "/")}` : false
           const MAX_LIMIT = 100;
           const isLongContent = post.content && post.content.length > MAX_LIMIT;
           const isExpanded = checkDetailsPost[index] || false;
