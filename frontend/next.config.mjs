@@ -4,8 +4,9 @@ const nextConfig = {
   reactCompiler: true,
   allowedDevOrigins: [
     'localhost',
-    process.env.DEV_HOST, // Dynamically pulled from your command line / .env
-  ].filter(Boolean),
+    '10.1.*.*',
+    '127.0.0.1'
+  ],
 };
 
 export default nextConfig;
