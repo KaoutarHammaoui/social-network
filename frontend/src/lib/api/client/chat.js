@@ -24,6 +24,12 @@ export async function markAsRead(messageId) {
   });
 }
 
+export async function markConversationAsRead(otherUserId) {
+  return apiFetch(`/api/messages/${otherUserId}/read-all`, {
+    method: "POST",
+  });
+}
+
 export async function sendGroupMessage(groupId, content) {
   return apiFetch(`/api/groups/${groupId}/messages`, {
     method: "POST",

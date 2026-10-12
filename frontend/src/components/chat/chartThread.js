@@ -1,6 +1,9 @@
 "use client";
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { getConversation } from "@/lib/api/client/chat";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import {
+  getConversation,
+  markConversationAsRead,
+} from "@/lib/api/client/chat";
 import { chatSocket } from "@/lib/api/client/websocket";
 import { useAuth } from "@/components/AuthProvider";
 import styles from "./Chat.module.css";
@@ -13,6 +16,7 @@ export default function ChatThread({ otherUserId }) {
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(false);
   const [input, setInput] = useState("");
+  const [chatError, setChatError] = useState("");
   const messagesRef = useRef(null);
   const loadedHistoryCountRef = useRef(0);
   const hasMoreRef = useRef(false);
@@ -20,21 +24,34 @@ export default function ChatThread({ otherUserId }) {
   const pendingScrollRef = useRef(null);
   const stickToBottomRef = useRef(true);
 
+  const markThreadAsRead = useCallback(async () => {
+    try {
+      const response = await markConversationAsRead(otherUserId);
+      if (!response.ok) {
+        throw new Error("Could not mark conversation as read.");
+      }
+      window.dispatchEvent(new Event("messages:read"));
+    } catch (err) {
+      console.error(err);
+    }
+  }, [otherUserId]);
+
   useEffect(() => {
     let cancelled = false;
 
-    async function loadHistory() {
-      setLoading(true);
-      setMessages([]);
-      setHasMore(false);
-      hasMoreRef.current = false;
-      loadedHistoryCountRef.current = 0;
-      stickToBottomRef.current = true;
+    async function loadHistory(reset = false) {
+      if (reset) {
+        setLoading(true);
+        setMessages([]);
+        setHasMore(false);
+        hasMoreRef.current = false;
+        loadedHistoryCountRef.current = 0;
+        stickToBottomRef.current = true;
+      }
       try {
         const response = await getConversation(otherUserId, PAGE_SIZE, 0);
         if (!response.ok) {
-          console.error("failed to load conversation");
-          return;
+          throw new Error("Could not load conversation.");
         }
         const data = await response.json();
         if (!cancelled) {
@@ -50,20 +67,27 @@ export default function ChatThread({ otherUserId }) {
                 new Date(a.created_at) - new Date(b.created_at) || a.id - b.id,
             );
           });
+          await markThreadAsRead();
         }
       } catch (err) {
-        console.error(err);
+        if (!cancelled) console.error(err);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (reset && !cancelled) setLoading(false);
       }
     }
 
-    loadHistory();
+    const handleSocketConnected = () => {
+      setChatError("");
+      loadHistory();
+    };
+    chatSocket.on("connected", handleSocketConnected);
+    loadHistory(true);
 
     return () => {
       cancelled = true;
+      chatSocket.off("connected", handleSocketConnected);
     };
-  }, [otherUserId]);
+  }, [markThreadAsRead, otherUserId]);
 
   async function loadOlderMessages() {
     if (
@@ -125,6 +149,10 @@ export default function ChatThread({ otherUserId }) {
 
       if (!belongsToThisThread) return;
 
+      if (Number(msg.sender_id) === Number(otherUserId)) {
+        markThreadAsRead();
+      }
+
       setMessages((prev) => {
         if (prev.some((message) => message.id === msg.id)) return prev;
         return [...prev, msg];
@@ -136,7 +164,7 @@ export default function ChatThread({ otherUserId }) {
     return () => {
       chatSocket.off("private", handleIncoming);
     };
-  }, [otherUserId, user?.id]);
+  }, [markThreadAsRead, otherUserId, user?.id]);
 
   useLayoutEffect(() => {
     const container = messagesRef.current;
@@ -170,12 +198,17 @@ export default function ChatThread({ otherUserId }) {
     const content = input.trim();
     if (!content) return;
 
-    chatSocket.send({
+    const sent = chatSocket.send({
       type: "private",
       receiver_id: otherUserId,
       content,
     });
 
+    if (!sent) {
+      setChatError("Chat is not connected. Your message was not sent.");
+      return;
+    }
+    setChatError("");
     setInput("");
   }
 
@@ -211,6 +244,7 @@ export default function ChatThread({ otherUserId }) {
         )}
       </div>
 
+      {chatError && <p className={styles.error} role="alert">{chatError}</p>}
       <form className={styles.threadInput} onSubmit={handleSend}>
         <input
           type="text"

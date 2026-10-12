@@ -2,43 +2,63 @@ class ChatSocket {
   constructor() {
     this.ws = null;
     this.listeners = {};
-    this.reconnectionAttempts = 0;
     this.disconnectFlag = false;
+    this.reconnectTimer = null;
   }
   connect() {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) return;
+    if (
+      this.ws &&
+      (this.ws.readyState === WebSocket.OPEN ||
+        this.ws.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
+    }
     this.disconnectFlag = false;
-    this.ws = new WebSocket(`ws://${window.location.hostname}:8080/ws/chat`);
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const socket = new WebSocket(
+      `${protocol}//${window.location.hostname}:8080/ws/chat`,
+    );
+    this.ws = socket;
 
-    this.ws.onopen = () => {
-      this.reconnectionAttempts = 0;
+    socket.onopen = () => {
+      if (this.ws !== socket) return;
       console.log("connected");
+      this.emit("connected", {});
     };
-    this.ws.onmessage = (ev) => {
+    socket.onmessage = (ev) => {
+      if (this.ws !== socket) return;
       let parsed;
       try {
         parsed = JSON.parse(ev.data);
       } catch (err) {
-        console.error("faileed to parse ws msg", err);
+        console.error("Failed to parse WebSocket message:", err);
         return;
       }
 
-      const listener = this.listeners[parsed.type];
-      if (listener) {
-        listener.forEach((ls) => {
-          ls(parsed);
-        });
-      }
+      this.emit(parsed.type, parsed);
     };
-    this.ws.onclose = () => {
+    socket.onclose = () => {
+      if (this.ws === socket) this.ws = null;
       if (this.disconnectFlag) return;
-      setTimeout(() => {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = setTimeout(() => {
+        this.reconnectTimer = null;
         this.connect();
       }, 2000);
     };
-    this.ws.onerror = (err) => {
+    socket.onerror = (err) => {
       console.error(err);
     };
+  }
+
+  emit(evType, payload) {
+    const listeners = this.listeners[evType];
+    if (!listeners) return;
+    [...listeners].forEach((listener) => listener(payload));
+  }
+
+  isConnected() {
+    return this.ws?.readyState === WebSocket.OPEN;
   }
 
   on(evType, callback) {
@@ -66,7 +86,11 @@ class ChatSocket {
   }
   disconnect() {
     this.disconnectFlag = true;
-    this.ws?.close();
+    clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
+    const socket = this.ws;
+    this.ws = null;
+    socket?.close();
   }
 }
 
