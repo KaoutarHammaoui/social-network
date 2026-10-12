@@ -26,7 +26,7 @@ func AuthMiddleware(service SessionValidator, next http.Handler) http.Handler {
 
 		ctx := r.Context()
 
-		// TODO: Session validation logic
+		// Session validation logic
 		userId, err := service.ValidateSession(ctx, sessionCookie.Value)
 		if err != nil {
 			httputil.JSON(w, http.StatusUnauthorized, map[string]string{"error": "Invalid session"})

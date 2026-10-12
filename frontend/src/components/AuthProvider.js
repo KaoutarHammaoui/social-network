@@ -24,7 +24,6 @@ export function AuthProvider({children}) {
                 const data = await response.json();
                 setUser(data.user);
                 chatSocket.connect();
-                console.log(data.user);
                 
 
             } catch (error) {

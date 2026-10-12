@@ -27,7 +27,6 @@ export default async function ProfilePage({ params }) {
 
         const data = await response.json();
         const user = data.profile;
-        console.log(user);
         
 
         if (!user) {

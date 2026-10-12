@@ -19,7 +19,6 @@ backend/
 ├── main.go                  # startup: connect DB, run migrations, serve
 ├── server.go                # central router — one RegisterRoutes line per feature
 ├── internal/                # one package per feature
-│   ├── auth/
 │   ├── users/
 │   ├── groups/              # reference implementation — copy this structure
 │   ├── posts/

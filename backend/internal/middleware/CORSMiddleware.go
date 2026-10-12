@@ -14,6 +14,7 @@ func CORSMiddleware(next http.Handler) http.Handler {
 		if err != nil {
 			log.Fatalf("failed to get local IP: %v", err)
 		}
+		// Allow requests from our Next.js frontend origin
 		allowedOrigin := map[string]bool{
 			"http://localhost:3000":           true,
 			"http://" + localIP + ":3000": true,
@@ -25,7 +26,6 @@ func CORSMiddleware(next http.Handler) http.Handler {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Access-Control-Allow-Credentials", "true")
 		}
-		// Allow requests from your Next.js frontend origin
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS,PATCH")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 

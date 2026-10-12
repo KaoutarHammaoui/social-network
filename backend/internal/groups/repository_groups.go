@@ -10,7 +10,6 @@ import (
 var ErrNotFound = errors.New("not found")
 
 // Repository is the only layer allowed to touch the database.
-// Keep SQL here; nothing above this layer should import database/sql.
 type Repository struct {
 	db *sql.DB
 }

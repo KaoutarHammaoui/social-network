@@ -35,7 +35,7 @@ export default function RegistrationForm() {
         setLoading(true);
         
         try {
-            const response = await registerRequest();
+            const response = await registerRequest(formData);
 
             const result = await response.json();
 
