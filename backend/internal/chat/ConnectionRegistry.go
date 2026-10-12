@@ -4,43 +4,84 @@ import "sync"
 
 type Connetcion struct {
 	mu      sync.RWMutex
-	clients map[int]*Client
+	clients map[int]map[*Client]struct{}
 }
 
 func NewCon() *Connetcion {
-	return &Connetcion{clients: make(map[int]*Client)}
+	return &Connetcion{clients: make(map[int]map[*Client]struct{})}
 }
 
-func (h *Connetcion) Register(userId int, client *Client) {
+func (h *Connetcion) Register(userId int, client *Client) bool {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.clients[userId] = client
+	if h.clients[userId] == nil {
+		h.clients[userId] = make(map[*Client]struct{})
+	}
+	wasOnline := len(h.clients[userId]) > 0
+	h.clients[userId][client] = struct{}{}
+	return !wasOnline
 }
 
-func (h *Connetcion) Unregiste(userId int, client *Client) {
+func (h *Connetcion) Unregiste(userId int, client *Client) bool {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 
-	if h.clients[userId] == client {
-		delete(h.clients, userId)
+	if clients, ok := h.clients[userId]; ok {
+		delete(clients, client)
+		if len(clients) == 0 {
+			delete(h.clients, userId)
+			return true
+		}
+	}
+	return false
+}
+
+func (h *Connetcion) OnlineUserIDs() []int {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+
+	userIDs := make([]int, 0, len(h.clients))
+	for userID := range h.clients {
+		userIDs = append(userIDs, userID)
+	}
+	return userIDs
+}
+
+func (h *Connetcion) Broadcast(msg []byte) {
+	h.mu.RLock()
+	clients := make([]*Client, 0)
+	for _, userClients := range h.clients {
+		for client := range userClients {
+			clients = append(clients, client)
+		}
+	}
+	h.mu.RUnlock()
+
+	for _, client := range clients {
+		select {
+		case client.send <- msg:
+		default:
+		}
 	}
 }
 
 func (h *Connetcion) SendToUser(userId int, msg []byte) bool {
 	h.mu.RLock()
-	client, ok := h.clients[userId]
+	clients := make([]*Client, 0, len(h.clients[userId]))
+	for client := range h.clients[userId] {
+		clients = append(clients, client)
+	}
 	h.mu.RUnlock()
 
-	if !ok {
-		return false
+	sent := false
+	for _, client := range clients {
+		select {
+		case client.send <- msg:
+			sent = true
+		default:
+		}
 	}
-
-	select {
-	case client.send <- msg:
-		return true
-	default:
-		return false
-	}
+	return sent
 }
 
 func (h *Connetcion) ISOnline(userId int) bool {

@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
 	"social/internal/users"
@@ -41,9 +42,25 @@ func (h *WS) HandleWs(w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 		return
 	}
-	
+
 	client := &Client{userId: UserID, conn: conn, send: make(chan []byte, 256), hub: h.cn, service: h.svc}
-	h.cn.Register(UserID, client)
+	becameOnline := h.cn.Register(UserID, client)
 	go client.writeWS()
 	go client.ReadFromWs()
+	if becameOnline {
+		h.cn.Broadcast(marshalPresence(UserID, true))
+	}
+}
+
+func marshalPresence(userID int, online bool) []byte {
+	message, err := json.Marshal(map[string]any{
+		"type":      "presence",
+		"user_id":   userID,
+		"is_online": online,
+	})
+	if err != nil {
+		log.Printf("failed to encode presence update: %v", err)
+		return nil
+	}
+	return message
 }

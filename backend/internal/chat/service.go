@@ -85,3 +85,14 @@ func (s *Service) MArkASRead(ctx context.Context, msgId, requesterUSerrID int) e
 	}
 	return s.repo.MarkASREad(msgId)
 }
+
+func (s *Service) MarkConversationAsRead(ctx context.Context, userID, otherUserID int) error {
+	canView, err := s.canMessage(ctx, userID, otherUserID)
+	if err != nil {
+		return err
+	}
+	if !canView {
+		return ErrCantMsg
+	}
+	return s.repo.MarkConversationAsRead(ctx, userID, otherUserID)
+}

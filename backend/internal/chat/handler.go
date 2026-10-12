@@ -131,3 +131,19 @@ func (h *Handler) MarkASRead(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (h *Handler) MarkConversationAsRead(w http.ResponseWriter, r *http.Request) {
+	userID := r.Context().Value(utils.UserIdContextKey).(int)
+	otherUserID, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || otherUserID <= 0 {
+		http.Error(w, "invalid conversation user id", http.StatusBadRequest)
+		return
+	}
+
+	if err := h.svc.MarkConversationAsRead(r.Context(), userID, otherUserID); err != nil {
+		status, message := ErrorNormalizer(err)
+		http.Error(w, message, status)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

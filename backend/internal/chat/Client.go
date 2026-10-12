@@ -33,6 +33,11 @@ type outgoingGroupMsg struct {
 	Message *GroupMsg `json:"message"`
 }
 
+type presenceSnapshot struct {
+	Type  string `json:"type"`
+	Users []int  `json:"users"`
+}
+
 func (c *Client) writeWS() {
 	defer c.conn.Close()
 
@@ -46,8 +51,11 @@ func (c *Client) writeWS() {
 
 func (c *Client) ReadFromWs() {
 	defer func() {
-		c.hub.Unregiste(c.userId, c)
+		wentOffline := c.hub.Unregiste(c.userId, c)
 		c.conn.Close()
+		if wentOffline {
+			c.hub.Broadcast(marshalPresence(c.userId, false))
+		}
 	}()
 
 	for {
@@ -61,7 +69,21 @@ func (c *Client) ReadFromWs() {
 			continue
 		}
 		typeMsg := parsed.Type
-		if typeMsg == "private" {
+		if typeMsg == "presence_request" {
+			snapshot, err := json.Marshal(presenceSnapshot{
+				Type:  "presence_snapshot",
+				Users: c.hub.OnlineUserIDs(),
+			})
+			if err != nil {
+				log.Printf("failed to encode presence snapshot: %v", err)
+				continue
+			}
+			select {
+			case c.send <- snapshot:
+			default:
+				log.Printf("could not queue presence snapshot for user %d", c.userId)
+			}
+		} else if typeMsg == "private" {
 			savedMsg, SavedMSgErr := c.service.SendMsg(context.Background(), c.userId, parsed.ReceiverId, parsed.Content)
 			if SavedMSgErr != nil {
 				log.Println("error in sending msg", SavedMSgErr)
