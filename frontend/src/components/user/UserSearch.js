@@ -56,10 +56,8 @@ export default function UserSearch() {
 
         try {
             const response = await searchUsers(searchQuery,requestedPage,controller.signal);
-            console.log(response);
             
             const result = await response.json();
-            console.log(result);
             
             if (response.status === 404) {
                 if (!append) {

@@ -223,43 +223,36 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	// get userID from context
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
 	if !ok {
-		log.Println("Erroooooooooooooooooooooooooor: no userId", ok)
 		return nil, ErrUnauthorized
 	}
 
 	// get profile from db
 	userProfile, err := s.repo.GetUserById(ctx, profileId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 	if userProfile == nil {
-		log.Println("Erroooooooooooooooooooooooooor: No user Profile")
 		return nil, ErrUserNotFound
 	}
 
 	// Relations
 	viewerFollowProfile, err := s.repo.IsFollowing(ctx, userId, profileId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
 	profileFollowViewer, err := s.repo.IsFollowing(ctx, profileId, userId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
 	sentRequest, err := s.repo.GetFollowRequest(ctx, userId, profileId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
 	receivedRequest, err := s.repo.GetFollowRequest(ctx, profileId, userId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
@@ -289,7 +282,6 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 	}
 
 	if !canViewFullProfile {
-		log.Println("Erroooooooooooooooooooooooooor: can not ViewFullProfile")
 		return profile, nil
 	}
 
@@ -299,12 +291,10 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 
 	profile.FollowersCount, err = s.repo.GetFollowersCount(ctx, profileId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 	profile.FollowingsCount, err = s.repo.GetFollowingsCount(ctx, profileId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 
@@ -320,18 +310,15 @@ func (s *Service) GetUserProfile(ctx context.Context, profileId int) (*ProfileRe
 func (s *Service) GetFollowers(ctx context.Context, query string, page, profileId int) (*UsersPaginationResponse, error) {
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
 	if !ok {
-		log.Println("Erroooooooooooooooooooooooooor: no userId", ok)
 		return nil, ErrUnauthorized
 	}
 
 	// check if profile exists
 	userProfile, err := s.repo.GetUserById(ctx, profileId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 	if userProfile == nil {
-		log.Println("Erroooooooooooooooooooooooooor: No user Profile")
 		return nil, ErrUserNotFound
 	}
 
@@ -340,13 +327,11 @@ func (s *Service) GetFollowers(ctx context.Context, query string, page, profileI
 
 	isPublic, err := s.repo.IsPublic(ctx, profileId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor isPublic: ", err.Error())
 		return nil, ErrDatabase
 	}
 
 	UserFollowsProfile, err := s.repo.IsFollowing(ctx, userId, profileId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor UserFollowsProfile: ", err.Error())
 		return nil, ErrDatabase
 	}
 
@@ -376,13 +361,11 @@ func (s *Service) GetFollowers(ctx context.Context, query string, page, profileI
 	if queryLength > 0 {
 		followers, err = s.repo.SearchFollowers(ctx, searchQuery, offset, profileId)
 		if err != nil {
-			log.Println("Erroooooooooooooooooooooooooor SearchFollowers: ", err.Error())
 			return nil, ErrDatabase
 		}
 	} else {
 		followers, err = s.repo.GetFollowers(ctx, profileId, offset)
 		if err != nil {
-			log.Println("Erroooooooooooooooooooooooooor GetFollowers: ", err.Error())
 			return nil, ErrDatabase
 		}
 	}
@@ -407,18 +390,15 @@ func (s *Service) GetFollowers(ctx context.Context, query string, page, profileI
 func (s *Service) GetFollowings(ctx context.Context, query string, page, profileId int) (*UsersPaginationResponse, error) {
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
 	if !ok {
-		log.Println("Erroooooooooooooooooooooooooor: no userId", ok)
 		return nil, ErrUnauthorized
 	}
 
 	// get profile from db
 	userProfile, err := s.repo.GetUserById(ctx, profileId)
 	if err != nil {
-		log.Println("Erroooooooooooooooooooooooooor: ", err.Error())
 		return nil, ErrDatabase
 	}
 	if userProfile == nil {
-		log.Println("Erroooooooooooooooooooooooooor: No user Profile")
 		return nil, ErrUserNotFound
 	}
 
@@ -460,13 +440,11 @@ func (s *Service) GetFollowings(ctx context.Context, query string, page, profile
 	if queryLength > 0 {
 		following, err = s.repo.SearchFollowings(ctx, searchQuery, offset, profileId)
 		if err != nil {
-			log.Println("Erroo==========or SearchFollowings: ", err.Error())
 			return nil, ErrDatabase
 		}
 	} else {
 		following, err = s.repo.GetFollowings(ctx, profileId, offset)
 		if err != nil {
-			log.Println("Erroo==========or GetFollowings: ", err.Error())
 			return nil, ErrDatabase
 		}
 	}

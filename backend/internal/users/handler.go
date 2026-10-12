@@ -2,7 +2,6 @@ package users
 
 import (
 	"encoding/json"
-	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -104,7 +103,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 // Login handles GET /api/auth/login.
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
-	// TODO(users): call Service.List.
+	
 	if r.Method != http.MethodPost {
 		httputil.Error(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
@@ -150,7 +149,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 // Logout handles GET /api/auth/logout.
 func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
-	// TODO(users): call Service.List.
+	
 	if r.Method != http.MethodPost {
 		httputil.Error(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
@@ -178,7 +177,7 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 
 // Me handles GET /api/auth/me.
 func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
-	// TODO(users): call Service.List.
+	
 	user, err := h.svc.GetAuthenticatedUser(r.Context())
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
@@ -191,24 +190,23 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-
 // FollowUser handles POST /api/users/{id}/follow.
 func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
-	
+
 	profileID, err := strconv.Atoi(pathVal)
 	if err != nil || profileID <= 0 {
 		httputil.Error(w, http.StatusBadRequest, "invalid user id")
 		return
 	}
-	
+
 	action, err := h.svc.FollowUser(r.Context(), profileID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to follow user: "+msg)
 		return
 	}
-	
+
 	httputil.JSON(w, http.StatusOK, map[string]any{
 		"message": "follow action successful",
 		"action":  action,
@@ -218,13 +216,13 @@ func (h *Handler) FollowUser(w http.ResponseWriter, r *http.Request) {
 // UnfollowUser handles DELETE /api/users/{id}/follow
 func (h *Handler) UnfollowUser(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
-	
+
 	profileID, err := strconv.Atoi(pathVal)
 	if err != nil || profileID <= 0 {
 		httputil.Error(w, http.StatusBadRequest, "invalid user id")
 		return
 	}
-	
+
 	err = h.svc.UnfollowUser(r.Context(), profileID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
@@ -240,20 +238,20 @@ func (h *Handler) UnfollowUser(w http.ResponseWriter, r *http.Request) {
 // AcceptRequest POST /api/users/{id}/follow-request/accept
 func (h *Handler) AcceptRequest(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
-	
+
 	profileID, err := strconv.Atoi(pathVal)
 	if err != nil || profileID <= 0 {
 		httputil.Error(w, http.StatusBadRequest, "invalid user id")
 		return
 	}
-	
+
 	err = h.svc.AcceptFollowRequest(r.Context(), profileID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to accept request: "+msg)
 		return
 	}
-	
+
 	httputil.JSON(w, http.StatusOK, map[string]any{
 		"message": "request accepted successfully",
 	})
@@ -261,7 +259,7 @@ func (h *Handler) AcceptRequest(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
-	
+
 	profileID, err := strconv.Atoi(pathVal)
 	if err != nil || profileID <= 0 {
 		httputil.Error(w, http.StatusBadRequest, "invalid user id")
@@ -274,7 +272,7 @@ func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, status, "unable to decline request: "+msg)
 		return
 	}
-	
+
 	httputil.JSON(w, http.StatusOK, map[string]any{
 		"message": "request declined successfully",
 	})
@@ -282,55 +280,54 @@ func (h *Handler) DeclineRequest(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) CancelRequest(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
-	
+
 	profileID, err := strconv.Atoi(pathVal)
 	if err != nil || profileID <= 0 {
 		httputil.Error(w, http.StatusBadRequest, "invalid user id")
 		return
 	}
-	
+
 	err = h.svc.CancelFollowRequest(r.Context(), profileID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to cancel request: "+msg)
 		return
 	}
-	
+
 	httputil.JSON(w, http.StatusOK, map[string]any{
 		"message": "request cancelled successfully",
 	})
 }
 
-// Get handles GET /api/users/{id}.
+// GetProfile handles GET /api/users/{id}.
 func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
-	// TODO(users): read id := r.PathValue("id"), call Service.Get.
-	pathVal := r.PathValue("id")
 	
+	pathVal := r.PathValue("id")
+
 	profileID, err := strconv.Atoi(pathVal)
 	if err != nil || profileID <= 0 {
 		httputil.Error(w, http.StatusBadRequest, "invalid user id")
 		return
 	}
-	
+
 	profile, err := h.svc.GetUserProfile(r.Context(), profileID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to get profile: "+msg)
 		return
 	}
-	
+
 	if profile == nil {
 		httputil.Error(w, http.StatusNotFound, "user profile not found")
 	}
-	
+
 	httputil.JSON(w, http.StatusOK, map[string]any{
 		"profile": profile,
 	})
 }
 
-// Create handles POST /api/users.
+// UpdateProfile handles PATCH /api/users/me.
 func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
-	// TODO(users): decode CreateUserInput, call Service.Create.
 	var updateReq RegisterUpdateRequest
 
 	updateReq.Email = strings.TrimSpace(r.FormValue("email"))
@@ -357,7 +354,6 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		updateReq.AvatarHeader = avatarHeader
 	}
 
-
 	validationErrors, err := h.svc.UpdateUserProfile(r.Context(), &updateReq)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
@@ -374,11 +370,12 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	httputil.JSON(w, http.StatusCreated, map[string]string{"message": "user updated successfully"})
 }
 
-func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request){
-	queryParams:=r.URL.Query()
+// ListUsers handles GET /api/users/search.
+func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request) {
+	queryParams := r.URL.Query()
 
-	rawQuery:=strings.TrimSpace(queryParams.Get("q"))
-	log.Println("LIST USERS =====================>")
+	rawQuery := strings.TrimSpace(queryParams.Get("q"))
+
 	page := 1
 	var err error
 	if rawPage := queryParams.Get("page"); rawPage != "" {
@@ -389,21 +386,21 @@ func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request){
 		}
 	}
 
-
-	result,err:= h.svc.SearchUsers(r.Context(),rawQuery,page)
-	if err!=nil {
-		status,msg:=ErrorNormalizer(err)
-		httputil.Error(w,status,"unable to search users:"+msg)
+	result, err := h.svc.SearchUsers(r.Context(), rawQuery, page)
+	if err != nil {
+		status, msg := ErrorNormalizer(err)
+		httputil.Error(w, status, "unable to search users:"+msg)
 		return
 	}
 
-	httputil.JSON(w,http.StatusOK,map[string]any{
-		"users":result.Users,
-		"has_more":result.HasMore,
-		"page":page,
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"users":    result.Users,
+		"has_more": result.HasMore,
+		"page":     page,
 	})
 }
 
+// ListFollowers handles GET /api/users/{id}/followers.
 func (h *Handler) ListFollowers(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
 	profileID, err := strconv.Atoi(pathVal)
@@ -412,11 +409,11 @@ func (h *Handler) ListFollowers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//Check for query params
+	// Check for query params
 	queryParams := r.URL.Query()
 	rawQuery := strings.TrimSpace(queryParams.Get("q"))
 	page := 1
-	
+
 	if rawPage := queryParams.Get("page"); rawPage != "" {
 		page, err = strconv.Atoi(rawPage)
 		if err != nil {
@@ -425,7 +422,7 @@ func (h *Handler) ListFollowers(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	result, err := h.svc.GetFollowers(r.Context(),rawQuery, page, profileID)
+	result, err := h.svc.GetFollowers(r.Context(), rawQuery, page, profileID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to get followers: "+msg)
@@ -437,9 +434,9 @@ func (h *Handler) ListFollowers(w http.ResponseWriter, r *http.Request) {
 		"has_more":  result.HasMore,
 		"page":      page,
 	})
-
 }
 
+// ListFollowings handles GET /api/users/{id}/following.
 func (h *Handler) ListFollowings(w http.ResponseWriter, r *http.Request) {
 	pathVal := r.PathValue("id")
 	profileID, err := strconv.Atoi(pathVal)
@@ -448,11 +445,11 @@ func (h *Handler) ListFollowings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//Check for query params
+	// Check for query params
 	queryParams := r.URL.Query()
 	rawQuery := strings.TrimSpace(queryParams.Get("q"))
 	page := 1
-	
+
 	if rawPage := queryParams.Get("page"); rawPage != "" {
 		page, err = strconv.Atoi(rawPage)
 		if err != nil {
@@ -460,7 +457,7 @@ func (h *Handler) ListFollowings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	result, err := h.svc.GetFollowings(r.Context(),rawQuery, page, profileID)
+	result, err := h.svc.GetFollowings(r.Context(), rawQuery, page, profileID)
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
 		httputil.Error(w, status, "unable to get following: "+msg)
@@ -472,5 +469,4 @@ func (h *Handler) ListFollowings(w http.ResponseWriter, r *http.Request) {
 		"has_more":  result.HasMore,
 		"page":      page,
 	})
-
 }
