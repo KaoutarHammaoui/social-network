@@ -331,3 +331,4 @@ func (p *PostRepository) GetPostsAccount(ctx context.Context, userId, currentUse
 	}
 	return posts, nil
 }
+

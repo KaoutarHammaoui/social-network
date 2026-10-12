@@ -235,3 +235,4 @@ func (h *Handler) GetPostsAccount(w http.ResponseWriter, r *http.Request) {
 
 	httputil.JSON(w, http.StatusOK, posts)
 }
+

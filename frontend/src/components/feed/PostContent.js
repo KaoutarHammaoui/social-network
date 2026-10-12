@@ -19,7 +19,6 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
     const [end, setEnd] = useState(false);
     const [checkDetailsPost, setCheckDetailsPost] = useState({});
     const [error, setError] = useState("")
-
     useEffect(() => {
         if (refresh) {
             setPosts([]); setCursorCreatedAt(''); setCursorId(0); setLoading(false); setEnd(false);
@@ -235,7 +234,6 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
                     );
                 })}
                 <div ref={refSen}></div>
-                {/* <div ref={refSen} style={{ height: '20px', margin: '10px 0' }}></div> */}
             </div></>
     );
 }

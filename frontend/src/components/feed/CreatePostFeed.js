@@ -143,8 +143,7 @@ export default function CreatePostFeed({ setRefreshP }) {
                     <div className="form-actions">
                         <button className="submit-post-btn" onClick={(e) => {
                             e.preventDefault()
-                            CreatePost() 
-                        }}>
+                            CreatePost() }}>
                             Share
                         </button>
                     </div>
