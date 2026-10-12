@@ -7,7 +7,6 @@ import (
 )
 
 // Handler translates HTTP requests into service calls and writes responses.
-// No SQL, no business rules — those belong in repository.go / service.go.
 type Handler struct {
 	svc *Service
 }

@@ -42,10 +42,8 @@ export default function FollowList({profileId,type}) {
 
         try {
             const response = await searchFollowList(profileId, type, searchQuery, requestedPage, controller.signal);
-            console.log(response);
 
             const result = await response.json();
-            console.log(result);
 
             if (response.status === 404) {
                 if (!append) {

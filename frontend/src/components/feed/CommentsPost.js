@@ -19,7 +19,6 @@ export default function CommentsPost({ idPost, setPosts }) {
   const [error, setError] = useState("")
   const [image, setImage] = useState(null)
   const [content, setContent] = useState("")
-
   async function LoadingCommentsPost() {
     if (loading) {
       return;
@@ -75,9 +74,9 @@ export default function CommentsPost({ idPost, setPosts }) {
       setError(res.error)
       return
     }
-    setComments([]);setLoading(false);setEnd(false);setCursorId(0);setCursorCreatedAt("");
+    setComments([]); setLoading(false); setEnd(false); setCursorId(0); setCursorCreatedAt("");
     setError('');
-    setContent(""); 
+    setContent("");
     setImage(null)
 
   }
@@ -88,7 +87,7 @@ export default function CommentsPost({ idPost, setPosts }) {
       return
     }
 
-    if (content){
+    if (content) {
       if (content.length > 100) {
         setError("Content is too long (max 100 characters)")
         return
@@ -105,24 +104,35 @@ export default function CommentsPost({ idPost, setPosts }) {
     data.append("postId", idPost)
     InsertComment(data)
   }
- 
+
   return (
     <div className="comments-popover">
       <div className="comments-popover-header">
         <span>Commentaires</span>
+
+        <button
+          type="button"
+          className="modal-close-btn"
+          onClick={(e) => {
+            e.currentTarget.closest("details").open = false;
+          }}
+        >
+          ✕
+        </button>
+
       </div>
 
       <div className="comments-popover-body">
         {comments.map((comment, index) => {
           let time = UpdateDate(comment.createdAt);
-       
+
           const commentImg = comment.image
-            ? `http://localhost:8080${comment.image.replaceAll("\\", "/")}`
+            ? `http://${window.location.hostname}:8080${comment.image.replaceAll("\\", "/")}`
             : null;
 
           return (
             <div className="comment-item" key={index}>
-              {comment.avatar ? (<img src={`http://localhost:8080${comment.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)}
+              {comment.avatar ? (<img src={`http://${window.location.hostname}:8080${comment.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)}
               <div className="comment-bubble">
                 <div className="comment-meta">
                   <span className="comment-author">
@@ -146,7 +156,7 @@ export default function CommentsPost({ idPost, setPosts }) {
       </div>
 
       <div className="comments-popover-footer">
-        {user.avatar ? (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
+        {user.avatar ? (<img src={`http://${window.location.hostname}:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
         }
         <div className="comment-input-box">
 
@@ -156,7 +166,7 @@ export default function CommentsPost({ idPost, setPosts }) {
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </label>
-          <input type="file" className="file-input-hidden"   onChange={(e) => setImage(e.target.files[0])} id={`comment-file-${idPost}`} />
+          <input type="file" className="file-input-hidden" onChange={(e) => setImage(e.target.files[0])} id={`comment-file-${idPost}`} />
 
           <input type="text" className="comment-input" placeholder="Comment..." value={content} onChange={(e) => setContent(e.target.value)} />
 

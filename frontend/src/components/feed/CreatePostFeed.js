@@ -32,8 +32,8 @@ export default function CreatePostFeed({ setRefreshP }) {
             setError("Title must not exceed 100 characters.")
             return
         }
-        if (content.length > 500) {
-            setError("Content must not exceed 500 characters.")
+        if (content.length > 3000) {
+            setError("Content must not exceed 3000 characters.")
             return
         }
 
@@ -143,8 +143,7 @@ export default function CreatePostFeed({ setRefreshP }) {
                     <div className="form-actions">
                         <button className="submit-post-btn" onClick={(e) => {
                             e.preventDefault()
-                            CreatePost() 
-                        }}>
+                            CreatePost() }}>
                             Share
                         </button>
                     </div>

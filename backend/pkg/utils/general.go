@@ -2,6 +2,7 @@ package utils
 
 import (
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 
@@ -22,7 +23,20 @@ func GetAbsolutePath(relativePath string) (string, error) {
 		return "", fmt.Errorf("failed to get current working directory: %w", err)
 	}
 
-	absPath := filepath.Join(cwd,relativePath)
+	absPath := filepath.Join(cwd, relativePath)
 
-	return filepath.Clean(absPath),nil
+	return filepath.Clean(absPath), nil
+}
+
+func GetLocalIP() (string, error) {
+	conn, err := net.Dial("udp", "8.8.8.8:80")
+	if err != nil {
+		return "", fmt.Errorf("failed to get local IP address: %w", err)
+	}
+	defer conn.Close()
+
+
+	localAddr := conn.LocalAddr().(*net.UDPAddr)
+
+	return localAddr.IP.String(), nil
 }

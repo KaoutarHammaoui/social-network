@@ -50,7 +50,7 @@ func (r *UserRepository) CreateUser(ctx context.Context, user *User) error {
 }
 
 func (r *UserRepository) UserExists(ctx context.Context, userId int) (bool, error) {
-	// TODO:check user exist
+	
 	var exists bool
 	err := r.db.QueryRowContext(ctx, `
 		SELECT EXISTS (SELECT id FROM users WHERE id=?)
@@ -167,7 +167,6 @@ func (r *UserRepository) EmailExists(ctx context.Context, email string) (bool, e
 			FROM users 
 			WHERE email = ?)`, email).Scan(&exists)
 	if err != nil {
-		log.Println("DB ERR ===== ", err)
 		return false, err
 	}
 
@@ -188,7 +187,7 @@ func (r *UserRepository) NicknameExists(ctx context.Context, nickname string) (b
 	return exists, nil
 }
 
-// TODO: Query to update user profile (nickname, avatar, privacy, about_me)
+// Query to update user profile (all fields except ID and CreatedAt)
 func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int, user *User) error {
 	const query = `
 		UPDATE users
@@ -321,7 +320,6 @@ func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId
 	if err != nil {
 		return err
 	}
-	log.Println("Creating follow from request: followerId =", followerId, ", followingId =", followingId)
 
 	defer tx.Rollback()
 
@@ -445,7 +443,6 @@ func (r *UserRepository) GetFollowings(ctx context.Context, userId, offset int) 
 		OFFSET ?
 		`, userId, LIMIT+1, offset)
 	if err != nil {
-		log.Println("Error in GetFollowings query: ", err.Error())
 		return nil, err
 	}
 

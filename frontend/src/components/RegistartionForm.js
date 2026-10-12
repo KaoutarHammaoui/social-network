@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { validateProfileForm } from '@/lib/utils/profileValidation';
+import { registerRequest } from '@/lib/api/client/users';
 
 
 export default function RegistrationForm() {
@@ -34,10 +35,7 @@ export default function RegistrationForm() {
         setLoading(true);
         
         try {
-            const response = await fetch("http://localhost:8080/api/auth/register", {
-                method: "POST",
-                body: formData,
-            });
+            const response = await registerRequest(formData);
 
             const result = await response.json();
 

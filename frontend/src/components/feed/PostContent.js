@@ -18,7 +18,7 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
     const [loading, setLoading] = useState(false);
     const [end, setEnd] = useState(false);
     const [checkDetailsPost, setCheckDetailsPost] = useState({});
-
+    const [error, setError] = useState("")
     useEffect(() => {
         if (refresh) {
             setPosts([]); setCursorCreatedAt(''); setCursorId(0); setLoading(false); setEnd(false);
@@ -32,19 +32,24 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
 
         switch (typeContent) {
             case "feed":
-                var p = await FetchPostsFeed(limit, cursorCreatedAt, cursorId );
+                var p = await FetchPostsFeed(limit, cursorCreatedAt, cursorId);
                 break;
             case "accountUser":
                 if (userAccount === user.id) {
-                    var p = await FetchPostsByCurrentUser(user.id, limit,  cursorCreatedAt, cursorId );
+                    var p = await FetchPostsByCurrentUser(user.id, limit, cursorCreatedAt, cursorId);
                 } else {
-                    var p = await FetchPostsByAccount(userAccount, limit, cursorCreatedAt, cursorId ); }
+                    var p = await FetchPostsByAccount(userAccount, limit, cursorCreatedAt, cursorId);
+                }
                 break;
             default:
                 return;
         }
 
         if (!p || p.error || p.length === 0) {
+            if (p?.error) {
+                setError(p.error);
+            }
+
             setEnd(true);
             setLoading(false);
             return;
@@ -79,7 +84,7 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
         return () => {
             observer.disconnect();
         };
-    }, [loading, end, cursorId, cursorCreatedAt]);
+    }, [loading, end, cursorId, cursorCreatedAt, error]);
 
     return (
         <>
@@ -98,8 +103,16 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
                                 <path d="M15 18h-5" />
                                 <path d="M10 6h8v4h-8V6Z" />
                             </svg>
-                            <h3>No Posts Found</h3>
-                            <p>There are no posts to display right now.</p>
+
+                            {
+                                error ? (
+                                    <p>{error}</p>
+                                ) : (
+                                    <>
+                                        <h3>No Posts Found</h3>
+                                        <p>There are no posts to display right now.</p></>
+                                )
+                            }
                             <button className="empty-state-btn" onClick={() => window.location.reload()}>
                                 Refresh Feed
                             </button>
@@ -109,8 +122,8 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
                 }
                 {posts.map((post, index) => {
                     const time = UpdateDate(post.createdAt)
-                    const avatar = post.avatar ? `http://localhost:8080${post.avatar.replaceAll("\\", "/")}` : false
-                    const image = post.image ? `http://localhost:8080${post.image.replaceAll("\\", "/")}` : false
+                    const avatar = post.avatar ? `http://${window.location.hostname}:8080${post.avatar.replaceAll("\\", "/")}` : false
+                    const image = post.image ? `http://${window.location.hostname}:8080${post.image.replaceAll("\\", "/")}` : false
                     const MAX_LIMIT = 100;
                     const isLongContent = post.content && post.content.length > MAX_LIMIT;
                     const isExpanded = checkDetailsPost[index] || false;
@@ -174,16 +187,6 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
                                             }
 
                                             className="see-more-btn"
-                                        // style={{
-                                        //   background: 'none',
-                                        //   border: 'none',
-                                        //   color: '#7AA95C',
-                                        //   fontWeight: '700',
-                                        //   cursor: 'pointer',
-                                        //   padding: '0 4px',
-                                        //   fontSize: '13px',
-                                        //   textDecoration: 'none'
-                                        // }}
                                         >
                                             {isExpanded ? "see less" : "see more"}
 
@@ -221,7 +224,6 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
                     );
                 })}
                 <div ref={refSen}></div>
-                {/* <div ref={refSen} style={{ height: '20px', margin: '10px 0' }}></div> */}
             </div></>
     );
 }

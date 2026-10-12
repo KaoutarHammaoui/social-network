@@ -1,5 +1,5 @@
 
-import PostContent from "@/components/posts/PostContent";
+import PostContent from "@/components/feed/PostContent";
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProfileInfo from "@/components/profile/ProfileInfo";
 import ProfileLists from "@/components/profile/ProfileLists";
@@ -27,7 +27,6 @@ export default async function ProfilePage({ params }) {
 
         const data = await response.json();
         const user = data.profile;
-        console.log(user);
         
 
         if (!user) {

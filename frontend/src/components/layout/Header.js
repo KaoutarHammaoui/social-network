@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "./AuthProvider";
-import UserSearch from "./user/UserSearch";
-import NotificationItem from "./NotificationItem";
+import { useAuth } from "../AuthProvider";
+import UserSearch from "../user/UserSearch";
+import NotificationItem from "../NotificationItem";
 import {
   getNotifications,
   getUnreadNotificationCount,
@@ -168,7 +168,7 @@ export default function Header() {
     return null;
   }
   let avatar = user.avatar ?
-    (<img src={`http://localhost:8080${user.avatar.replaceAll("\\", "/")}`} alt={`Avatar de ${user.first_name}`} className="user-avatar-img" />)
+    (<img src={`http://${window.location.hostname}:8080${user.avatar.replaceAll("\\", "/")}`} alt={`Avatar de ${user.first_name}`} className="user-avatar-img" />)
     : (<svg className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
   let userName = user.nickname ? user.nickname : `${user.first_name} ${user.last_name}`
 
