@@ -218,9 +218,6 @@ export default function GroupChat({ groupId }) {
             </div>
           );
         })}
-        {!hasMore && messages.length > 0 && (
-          <p className={styles.status}>Beginning of conversation</p>
-        )}
       </div>
 
       {error && <p className={styles.error} role="alert">{error}</p>}

@@ -645,7 +645,6 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	return nil, nil
 }
 
-
 func (s *Service) FollowUser(ctx context.Context, followingId int) (string, error) {
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
 	if !ok {
@@ -691,6 +690,12 @@ func (s *Service) FollowUser(ctx context.Context, followingId int) (string, erro
 		action = "following"
 		if err = s.repo.CreateFollow(ctx, userId, followingId); err != nil {
 			return "", ErrDatabase
+		}
+		if s.notifications == nil {
+			return "", errors.New("follow notifications are not configured")
+		}
+		if err := s.notifications.CreateNotification(ctx, followingId, "new_follower", int64(userId)); err != nil {
+			return "", fmt.Errorf("create new-follower notification: %w", err)
 		}
 
 	} else {

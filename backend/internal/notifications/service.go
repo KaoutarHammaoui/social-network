@@ -105,7 +105,7 @@ func (s *Service) GetUnreadCount(ctx context.Context, userID int) (int, error) {
 
 func isValidNotificationType(nType NotifType) bool {
 	switch nType {
-	case FollowRequest, GroupInvitation, GroupJoinRequest, Event:
+	case FollowRequest, NewFollower, GroupInvitation, GroupJoinRequest, Event:
 		return true
 	default:
 		return false

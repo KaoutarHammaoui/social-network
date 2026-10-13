@@ -6,6 +6,11 @@ const notificationContent = {
     description: "Someone requested to follow you.",
     icon: "↗",
   },
+  new_follower: {
+    title: "New follower",
+    description: "Someone started following you.",
+    icon: "↗",
+  },
   group_invitation: {
     title: "Group invitation",
     description: "You have been invited to join a group.",
@@ -51,8 +56,11 @@ export default function NotificationItem({
   const groupName = notification.group_name?.trim();
   let description = content.description;
 
-  if (notification.type === "follow_request" && actorName) {
+  if ((notification.type === "follow_request" || notification.type === "new_follower") && actorName) {
     description = `${actorName} requested to follow you.`;
+    if (notification.type === "new_follower") {
+      description = `${actorName} started following you.`;
+    }
   } else if (notification.type === "group_invitation") {
     description = `${actorName || "Someone"} invited you to join ${groupName || "a group"}.`;
   } else if (notification.type === "group_join_request") {

@@ -6,6 +6,7 @@ type NotifType string
 
 const (
 	FollowRequest    NotifType = "follow_request"
+	NewFollower      NotifType = "new_follower"
 	GroupInvitation  NotifType = "group_invitation"
 	GroupJoinRequest NotifType = "group_join_request"
 	Event            NotifType = "event"
