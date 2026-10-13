@@ -16,7 +16,9 @@ export default function UserCard({ user,onClick }) {
 
             <div className="user-card-body">
                 <p className="user-card-name">{user.first_name} {user.last_name}</p>
-                <span className="user-card-handle">@{ user.nickname}</span>
+                {user.nickname && (
+                    <span className="user-card-handle">@{ user.nickname}</span>
+                )}
             </div>
         </Link>
     )
