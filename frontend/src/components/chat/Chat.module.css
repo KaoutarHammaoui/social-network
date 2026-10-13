@@ -148,6 +148,27 @@
   min-height: 0;
 }
 
+.threadHeader {
+  align-items: baseline;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0 0.5rem 0.75rem;
+}
+
+.threadHeader h2 {
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.threadHeader span {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
 .chatMessages {
   display: flex;
   flex: 1;

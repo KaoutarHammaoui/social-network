@@ -1,5 +1,9 @@
 import { apiFetch } from "./api";
 
+export async function getProfile(userId) {
+    return apiFetch(`/api/users/${userId}`);
+}
+
 export async function registerRequest(loginData) {
     return apiFetch("/api/auth/register", {
                 method: "POST",

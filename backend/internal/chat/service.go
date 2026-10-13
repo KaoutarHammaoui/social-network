@@ -7,7 +7,6 @@ import (
 
 type UserCHekcer interface {
 	IsFollowing(ctx context.Context, followeID, followingID int) (bool, error)
-	IsPublicProfile(ctx context.Context, userID int) (bool, error)
 }
 
 type Service struct {
@@ -25,7 +24,7 @@ func NewService(repo *Repositiry, userCheck UserCHekcer, groupCheck GroupMembers
 	return &Service{repo: repo, userCheck: userCheck, groupCheck: groupCheck}
 }
 
-func (s *Service) canMessage(ctx context.Context, fstUser, ndUser int) (bool, error) {
+func (s *Service) canSendPrivateMessage(ctx context.Context, fstUser, ndUser int) (bool, error) {
 	respFstUser, err := s.userCheck.IsFollowing(ctx, fstUser, ndUser)
 	if err != nil {
 		return false, err
@@ -40,11 +39,19 @@ func (s *Service) canMessage(ctx context.Context, fstUser, ndUser int) (bool, er
 	if respNdUser {
 		return true, nil
 	}
-	return s.userCheck.IsPublicProfile(ctx, ndUser)
+	return false, nil
+}
+
+func (s *Service) canViewConversation(ctx context.Context, fstUser, ndUser int) (bool, error) {
+	canSend, err := s.canSendPrivateMessage(ctx, fstUser, ndUser)
+	if err != nil || canSend {
+		return canSend, err
+	}
+	return s.repo.HasConversation(ctx, fstUser, ndUser)
 }
 
 func (s *Service) SendMsg(ctx context.Context, sendeId, receiverID int, content string) (*Message, error) {
-	canSend, err := s.canMessage(ctx, sendeId, receiverID)
+	canSend, err := s.canSendPrivateMessage(ctx, sendeId, receiverID)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +63,7 @@ func (s *Service) SendMsg(ctx context.Context, sendeId, receiverID int, content 
 }
 
 func (s *Service) GetConversation(ctx context.Context, senderID, ReceiverID, limit, offset int) ([]Message, error) {
-	canView, err := s.canMessage(ctx, senderID, ReceiverID)
+	canView, err := s.canViewConversation(ctx, senderID, ReceiverID)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +94,7 @@ func (s *Service) MArkASRead(ctx context.Context, msgId, requesterUSerrID int) e
 }
 
 func (s *Service) MarkConversationAsRead(ctx context.Context, userID, otherUserID int) error {
-	canView, err := s.canMessage(ctx, userID, otherUserID)
+	canView, err := s.canViewConversation(ctx, userID, otherUserID)
 	if err != nil {
 		return err
 	}

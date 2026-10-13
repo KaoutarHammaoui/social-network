@@ -175,6 +175,9 @@ export default function Header() {
     try {
       const response = await respondToNotification(notification, action);
       await readResponse(response);
+      if (action === "accept" && notification.type === "follow_request") {
+        window.dispatchEvent(new Event("conversations:refresh"));
+      }
       setNotificationState((current) => ({
         userId: user.id,
         items: (current.userId === user.id ? current.items : []).map((item) =>

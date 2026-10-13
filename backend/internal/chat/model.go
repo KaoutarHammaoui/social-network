@@ -12,12 +12,12 @@ type Message struct {
 }
 
 type ConversationSummary struct {
-	OtherUserID    int       `json:"other_user_id"`
-	FirstName      string    `json:"first_name"`
-	LastName       string    `json:"last_name"`
-	Nickname       string    `json:"nickname"`
-	Avatar         string    `json:"avatar"`
-	LastMessage    string    `json:"last_message"`
-	LastMessageAt  time.Time `json:"last_message_at"`
-	UnreadCount    int       `json:"unread_count"`
+	OtherUserID   int    `json:"other_user_id"`
+	FirstName     string `json:"first_name"`
+	LastName      string `json:"last_name"`
+	Nickname      string `json:"nickname"`
+	Avatar        string `json:"avatar"`
+	LastMessage   string `json:"last_message"`
+	LastMessageAt string `json:"last_message_at"`
+	UnreadCount   int    `json:"unread_count"`
 }

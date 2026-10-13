@@ -3,6 +3,7 @@ package chat
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log"
 
 	"github.com/gorilla/websocket"
@@ -33,6 +34,11 @@ type outgoingGroupMsg struct {
 	Message *GroupMsg `json:"message"`
 }
 
+type outgoingPrivateError struct {
+	Type    string `json:"type"`
+	Message string `json:"message"`
+}
+
 type presenceSnapshot struct {
 	Type  string `json:"type"`
 	Users []int  `json:"users"`
@@ -46,6 +52,27 @@ func (c *Client) writeWS() {
 		if err != nil {
 			return
 		}
+	}
+}
+
+func (c *Client) sendPrivateError(err error) {
+	message := "Your message could not be sent. Please try again."
+	if errors.Is(err, ErrCantMsg) {
+		message = "One f u must follow the other to start/continue a conversation :)"
+	}
+
+	payload, marshalErr := json.Marshal(outgoingPrivateError{
+		Type:    "private_error",
+		Message: message,
+	})
+	if marshalErr != nil {
+		log.Printf("failed to encode private message error: %v", marshalErr)
+		return
+	}
+	select {
+	case c.send <- payload:
+	default:
+		log.Printf("could not queue private message error for user %d", c.userId)
 	}
 }
 
@@ -87,6 +114,7 @@ func (c *Client) ReadFromWs() {
 			savedMsg, SavedMSgErr := c.service.SendMsg(context.Background(), c.userId, parsed.ReceiverId, parsed.Content)
 			if SavedMSgErr != nil {
 				log.Println("error in sending msg", SavedMSgErr)
+				c.sendPrivateError(SavedMSgErr)
 				continue
 			}
 			envelope := outgoingPrivateMsg{Type: "private", Message: savedMsg}

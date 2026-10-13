@@ -67,6 +67,19 @@ func (r *Repositiry) GetConversation(fstUser, ndUser, limit, offset int) ([]Mess
 	return conversation, rows.Err()
 }
 
+func (r *Repositiry) HasConversation(ctx context.Context, fstUser, ndUser int) (bool, error) {
+	query := `
+		SELECT EXISTS (
+			SELECT 1
+			FROM messages
+			WHERE (sender_id = ? AND receiver_id = ?)
+				OR (sender_id = ? AND receiver_id = ?)
+		)`
+	var exists bool
+	err := r.db.QueryRowContext(ctx, query, fstUser, ndUser, ndUser, fstUser).Scan(&exists)
+	return exists, err
+}
+
 func (r *Repositiry) GetRecentConversations(ctx context.Context, userID, limit, offset int) ([]ConversationSummary, error) {
 	query := `
 		WITH conversation_users AS (
@@ -77,6 +90,14 @@ func (r *Repositiry) GetRecentConversations(ctx context.Context, userID, limit, 
 			SELECT sender_id AS user_id
 			FROM messages
 			WHERE receiver_id = ?
+			UNION
+			SELECT following_id AS user_id
+			FROM follows
+			WHERE follower_id = ?
+			UNION
+			SELECT follower_id AS user_id
+			FROM follows
+			WHERE following_id = ?
 		)
 		SELECT
 			u.id,
@@ -84,8 +105,8 @@ func (r *Repositiry) GetRecentConversations(ctx context.Context, userID, limit, 
 			u.last_name,
 			COALESCE(u.nickname, ''),
 			COALESCE(u.avatar_path, ''),
-			latest.content,
-			latest.created_at,
+			COALESCE(latest.content, ''),
+			COALESCE(latest.created_at, u.created_at),
 			(
 				SELECT COUNT(*)
 				FROM messages unread
@@ -95,7 +116,7 @@ func (r *Repositiry) GetRecentConversations(ctx context.Context, userID, limit, 
 			)
 		FROM conversation_users peers
 		JOIN users u ON u.id = peers.user_id
-		JOIN messages latest ON latest.id = (
+		LEFT JOIN messages latest ON latest.id = (
 			SELECT m.id
 			FROM messages m
 			WHERE (m.sender_id = ? AND m.receiver_id = u.id)
@@ -103,10 +124,10 @@ func (r *Repositiry) GetRecentConversations(ctx context.Context, userID, limit, 
 			ORDER BY m.created_at DESC, m.id DESC
 			LIMIT 1
 		)
-		ORDER BY latest.created_at DESC, latest.id DESC
+		ORDER BY COALESCE(latest.created_at, u.created_at) DESC, latest.id DESC
 		LIMIT ? OFFSET ?`
 
-	rows, err := r.db.QueryContext(ctx, query, userID, userID, userID, userID, userID, limit, offset)
+	rows, err := r.db.QueryContext(ctx, query, userID, userID, userID, userID, userID, userID, userID, limit, offset)
 	if err != nil {
 		return nil, err
 	}

@@ -105,6 +105,7 @@ export default function ConversationList({ selectedUserId }) {
     }
 
     window.addEventListener("messages:read", loadConversations);
+    window.addEventListener("conversations:refresh", loadConversations);
     chatSocket.on("private", handlePrivateMessage);
     chatSocket.on("connected", handleSocketConnected);
     chatSocket.on("presence_snapshot", handlePresenceSnapshot);
@@ -116,6 +117,7 @@ export default function ConversationList({ selectedUserId }) {
     return () => {
       loadSequence.current += 1;
       window.removeEventListener("messages:read", loadConversations);
+      window.removeEventListener("conversations:refresh", loadConversations);
       chatSocket.off("private", handlePrivateMessage);
       chatSocket.off("connected", handleSocketConnected);
       chatSocket.off("presence_snapshot", handlePresenceSnapshot);
@@ -170,7 +172,7 @@ export default function ConversationList({ selectedUserId }) {
                   <span className={styles.conversationDetails}>
                     <span className={styles.conversationName}>{name}</span>
                     <span className={styles.lastMessage}>
-                      {conversation.last_message}
+                      {conversation.last_message || "Start a conversation"}
                     </span>
                   </span>
                   <span className={styles.conversationMeta}>

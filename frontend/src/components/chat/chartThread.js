@@ -4,6 +4,7 @@ import {
   getConversation,
   markConversationAsRead,
 } from "@/lib/api/client/chat";
+import { getProfile } from "@/lib/api/client/users";
 import { chatSocket } from "@/lib/api/client/websocket";
 import { useAuth } from "@/components/AuthProvider";
 import styles from "./Chat.module.css";
@@ -12,17 +13,45 @@ const PAGE_SIZE = 20;
 
 export default function ChatThread({ otherUserId }) {
   const { user } = useAuth();
+  const [profileState, setProfileState] = useState({ userId: null, profile: null });
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(false);
   const [input, setInput] = useState("");
   const [chatError, setChatError] = useState("");
   const messagesRef = useRef(null);
+  const pendingMessageRef = useRef("");
   const loadedHistoryCountRef = useRef(0);
   const hasMoreRef = useRef(false);
   const loadingOlderRef = useRef(false);
   const pendingScrollRef = useRef(null);
   const stickToBottomRef = useRef(true);
+  const otherUser =
+    profileState.userId === otherUserId ? profileState.profile : null;
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadOtherUser() {
+      try {
+        const response = await getProfile(otherUserId);
+        if (!response.ok) {
+          throw new Error("Could not load user profile.");
+        }
+        const data = await response.json();
+        if (active) {
+          setProfileState({ userId: otherUserId, profile: data.profile ?? data });
+        }
+      } catch (err) {
+        if (active) console.error(err);
+      }
+    }
+
+    loadOtherUser();
+    return () => {
+      active = false;
+    };
+  }, [otherUserId]);
 
   const markThreadAsRead = useCallback(async () => {
     try {
@@ -139,6 +168,19 @@ export default function ChatThread({ otherUserId }) {
   }
 
   useEffect(() => {
+    function handlePrivateError(event) {
+      setChatError(
+        event.message || "Your message could not be sent. Please try again.",
+      );
+      setInput((current) => current || pendingMessageRef.current);
+      pendingMessageRef.current = "";
+    }
+
+    chatSocket.on("private_error", handlePrivateError);
+    return () => chatSocket.off("private_error", handlePrivateError);
+  }, []);
+
+  useEffect(() => {
     function handleIncoming(event) {
       const msg = event.message ?? event;
       const belongsToThisThread =
@@ -148,6 +190,13 @@ export default function ChatThread({ otherUserId }) {
           Number(msg.receiver_id) === Number(otherUserId));
 
       if (!belongsToThisThread) return;
+
+      if (
+        Number(msg.sender_id) === Number(user?.id) &&
+        msg.content === pendingMessageRef.current
+      ) {
+        pendingMessageRef.current = "";
+      }
 
       if (Number(msg.sender_id) === Number(otherUserId)) {
         markThreadAsRead();
@@ -208,6 +257,7 @@ export default function ChatThread({ otherUserId }) {
       setChatError("Chat is not connected. Your message was not sent.");
       return;
     }
+    pendingMessageRef.current = content;
     setChatError("");
     setInput("");
   }
@@ -216,8 +266,16 @@ export default function ChatThread({ otherUserId }) {
     return <div className={styles.status}>Loading conversation…</div>;
   }
 
+  const otherUserName = [otherUser?.first_name, otherUser?.last_name]
+    .filter(Boolean)
+    .join(" ") || otherUser?.nickname || `User ${otherUserId}`;
+
   return (
     <div className={styles.chatThread}>
+      <header className={styles.threadHeader}>
+        <h2>{otherUserName}</h2>
+        {otherUser?.nickname && <span>@{otherUser.nickname}</span>}
+      </header>
       <div
         ref={messagesRef}
         className={styles.chatMessages}
