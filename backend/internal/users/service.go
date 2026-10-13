@@ -823,6 +823,16 @@ func (s *Service) CancelFollowRequest(ctx context.Context, receiverId int) error
 }
 
 func (s *Service) CreateSession(ctx context.Context, userId int) (*Session, error) {
+	userHasSession, err := s.repo.UserHasSession(ctx, userId)
+	if err != nil {
+		return nil, ErrDatabase
+	}
+	if userHasSession {
+		err := s.repo.DeleteSession(ctx, userId)
+		if err != nil {
+			return nil, ErrDatabase
+		}
+	}
 	sessionId, err := utils.GenerateRandomId()
 	if err != nil {
 		return nil, err

@@ -235,6 +235,27 @@ func (r *UserRepository) CreateSession(ctx context.Context, session *Session) er
 	return err
 }
 
+func (r *UserRepository) UserHasSession(ctx context.Context, userId int) (bool, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT EXISTS(
+			SELECT id, user_id, expires_at 
+			FROM sessions 
+			WHERE user_id = ?)`, userId)
+
+	var exists bool
+
+	err := row.Scan(&exists)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return false, nil
+		}
+		return false, err
+	}
+
+	return exists, nil
+}
+
+
 func (r *UserRepository) GetSessionById(ctx context.Context, sessionId string) (*Session, error) {
 	row := r.db.QueryRowContext(ctx, `
 		SELECT id, user_id, expires_at 
