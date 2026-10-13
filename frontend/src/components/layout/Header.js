@@ -262,13 +262,15 @@ export default function Header() {
         <div className="header-divider"></div>
 
         <div className="user-profile">
+          <Link href={`/profile/${user.id}`}>
           <div className="user-avatar-wrapper">
             {avatar}
             <span className="online-indicator" title="En ligne"></span>
           </div>
           <div className="user-info">
             <span className="user-name">{userName}</span>
-          </div>
+            </div>
+            </Link>
         </div>
 
         <button className="logout-btn" onClick={() => { logout() }}>

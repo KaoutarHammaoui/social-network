@@ -4,9 +4,17 @@ const nextConfig = {
   reactCompiler: true,
   allowedDevOrigins: [
     'localhost',
-    '10.1.*.*',
+    '10.*.*.*',
     '127.0.0.1'
   ],
+  async rewrites() {
+        return [
+            {
+                source: "/media/:path*",
+                destination: "http://localhost:8080/:path*",
+            },
+        ];
+    },
 };
 
 export default nextConfig;

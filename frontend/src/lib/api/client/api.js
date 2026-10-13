@@ -1,8 +1,12 @@
 import { handleUnauthorized } from '../../utils/auth-events';
+    
+function getApiUrl() {
+    if (typeof window !== "undefined") {
+        return `http://${window.location.hostname}:8080`;
+    }
 
-const API_URL = typeof window !== "undefined"
-    ? `http://${window.location.hostname}:8080`
-    :`http://localhost:8080`;
+    return "http://localhost:8080";
+}
 
 export function getFullImageUrl(imagePath) {
     if (!imagePath) {
@@ -13,11 +17,13 @@ export function getFullImageUrl(imagePath) {
         return imagePath;
     }
 
-    return new URL(imagePath, `${API_URL}/`).toString();
+    const path = imagePath.replace(/^\/+/, "");
+
+    return `/media/${path}`;
 }
 
 export async function apiFetch(path, options = {}) {
-    const response = await fetch(`${API_URL}${path}`, {
+    const response = await fetch(`${getApiUrl()}${path}`, {
         ...options,
         credentials: "include",
     });

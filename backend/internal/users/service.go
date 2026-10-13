@@ -160,6 +160,7 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 }
 
 func (s *Service) Login(ctx context.Context, identifier, password string) (*Session, error) {
+	identifier = strings.ToLower(identifier)
 	user, err := s.repo.GetUserByIdentifier(ctx, identifier)
 	if err != nil {
 		return nil, ErrDatabase
