@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "../AuthProvider";
 import UserSearch from "../user/UserSearch";
 import NotificationItem from "../NotificationItem";
+import { chatSocket } from "@/lib/api/client/websocket";
 import {
   getNotifications,
   getUnreadNotificationCount,
@@ -35,6 +36,30 @@ export default function Header() {
   const notifications =
     notificationState.userId === user?.id ? notificationState.items : [];
   const unreadCount = unreadState.userId === user?.id ? unreadState.count : 0;
+
+  useEffect(() => {
+    if (!user) return undefined;
+
+    const handleNotification = (event) => {
+      const notification = event.notification;
+      if (!notification || notification.user_id !== user.id) return;
+
+      setUnreadState((current) => ({
+        userId: user.id,
+        count: (current.userId === user.id ? current.count : 0) + 1,
+      }));
+      if (notificationOpen) {
+        setNotificationState((current) => {
+          const items = current.userId === user.id ? current.items : [];
+          if (items.some((item) => item.id === notification.id)) return current;
+          return { userId: user.id, items: [notification, ...items].slice(0, 5) };
+        });
+      }
+    };
+
+    chatSocket.on("notification", handleNotification);
+    return () => chatSocket.off("notification", handleNotification);
+  }, [user, notificationOpen]);
 
   const refreshUnreadCount = useCallback(async () => {
     if (!user) return;

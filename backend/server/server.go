@@ -37,7 +37,9 @@ func NewServer(db *sql.DB) http.Handler {
 	groupSvc.SetNotificationCreator(notificationSvc)
 	// auth.RegisterRoutes(mux, db)
 	users.RegisterRoutes(mux, db, notificationSvc)
-	chat.RegisterRoutes(mux, db, authSvc, groupSvc, chat.NewCon())
+	chatHub := chat.NewCon()
+	notificationSvc.SetRealtimePublisher(chatHub)
+	chat.RegisterRoutes(mux, db, authSvc, groupSvc, chatHub)
 	notifications.RegisterRoutes(mux, db, authSvc, notificationSvc)
 
 	posts.RegisterRoutes(mux, db, auth)

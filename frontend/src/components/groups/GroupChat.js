@@ -20,8 +20,15 @@ export default function GroupChat({ groupId }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
   const messagesRef = useRef(null);
+  const loadedHistoryCountRef = useRef(0);
+  const hasMoreRef = useRef(false);
+  const loadingOlderRef = useRef(false);
+  const pendingScrollRef = useRef(null);
+  const stickToBottomRef = useRef(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -29,13 +36,21 @@ export default function GroupChat({ groupId }) {
     async function loadMessages() {
       setLoading(true);
       setError("");
+      setMessages([]);
+      setHasMore(false);
+      hasMoreRef.current = false;
+      loadedHistoryCountRef.current = 0;
+      stickToBottomRef.current = true;
       try {
         const response = await getGroupMessages(groupId, PAGE_SIZE, 0);
         if (!response.ok) {
           throw new Error("Could not load group messages.");
         }
-        const history = await response.json();
+        const history = (await response.json()) || [];
         if (!cancelled) {
+          loadedHistoryCountRef.current = history.length;
+          hasMoreRef.current = history.length === PAGE_SIZE;
+          setHasMore(hasMoreRef.current);
           setMessages((current) => {
             const byId = new Map(
               (history || []).map((message) => [message.id, message]),
@@ -59,6 +74,56 @@ export default function GroupChat({ groupId }) {
     };
   }, [groupId]);
 
+  async function loadOlderMessages() {
+    if (
+      loadingOlderRef.current ||
+      !hasMoreRef.current ||
+      !messagesRef.current
+    ) {
+      return;
+    }
+
+    loadingOlderRef.current = true;
+  setLoadingOlder(true);
+    const container = messagesRef.current;
+    const previousHeight = container.scrollHeight;
+    const previousTop = container.scrollTop;
+
+    try {
+      const response = await getGroupMessages(
+        groupId,
+        PAGE_SIZE,
+        loadedHistoryCountRef.current,
+      );
+      if (!response.ok) {
+        throw new Error("Could not load older group messages.");
+      }
+
+      const olderMessages = (await response.json()) || [];
+      if (olderMessages.length === 0) {
+        hasMoreRef.current = false;
+        setHasMore(false);
+        return;
+      }
+
+      loadedHistoryCountRef.current += olderMessages.length;
+      hasMoreRef.current = olderMessages.length === PAGE_SIZE;
+      setHasMore(hasMoreRef.current);
+      pendingScrollRef.current = { previousHeight, previousTop };
+      setMessages((current) => {
+        const byId = new Map(olderMessages.map((message) => [message.id, message]));
+        current.forEach((message) => byId.set(message.id, message));
+        return [...byId.values()].sort(compareMessages);
+      });
+      setError("");
+    } catch (err) {
+      setError(err.message || "Could not load older group messages.");
+    } finally {
+      loadingOlderRef.current = false;
+      setLoadingOlder(false);
+    }
+  }
+
   useEffect(() => {
     function handleIncoming(event) {
       const message = event.message ?? event;
@@ -77,8 +142,26 @@ export default function GroupChat({ groupId }) {
 
   useLayoutEffect(() => {
     const container = messagesRef.current;
-    if (container) container.scrollTop = container.scrollHeight;
+    if (!container) return;
+
+    if (pendingScrollRef.current) {
+      const { previousHeight, previousTop } = pendingScrollRef.current;
+      container.scrollTop = previousTop + container.scrollHeight - previousHeight;
+      pendingScrollRef.current = null;
+    } else if (stickToBottomRef.current) {
+      container.scrollTop = container.scrollHeight;
+    }
   }, [messages, loading]);
+
+  function handleMessagesScroll() {
+    const container = messagesRef.current;
+    if (!container) return;
+
+    stickToBottomRef.current =
+      container.scrollHeight - container.scrollTop - container.clientHeight < 80;
+
+    if (container.scrollTop < 50) loadOlderMessages();
+  }
 
   function handleSend(event) {
     event.preventDefault();
@@ -108,8 +191,12 @@ export default function GroupChat({ groupId }) {
       <div
         ref={messagesRef}
         className={styles.chatMessages}
+        onScroll={handleMessagesScroll}
         aria-label="Group messages"
       >
+        {loadingOlder && (
+          <p className={styles.status} role="status">Loading older messages…</p>
+        )}
         {messages.length === 0 && (
           <p className={styles.status}>No messages yet. Start the conversation!</p>
         )}
@@ -124,13 +211,16 @@ export default function GroupChat({ groupId }) {
             >
               {!isOwnMessage && (
                 <span className={styles.groupSender}>
-                  User {message.sender_id}
+                  {[message.first_name, message.last_name].filter(Boolean).join(" ") || "Unknown user"}
                 </span>
               )}
               <p>{message.content}</p>
             </div>
           );
         })}
+        {!hasMore && messages.length > 0 && (
+          <p className={styles.status}>Beginning of conversation</p>
+        )}
       </div>
 
       {error && <p className={styles.error} role="alert">{error}</p>}
