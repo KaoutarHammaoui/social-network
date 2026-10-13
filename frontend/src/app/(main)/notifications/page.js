@@ -7,6 +7,7 @@ import {
   getUnreadNotificationCount,
   markAllNotificationsAsRead,
   markNotificationAsRead,
+  respondToNotification,
 } from "@/lib/api/client/notifications";
 
 const PAGE_SIZE = 20;
@@ -110,6 +111,35 @@ export default function NotificationsPage() {
     }
   }
 
+  async function handleRequestAction(notification, action) {
+    setBusyNotificationId(notification.id);
+    setError("");
+    try {
+      const response = await respondToNotification(notification, action);
+      await readResponse(response);
+      setNotifications((current) =>
+        current.map((item) =>
+          item.id === notification.id
+            ? { ...item, action_status: "handled" }
+            : item,
+        ),
+      );
+
+      const readResponseResult = await markNotificationAsRead(notification.id);
+      await readResponse(readResponseResult);
+      setNotifications((current) =>
+        current.map((item) =>
+          item.id === notification.id ? { ...item, is_read: true } : item,
+        ),
+      );
+      await refreshUnreadCount();
+    } catch (actionError) {
+      setError(actionError.message || "Unable to respond to this request.");
+    } finally {
+      setBusyNotificationId(null);
+    }
+  }
+
   async function handleMarkAllRead() {
     setMarkingAll(true);
     setError("");
@@ -169,6 +199,7 @@ export default function NotificationsPage() {
               notification={notification}
               busy={busyNotificationId === notification.id}
               onMarkRead={handleMarkRead}
+              onAction={handleRequestAction}
             />
           ))
         )}

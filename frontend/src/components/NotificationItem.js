@@ -38,6 +38,7 @@ function formatNotificationDate(value) {
 export default function NotificationItem({
   notification,
   onMarkRead,
+  onAction,
   compact = false,
   busy = false,
 }) {
@@ -46,6 +47,17 @@ export default function NotificationItem({
     description: "You have a new notification.",
     icon: "•",
   };
+  const actorName = notification.actor_name?.trim();
+  const groupName = notification.group_name?.trim();
+  let description = content.description;
+
+  if (notification.type === "follow_request" && actorName) {
+    description = `${actorName} requested to follow you.`;
+  } else if (notification.type === "group_invitation") {
+    description = `${actorName || "Someone"} invited you to join ${groupName || "a group"}.`;
+  } else if (notification.type === "group_join_request") {
+    description = `${actorName || "Someone"} wants to join ${groupName || "your group"}.`;
+  }
 
   return (
     <article
@@ -61,20 +73,45 @@ export default function NotificationItem({
             <span className="notification-unread-label">New</span>
           )}
         </div>
-        <p>{content.description}</p>
+        <p>{description}</p>
         <time dateTime={notification.created_at}>
           {formatNotificationDate(notification.created_at)}
         </time>
-        {onMarkRead && !notification.is_read && (
-          <button
-            className="notification-mark-read"
-            type="button"
-            disabled={busy}
-            onClick={() => onMarkRead(notification.id)}
-          >
-            {busy ? "Marking…" : "Mark as read"}
-          </button>
-        )}
+        {(onAction && notification.action_status === "pending") ||
+        (onMarkRead && !notification.is_read) ? (
+          <div className="notification-actions">
+            {onAction && notification.action_status === "pending" && (
+              <>
+                <button
+                  className="notification-action"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onAction(notification, "accept")}
+                >
+                  Accept
+                </button>
+                <button
+                  className="notification-action notification-action-decline"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onAction(notification, "decline")}
+                >
+                  Decline
+                </button>
+              </>
+            )}
+            {onMarkRead && !notification.is_read && (
+              <button
+                className="notification-mark-read"
+                type="button"
+                disabled={busy}
+                onClick={() => onMarkRead(notification.id)}
+              >
+                {busy ? "Working…" : "Mark as read"}
+              </button>
+            )}
+          </div>
+        ) : null}
       </div>
     </article>
   );

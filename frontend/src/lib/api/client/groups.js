@@ -19,6 +19,30 @@ export async function requestToJoin(groupId) {
     });
 }
 
+export async function acceptGroupInvitation(invitationId) {
+    return apiFetch(`/api/groups/invitations/${invitationId}/accept`, {
+        method: "POST",
+    });
+}
+
+export async function declineGroupInvitation(invitationId) {
+    return apiFetch(`/api/groups/invitations/${invitationId}/refuse`, {
+        method: "POST",
+    });
+}
+
+export async function acceptGroupJoinRequest(groupId, requestId) {
+    return apiFetch(`/api/groups/${groupId}/requests/${requestId}/accept`, {
+        method: "POST",
+    });
+}
+
+export async function declineGroupJoinRequest(groupId, requestId) {
+    return apiFetch(`/api/groups/${groupId}/requests/${requestId}/refuse`, {
+        method: "POST",
+    });
+}
+
 export async function getGroupMembers(groupId, search = "", page = 1) {
     const params = new URLSearchParams({
         page: String(page),

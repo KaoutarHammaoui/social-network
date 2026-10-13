@@ -748,7 +748,8 @@ a {
 }
 
 .notification-text-action,
-.notification-mark-read {
+.notification-mark-read,
+.notification-action {
   padding: 0;
   border: 0;
   background: none;
@@ -760,7 +761,8 @@ a {
 }
 
 .notification-text-action:disabled,
-.notification-mark-read:disabled {
+.notification-mark-read:disabled,
+.notification-action:disabled {
   cursor: wait;
   opacity: 0.6;
 }
@@ -845,6 +847,22 @@ a {
 
 .notification-mark-read {
   margin-top: 9px;
+}
+
+.notification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 9px;
+}
+
+.notification-actions .notification-mark-read {
+  margin-top: 0;
+}
+
+.notification-action-decline {
+  color: var(--color-danger);
 }
 
 .notification-item.is-compact {
