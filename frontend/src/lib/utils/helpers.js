@@ -1,6 +1,6 @@
 import { getFullImageUrl } from "../api/client/api";
 
-const DEFAULT_AVATAR = "/default-profile.svg";
+const DEFAULT_AVATAR = "/default-avatar.svg";
 
 export function capitalize(str) {
   if (!str) return str; 

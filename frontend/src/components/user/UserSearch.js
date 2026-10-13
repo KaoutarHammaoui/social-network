@@ -128,7 +128,6 @@ export default function UserSearch() {
                     placeholder='Search users...'
                     className="search-input"
                 />
-                <kbd className="search-shortcut">⌘K</kbd>
             </div>
 
             {showDropdown && (
