@@ -13,7 +13,11 @@ const PAGE_SIZE = 20;
 
 export default function ChatThread({ otherUserId }) {
   const { user } = useAuth();
-  const [profileState, setProfileState] = useState({ userId: null, profile: null });
+  const [profileState, setProfileState] = useState({
+    userId: null,
+    profile: null,
+    error: "",
+  });
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(false);
@@ -28,6 +32,8 @@ export default function ChatThread({ otherUserId }) {
   const stickToBottomRef = useRef(true);
   const otherUser =
     profileState.userId === otherUserId ? profileState.profile : null;
+  const profileResolved = profileState.userId === otherUserId;
+  const profileError = profileResolved ? profileState.error : "";
 
   useEffect(() => {
     let active = true;
@@ -36,14 +42,34 @@ export default function ChatThread({ otherUserId }) {
       try {
         const response = await getProfile(otherUserId);
         if (!response.ok) {
-          throw new Error("Could not load user profile.");
+          if (active) {
+            setProfileState({
+              userId: otherUserId,
+              profile: null,
+              error:
+                response.status === 404
+                  ? "User not found."
+                  : "Could not load user profile.",
+            });
+          }
+          return;
         }
         const data = await response.json();
         if (active) {
-          setProfileState({ userId: otherUserId, profile: data.profile ?? data });
+          setProfileState({
+            userId: otherUserId,
+            profile: data.profile ?? data,
+            error: "",
+          });
         }
       } catch (err) {
-        if (active) console.error(err);
+        if (active) {
+          setProfileState({
+            userId: otherUserId,
+            profile: null,
+            error: "Could not load user profile.",
+          });
+        }
       }
     }
 
@@ -66,6 +92,8 @@ export default function ChatThread({ otherUserId }) {
   }, [otherUserId]);
 
   useEffect(() => {
+    if (!profileResolved || profileError) return undefined;
+
     let cancelled = false;
 
     async function loadHistory(reset = false) {
@@ -116,7 +144,7 @@ export default function ChatThread({ otherUserId }) {
       cancelled = true;
       chatSocket.off("connected", handleSocketConnected);
     };
-  }, [markThreadAsRead, otherUserId]);
+  }, [markThreadAsRead, otherUserId, profileError, profileResolved]);
 
   async function loadOlderMessages() {
     if (
@@ -260,6 +288,10 @@ export default function ChatThread({ otherUserId }) {
     pendingMessageRef.current = content;
     setChatError("");
     setInput("");
+  }
+
+  if (profileError) {
+    return <p className={styles.error} role="alert">{profileError}</p>;
   }
 
   if (loading) {

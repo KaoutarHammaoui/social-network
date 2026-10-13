@@ -34,7 +34,7 @@ export default function ConversationPage() {
         ) : Number.isInteger(otherUserId) && otherUserId > 0 ? (
           <ChatThread otherUserId={otherUserId} />
         ) : (
-          <p>Invalid conversation.</p>
+          <p className={styles.error} role="alert">User not found.</p>
         )}
       </section>
     </main>
