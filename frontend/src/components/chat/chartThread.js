@@ -297,9 +297,6 @@ export default function ChatThread({ otherUserId }) {
             <p>{msg.content}</p>
           </div>
         ))}
-        {!hasMore && messages.length > 0 && (
-          <p className={styles.status}>Beginning of conversation</p>
-        )}
       </div>
 
       {chatError && <p className={styles.error} role="alert">{chatError}</p>}

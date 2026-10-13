@@ -44,7 +44,12 @@ const notificationSelect = `
 	LEFT JOIN follow_requests fr ON n.type = 'follow_request' AND fr.id = n.reference_id
 	LEFT JOIN group_requests gr ON n.type = 'group_join_request' AND gr.id = n.reference_id
 	LEFT JOIN group_invitations gi ON n.type = 'group_invitation' AND gi.id = n.reference_id
-	LEFT JOIN users actor ON actor.id = COALESCE(fr.sender_id, gr.user_id, gi.inviter_id)
+	LEFT JOIN users actor ON actor.id = COALESCE(
+		fr.sender_id,
+		gr.user_id,
+		gi.inviter_id,
+		CASE WHEN n.type = 'new_follower' THEN n.reference_id END
+	)
 	LEFT JOIN groups g ON g.id = COALESCE(gr.group_id, gi.group_id)
 `
 
