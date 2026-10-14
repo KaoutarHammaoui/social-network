@@ -1,0 +1,5 @@
+.git
+.gitignore
+pkg/db/*.db
+uploads/
+README.md
