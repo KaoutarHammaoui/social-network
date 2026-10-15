@@ -5,7 +5,7 @@ function getApiUrl() {
         return `http://${window.location.hostname}:8080`;
     }
 
-    return "http://localhost:8080";
+    return "http://back:8080";
 }
 
 export function getFullImageUrl(imagePath) {

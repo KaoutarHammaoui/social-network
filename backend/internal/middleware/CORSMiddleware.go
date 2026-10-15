@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"log"
 	"net/http"
 
 	"social/pkg/utils"
@@ -10,14 +9,12 @@ import (
 
 func CORSMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		localIP, err := utils.GetLocalIP()
-		if err != nil {
-			log.Fatalf("failed to get local IP: %v", err)
-		}
-		// Allow requests from our Next.js frontend origin
 		allowedOrigin := map[string]bool{
-			"http://localhost:3000":           true,
-			"http://" + localIP + ":3000": true,
+			"http://localhost:3000": true,
+			"http://127.0.0.1:3000": true,
+		}
+		if localIP, err := utils.GetLocalIP(); err == nil && localIP != "" {
+			allowedOrigin["http://"+localIP+":3000"] = true
 		}
 
 		origin := r.Header.Get("Origin")
