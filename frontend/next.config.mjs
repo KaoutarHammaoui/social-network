@@ -11,7 +11,7 @@ const nextConfig = {
         return [
             {
                 source: "/media/:path*",
-                destination: "http://localhost:8080/:path*",
+                destination: "http://back:8080/:path*",
             },
         ];
     },

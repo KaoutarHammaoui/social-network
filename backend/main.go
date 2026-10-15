@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"social/pkg/db/migrations"
@@ -15,6 +16,12 @@ import (
 func main() {
 	dbPath := envOr("DB_PATH", "./pkg/db/social.db")
 	addr := ":" + envOr("PORT", "8080")
+
+	if dir := filepath.Dir(dbPath); dir != "" && dir != "." {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			log.Fatalf("failed to create db directory: %v", err)
+		}
+	}
 
 	db, err := sqlite.Connect(dbPath)
 	if err != nil {
