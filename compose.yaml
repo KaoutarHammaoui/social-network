@@ -15,7 +15,7 @@ services:
 
   front:
     build:
-      context: ./frontend
+      context: ./frontend 
       dockerfile: Dockerfile
       args:
         INTERNAL_API_URL: http://back:8080
