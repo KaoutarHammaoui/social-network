@@ -100,7 +100,7 @@ func (p *PostRepository) TransactionPostAllowedUsers(ctx context.Context, post *
 func (p *PostRepository) GetPostsByUserId(ctx context.Context, userId, limit int, cursorCreatedAt string, cursorID int) ([]PostResponse, error) {
 	posts := []PostResponse{}
 	query := `
-		SELECT u.nickname, u.first_name, u.last_name, COALESCE(u.avatar_path, ''), p.id, p.userId, p.title, p.content, p.image, p.state, p.createdAt
+		SELECT COALESCE(u.nickname, ''), u.first_name, u.last_name, COALESCE(u.avatar_path, ''), p.id, p.userId, p.title, p.content, p.image, p.state, p.createdAt
 		FROM users u INNER JOIN posts p 
 		ON u.id = p.userId 
 		WHERE u.id = ?
@@ -151,7 +151,7 @@ func (p *PostRepository) GetAllowedPostsUser(ctx context.Context, userId int, li
 	posts := []PostResponse{}
 	query := `
 	SELECT
-		u.nickname,
+		COALESCE(u.nickname, ''),
 		u.first_name,
 		u.last_name,
 		COALESCE(u.avatar_path, ''),
@@ -255,7 +255,7 @@ func (p *PostRepository) GetPostsAccount(ctx context.Context, userId, currentUse
 	posts := []PostResponse{}
 	query := `
 	SELECT
-		u.nickname,
+		COALESCE(u.nickname, ''),
 		u.first_name,
 		u.last_name,
 		COALESCE(u.avatar_path, ''),
@@ -331,4 +331,3 @@ func (p *PostRepository) GetPostsAccount(ctx context.Context, userId, currentUse
 	}
 	return posts, nil
 }
-

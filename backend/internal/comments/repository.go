@@ -1,4 +1,3 @@
-
 package comments
 
 import (
@@ -40,7 +39,7 @@ func (c *CommentsRepository) GetCommentsByIdPost(
         c.id,
         c.postId,
         c.userId,
-        u.nickname,
+        COALESCE(u.nickname, ''),
         u.first_name,
         u.last_name,
         u.avatar_path,

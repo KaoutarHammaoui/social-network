@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const internalApiUrl = process.env.INTERNAL_API_URL || "http://localhost:8080";
+
 const nextConfig = {
   /* config options here */
   reactCompiler: true,
@@ -11,7 +13,7 @@ const nextConfig = {
         return [
             {
                 source: "/media/:path*",
-                destination: "http://back:8080/:path*",
+                destination: `${internalApiUrl}/:path*`,
             },
         ];
     },
