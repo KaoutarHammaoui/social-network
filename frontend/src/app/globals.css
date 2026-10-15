@@ -1341,6 +1341,19 @@ a {
     transform var(--transition-fast);
 }
 
+.dock-notification-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+
+  width: 10px;
+  height: 10px;
+
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #dc2626;
+}
+
 .dock-item:hover {
   background: var(--color-surface-hover);
   border-color: var(--border-soft);

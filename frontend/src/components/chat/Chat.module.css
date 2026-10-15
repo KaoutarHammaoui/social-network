@@ -191,8 +191,8 @@
 
 .messageOwn {
   align-self: flex-end;
-  background: var(--color-teal);
-  color: var(--text-on-dark);
+  background:var(--color-teal) ;
+  color: var(--text-primary);
 }
 
 .messageOther {
