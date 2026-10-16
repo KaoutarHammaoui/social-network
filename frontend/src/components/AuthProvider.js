@@ -4,14 +4,21 @@ import { getCurrentUser } from '@/lib/api/client/auth';
 
 import { chatSocket } from '@/lib/api/client/websocket';
 import { logoutRequest } from '@/lib/api/client/users';
+import { setUnauthorizedHandler } from '@/lib/utils/auth-events';
 
 const AuthContext = createContext(null);
+const SESSION_CHECK_INTERVAL = 30_000;
 
 export function AuthProvider({children}) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        setUnauthorizedHandler(() => {
+            setUser(null);
+            chatSocket.disconnect();
+        });
+
         async function loadUser() {
             try {
                 const response = await getCurrentUser();
@@ -37,8 +44,23 @@ export function AuthProvider({children}) {
         loadUser();
         return () => {
             chatSocket.disconnect()
+            setUnauthorizedHandler(null);
         }
     }, []);
+
+    useEffect(() => {
+        if (!user) return;
+
+        const interval = setInterval(async () => {
+            try {
+                await getCurrentUser();
+            } catch (error) {
+                console.error("Session check failed:", error);
+            }
+        }, SESSION_CHECK_INTERVAL);
+
+        return () => clearInterval(interval);
+    }, [user]);
 
     async function logout() {
         try {
