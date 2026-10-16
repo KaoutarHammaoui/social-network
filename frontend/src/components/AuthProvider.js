@@ -5,6 +5,7 @@ import { getCurrentUser } from '@/lib/api/client/auth';
 import { chatSocket } from '@/lib/api/client/websocket';
 import { logoutRequest } from '@/lib/api/client/users';
 import { setUnauthorizedHandler } from '@/lib/utils/auth-events';
+import { useRouter } from 'next/navigation';
 
 const AuthContext = createContext(null);
 const SESSION_CHECK_INTERVAL = 30_000;
@@ -12,6 +13,8 @@ const SESSION_CHECK_INTERVAL = 30_000;
 export function AuthProvider({children}) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+
+    const router = useRouter();
 
     useEffect(() => {
         setUnauthorizedHandler(() => {
@@ -49,6 +52,13 @@ export function AuthProvider({children}) {
     }, []);
 
     useEffect(() => {
+        setUnauthorizedHandler(() => {
+            setUser(null);
+            router.replace("/login");
+        })
+    },[router])
+  
+  useEffect(() => {
         if (!user) return;
 
         const interval = setInterval(async () => {

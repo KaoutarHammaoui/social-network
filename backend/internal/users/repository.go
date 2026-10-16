@@ -66,6 +66,7 @@ func (r *UserRepository) GetUserById(ctx context.Context, id int) (*User, error)
 		SELECT 
 			id, 
 			email, 
+			password_hash,
 			first_name, 
 			last_name, 
 			date_of_birth, 
@@ -81,6 +82,7 @@ func (r *UserRepository) GetUserById(ctx context.Context, id int) (*User, error)
 	err := row.Scan(
 		&user.ID,
 		&user.Email,
+		&user.PasswordHash,
 		&user.FirstName,
 		&user.LastName,
 		&user.DateOfBirth,
@@ -198,7 +200,7 @@ func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int, user
 			password_hash = ?,
 			date_of_birth = ?,
 			gender = ?,
-			nickname = ?,
+			nickname = NULLIF(?,''),
 			about_me = ?,
 			is_public = ?,
 			avatar_path = ?
@@ -218,6 +220,7 @@ func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int, user
 		userId,
 	)
 	if err != nil {
+		log.Println("db error: ",err)
 		return fmt.Errorf("failed to update user profile: %w", err)
 	}
 	return nil

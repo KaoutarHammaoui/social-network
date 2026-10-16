@@ -9,12 +9,14 @@ import {
   markNotificationAsRead,
   respondToNotification,
 } from "@/lib/api/client/notifications";
+import { handleUnauthorized } from "@/lib/utils/auth-events";
 
 const PAGE_SIZE = 20;
 
 async function readResponse(response) {
   if (!response.ok) {
-    throw new Error(`Request failed (${response.status})`);
+     handleUnauthorized()
+      return
   }
   return response.status === 204 ? null : response.json();
 }
