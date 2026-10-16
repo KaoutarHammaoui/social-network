@@ -4,12 +4,16 @@ import { getCurrentUser } from '@/lib/api/client/auth';
 
 import { chatSocket } from '@/lib/api/client/websocket';
 import { logoutRequest } from '@/lib/api/client/users';
+import { setUnauthorizedHandler } from '@/lib/utils/auth-events';
+import { useRouter } from 'next/navigation';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({children}) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+
+    const router = useRouter();
 
     useEffect(() => {
         async function loadUser() {
@@ -39,6 +43,13 @@ export function AuthProvider({children}) {
             chatSocket.disconnect()
         }
     }, []);
+
+    useEffect(() => {
+        setUnauthorizedHandler(() => {
+            setUser(null);
+            router.replace("/login");
+        })
+    },[router])
 
     async function logout() {
         try {
