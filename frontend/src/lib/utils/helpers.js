@@ -21,3 +21,7 @@ export function getAvatar(imagePath) {
   return !imagePath ? DEFAULT_AVATAR : getFullImageUrl(imagePath);
 }
 
+
+export function removeWhiteSpace(text) {
+  return text.replace([/\u200B-\u200D\uFEFF/g], "").trim();
+}
