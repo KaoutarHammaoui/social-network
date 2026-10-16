@@ -41,6 +41,7 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		s = state
 	}
+	userID := ctx.Value(utils.UserIdContextKey).(int)
 
 	data.State = s
 	for _, user := range r.Form["users"] {
@@ -49,7 +50,10 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 			httputil.Error(w, http.StatusBadRequest, "invalid user id")
 			return
 		}
-
+		if id == userID {
+			httputil.Error(w, http.StatusBadRequest, "you can't add yourself to the allowed users list")
+			return
+		}
 		data.Users = append(data.Users, id)
 	}
 	file, header, err := r.FormFile("myImage")
@@ -72,8 +76,6 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	if file != nil {
 		defer file.Close()
 	}
-
-	userID := ctx.Value(utils.UserIdContextKey).(int)
 
 	post := Post{
 		UserId:  userID,
@@ -235,4 +237,3 @@ func (h *Handler) GetPostsAccount(w http.ResponseWriter, r *http.Request) {
 
 	httputil.JSON(w, http.StatusOK, posts)
 }
-
