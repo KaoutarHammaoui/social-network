@@ -28,6 +28,8 @@ func NewServer(db *sql.DB) http.Handler {
 	})
 
 	authSvc := users.NewService(users.NewUserRepository(db))
+	chatHub := chat.NewCon()
+	authSvc.SetSessionConnectionCloser(chatHub)
 	notificationSvc := notifications.NewService(notifications.NewRepository(db))
 	auth := func(next http.Handler) http.Handler {
 		return mid.AuthMiddleware(authSvc, next)
@@ -36,8 +38,7 @@ func NewServer(db *sql.DB) http.Handler {
 	groupSvc := groups.RegisterRoutes(mux, db, auth)
 	groupSvc.SetNotificationCreator(notificationSvc)
 	// auth.RegisterRoutes(mux, db)
-	users.RegisterRoutes(mux, db, notificationSvc)
-	chatHub := chat.NewCon()
+	users.RegisterRoutesWithSessionConnectionCloser(mux, db, chatHub, notificationSvc)
 	notificationSvc.SetRealtimePublisher(chatHub)
 	chat.RegisterRoutes(mux, db, authSvc, groupSvc, chatHub)
 	notifications.RegisterRoutes(mux, db, authSvc, notificationSvc)

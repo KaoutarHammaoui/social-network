@@ -3256,6 +3256,7 @@ main {
 }
 
 .groups-secondary-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3278,6 +3279,17 @@ main {
     color var(--groups-duration) var(--groups-ease),
     transform var(--groups-duration) var(--groups-ease),
     box-shadow var(--groups-duration) var(--groups-ease);
+}
+
+.group-chat-notification-dot {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: #dc2626;
 }
 
 .groups-secondary-btn:hover:not(:disabled) {
