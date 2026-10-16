@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"time"
 
 	"github.com/gorilla/websocket"
 )
@@ -14,6 +15,16 @@ type Client struct {
 	send    chan []byte
 	hub     *Connetcion
 	service *Service
+}
+
+func (c *Client) closeForSessionRevocation() error {
+	err := c.conn.WriteControl(
+		websocket.CloseMessage,
+		websocket.FormatCloseMessage(websocket.ClosePolicyViolation, "session invalidated"),
+		time.Now().Add(time.Second),
+	)
+	_ = c.conn.Close()
+	return err
 }
 
 type incomingMsg struct {

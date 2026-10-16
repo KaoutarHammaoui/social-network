@@ -30,7 +30,18 @@ class ChatSocket {
         });
       }
     };
+<<<<<<< HEAD
     this.ws.onclose = () => {
+=======
+    socket.onclose = (event) => {
+      if (this.ws === socket) this.ws = null;
+      if (event.code === 1008) {
+        this.disconnectFlag = true;
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+        return;
+      }
+>>>>>>> ffd2e42 (red btn in group chat+ modified the user service 2 track the session 2 close the ws according 2 that event)
       if (this.disconnectFlag) return;
       setTimeout(() => {
         this.connect();

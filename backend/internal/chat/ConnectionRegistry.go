@@ -1,6 +1,9 @@
 package chat
 
-import "sync"
+import (
+	"log"
+	"sync"
+)
 
 type Connetcion struct {
 	mu      sync.RWMutex
@@ -40,6 +43,21 @@ func (h *Connetcion) SendToUser(userId int, msg []byte) bool {
 		return true
 	default:
 		return false
+	}
+}
+
+func (h *Connetcion) CloseUserConnections(userID int) {
+	h.mu.RLock()
+	clients := make([]*Client, 0, len(h.clients[userID]))
+	for client := range h.clients[userID] {
+		clients = append(clients, client)
+	}
+	h.mu.RUnlock()
+
+	for _, client := range clients {
+		if err := client.closeForSessionRevocation(); err != nil {
+			log.Printf("failed to close websocket for user %d: %v", userID, err)
+		}
 	}
 }
 

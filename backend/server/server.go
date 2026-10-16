@@ -28,6 +28,12 @@ func NewServer(db *sql.DB) http.Handler {
 	})
 
 	authSvc := users.NewService(users.NewUserRepository(db))
+<<<<<<< HEAD
+=======
+	chatHub := chat.NewCon()
+	authSvc.SetSessionConnectionCloser(chatHub)
+	notificationSvc := notifications.NewService(notifications.NewRepository(db))
+>>>>>>> ffd2e42 (red btn in group chat+ modified the user service 2 track the session 2 close the ws according 2 that event)
 	auth := func(next http.Handler) http.Handler {
 		return mid.AuthMiddleware(authSvc, next)
 	}
@@ -35,9 +41,16 @@ func NewServer(db *sql.DB) http.Handler {
 
 	groupSvc := groups.RegisterRoutes(mux, db, auth)
 	// auth.RegisterRoutes(mux, db)
+<<<<<<< HEAD
 	users.RegisterRoutes(mux, db)
 	chat.RegisterRoutes(mux, db, authSvc, groupSvc, chat.NewCon())
 	notifications.RegisterRoutes(mux, db, authSvc)
+=======
+	users.RegisterRoutesWithSessionConnectionCloser(mux, db, chatHub, notificationSvc)
+	notificationSvc.SetRealtimePublisher(chatHub)
+	chat.RegisterRoutes(mux, db, authSvc, groupSvc, chatHub)
+	notifications.RegisterRoutes(mux, db, authSvc, notificationSvc)
+>>>>>>> ffd2e42 (red btn in group chat+ modified the user service 2 track the session 2 close the ws according 2 that event)
 
 	posts.RegisterRoutes(mux, db, auth)
 	comments.RegisterRoutes(mux, db, auth)
