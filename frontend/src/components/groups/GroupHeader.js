@@ -1,15 +1,44 @@
 "use client";
 
 import Link from "next/link"
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import { chatSocket } from "@/lib/api/client/websocket";
 import GroupMembers from "./GroupMembers";
 import Modal from "../Modal";
 import ExpandableText from "./ExpandableText";
 import GroupChat from "./GroupChat";
 
 export default function GroupHearder({ group }) {
+    const { user } = useAuth();
     const [showMembers, setShowMembers] = useState(false)
     const [showChat, setShowChat] = useState(false)
+    const [hasNewMessages, setHasNewMessages] = useState(false)
+
+    useEffect(() => {
+        if (!user?.id) return undefined;
+
+        const handleGroupMessage = (event) => {
+            const message = event.message ?? event;
+            if (
+                Number(message.group_id) !== Number(group.id) ||
+                Number(message.sender_id) === Number(user?.id) ||
+                showChat
+            ) {
+                return;
+            }
+            setHasNewMessages(true);
+        };
+
+        chatSocket.on("group", handleGroupMessage);
+        return () => chatSocket.off("group", handleGroupMessage);
+    }, [group.id, showChat, user?.id]);
+
+    const openGroupChat = () => {
+        setHasNewMessages(false);
+        setShowChat(true);
+    };
+
     return (
         <div className="group-header">
             <Link className="groups-back-link" href="/groups">← Back to Groups</Link>
@@ -24,9 +53,13 @@ export default function GroupHearder({ group }) {
                 <button
                     className="groups-secondary-btn"
                     type="button"
-                    onClick={() => setShowChat(true)}
+                    onClick={openGroupChat}
+                    aria-label={hasNewMessages ? "Group Chat, new messages" : "Group Chat"}
                 >
                     Group Chat
+                    {hasNewMessages && (
+                        <span className="group-chat-notification-dot" aria-hidden="true" />
+                    )}
                 </button>
                 <button
                     className="groups-secondary-btn"

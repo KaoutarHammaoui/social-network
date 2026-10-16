@@ -14,12 +14,17 @@ import (
 )
 
 type Service struct {
-	repo          *UserRepository
-	notifications NotificationCreator
+	repo                    *UserRepository
+	notifications           NotificationCreator
+	sessionConnectionCloser SessionConnectionCloser
 }
 
 type NotificationCreator interface {
 	CreateNotification(ctx context.Context, userID int, notificationType string, referenceID int64) error
+}
+
+type SessionConnectionCloser interface {
+	CloseUserConnections(userID int)
 }
 
 const LIMIT = 10
@@ -52,6 +57,20 @@ func NewService(repo *UserRepository) *Service {
 
 func (s *Service) SetNotificationCreator(creator NotificationCreator) {
 	s.notifications = creator
+}
+
+func (s *Service) SetSessionConnectionCloser(closer SessionConnectionCloser) {
+	s.sessionConnectionCloser = closer
+}
+
+func (s *Service) deleteSession(ctx context.Context, userID int) error {
+	if err := s.repo.DeleteSession(ctx, userID); err != nil {
+		return err
+	}
+	if s.sessionConnectionCloser != nil {
+		s.sessionConnectionCloser.CloseUserConnections(userID)
+	}
+	return nil
 }
 
 func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) (ValidationErrors, error) {
@@ -181,7 +200,7 @@ func (s *Service) Login(ctx context.Context, identifier, password string) (*Sess
 }
 
 func (s *Service) Logout(ctx context.Context, userId int) error {
-	err := s.repo.DeleteSession(ctx, userId)
+	err := s.deleteSession(ctx, userId)
 	if err != nil {
 		return ErrDatabase
 	}
@@ -833,7 +852,7 @@ func (s *Service) CreateSession(ctx context.Context, userId int) (*Session, erro
 		return nil, ErrDatabase
 	}
 	if userHasSession {
-		err := s.repo.DeleteSession(ctx, userId)
+		err := s.deleteSession(ctx, userId)
 		if err != nil {
 			return nil, ErrDatabase
 		}
@@ -874,7 +893,7 @@ func (s *Service) ValidateSession(ctx context.Context, sessionId string) (int, e
 
 	if time.Now().After(session.ExpiresAt) {
 		// Delete expired session from the database
-		err := s.repo.DeleteSession(ctx, session.UserID)
+		err := s.deleteSession(ctx, session.UserID)
 		if err != nil {
 			log.Printf("Error deleting expired session: %v", err)
 		}
