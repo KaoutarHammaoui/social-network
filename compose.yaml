@@ -6,8 +6,8 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - social-db:/app/pkg/db
-      - social-uploads:/app/uploads
+      - social-data:/app/pkg/db
+      - social-up:/app/uploads
     environment:
       CGO_ENABLED: "1"
     networks:
@@ -29,8 +29,8 @@ services:
       - social-network
 
 volumes:
-  social-db:
-  social-uploads:
+  social-data:
+  social-up:
 
 networks:
   social-network:
