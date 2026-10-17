@@ -597,6 +597,7 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	if lowerNickname != "" && prevNickname != lowerNickname {
 		exist, err := s.repo.NicknameExists(ctx, lowerNickname)
 		if err != nil {
+			log.Println(err)
 			return nil, ErrDatabase
 		}
 		if exist {
@@ -623,11 +624,13 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	}
 
 	existingUser.Gender = strings.ToLower(user.Gender)
+	log.Println("nickname : ",lowerNickname)
 	existingUser.Nickname = &lowerNickname
 	existingUser.AboutMe = user.AboutMe
 	existingUser.IsPublic = user.IsPublic
 
 	if user.Password != "" {
+		log.Println("update Pass:",user.Password)
 		passwordHash, err := HashPassword(user.Password)
 		if err != nil {
 			return nil, err

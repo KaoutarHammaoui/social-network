@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {loginRequest} from '@/lib/api/client/users'
+import { removeWhiteSpace } from '@/lib/utils/helpers';
 
 export default function LoginForm() {
     const router = useRouter();
@@ -105,7 +106,7 @@ export default function LoginForm() {
 function validateLogin(formData) {
     const errors = {};
 
-    const identifier = formData.get("identifier")?.trim();
+    const identifier = removeWhiteSpace(formData.get("identifier"));
     const password = formData.get("password") || "";
 
     if (!identifier) {
