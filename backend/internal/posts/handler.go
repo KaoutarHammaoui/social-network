@@ -3,11 +3,12 @@ package posts
 import (
 	"errors"
 	"net/http"
+	"strconv"
+	"strings"
+
 	"social/pkg/httputil"
 	"social/pkg/storage"
 	"social/pkg/utils"
-	"strconv"
-	"strings"
 )
 
 type Handler struct {
@@ -33,7 +34,7 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	data.Title = r.FormValue("title")
 	data.Content = r.FormValue("content")
 	s := 0
-	if strings.TrimSpace(r.FormValue("state")) != "" {
+	if utils.CleanText(r.FormValue("state")) != "" {
 		state, err := strconv.Atoi(r.FormValue("state"))
 		if err != nil {
 			httputil.Error(w, http.StatusBadRequest, err.Error())
@@ -141,7 +142,6 @@ func (h *Handler) GetPostsByUserId(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	posts, err := h.svc.repo.GetPostsByUserId(ctx, userId, limit, cursorCreatedAt, cursorID)
-
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, err.Error())
 		return
@@ -186,7 +186,6 @@ func (h *Handler) GetPostsFeed(w http.ResponseWriter, r *http.Request) {
 		cursorCreatedAt,
 		cursorID,
 	)
-
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, err.Error())
 		return

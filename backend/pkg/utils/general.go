@@ -5,6 +5,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/gofrs/uuid"
 )
@@ -39,4 +40,20 @@ func GetLocalIP() (string, error) {
 	localAddr := conn.LocalAddr().(*net.UDPAddr)
 
 	return localAddr.IP.String(), nil
+}
+
+func CleanText(text string) string{
+	text=strings.Map(func(r rune) rune {
+		switch r{
+			case
+				'\u200B',
+				'\u200C',
+				'\u200D',
+				'\uFEFF':
+				return -1
+		}
+		return r
+	},text)
+
+	return strings.TrimSpace(text);
 }

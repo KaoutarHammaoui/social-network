@@ -16,7 +16,7 @@ export async function apiFetch(path,options={}) {
         cache:"no-store",
     });
     if (response.status===401) {
-            handleUnauthorized();
-        }
+        handleUnauthorized();
+    }
     return response;
 }

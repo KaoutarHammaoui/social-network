@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"mime/multipart"
+
 	"social/pkg/storage"
 	"social/pkg/utils"
-	"strings"
 )
 
 type PostService struct {
@@ -20,10 +20,10 @@ func NewPostService(repo *PostRepository) *PostService {
 }
 
 func (s *PostService) ValidateInputCreatePost(ctx context.Context, data PostRequest, file multipart.File, header *multipart.FileHeader) (string, error) {
-	data.Title = strings.TrimSpace(data.Title)
-	data.Content = strings.TrimSpace(data.Content)
+	data.Title = utils.CleanText(data.Title)
+	data.Content = utils.CleanText(data.Content)
 
-	if strings.TrimSpace(data.Title) == "" || strings.TrimSpace(data.Content) == "" {
+	if utils.CleanText(data.Title) == "" || utils.CleanText(data.Content) == "" {
 		return "", errors.New("fields is required")
 	}
 	if len(data.Title) > 100 {

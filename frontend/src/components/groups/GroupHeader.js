@@ -51,7 +51,7 @@ export default function GroupHearder({ group }) {
 
             <div className="group-header-actions">
                 <button
-                    className="groups-secondary-btn"
+                    className="groups-secondary-btn group-chat-control"
                     type="button"
                     onClick={openGroupChat}
                     aria-label={hasNewMessages ? "Group Chat, new messages" : "Group Chat"}
