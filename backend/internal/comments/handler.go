@@ -3,10 +3,11 @@ package comments
 import (
 	"errors"
 	"net/http"
-	"social/pkg/httputil"
-	"social/pkg/utils"
 	"strconv"
 	"strings"
+
+	"social/pkg/httputil"
+	"social/pkg/utils"
 )
 
 type Handler struct {
@@ -60,7 +61,7 @@ func (c *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		defer file.Close()
 	}
 
-	if imagePath == "" && strings.TrimSpace(data.Content) == "" {
+	if imagePath == "" && utils.CleanText(data.Content) == "" {
 		httputil.Error(w, http.StatusBadRequest, "A comment must contain at least either text content or an image")
 		return
 	}

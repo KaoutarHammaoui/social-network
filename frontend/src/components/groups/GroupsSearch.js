@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { removeWhiteSpace } from "@/lib/utils/helpers";
 
 export default function GroupSearch() {
     const [search, setSearch] = useState("");
@@ -11,7 +12,7 @@ export default function GroupSearch() {
     function handleSubmit(e) {
         e.preventDefault();
 
-        const value = search.trim();
+        const value = removeWhiteSpace(search);
 
         if (!value) {
             router.push("/groups");

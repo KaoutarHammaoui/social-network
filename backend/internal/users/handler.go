@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
-	"strings"
 
 	"social/pkg/httputil"
 	"social/pkg/utils"
@@ -29,17 +28,17 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 	var req RegisterUpdateRequest
 
-	req.Email = strings.TrimSpace(r.FormValue("email"))
-	req.FirstName = strings.TrimSpace(r.FormValue("first_name"))
-	req.LastName = strings.TrimSpace(r.FormValue("last_name"))
-	req.DateOfBirth = strings.TrimSpace(r.FormValue("date_of_birth"))
-	req.Gender = strings.TrimSpace(r.FormValue("gender"))
-	req.Nickname = strings.TrimSpace(r.FormValue("nickname"))
-	req.AboutMe = strings.TrimSpace(r.FormValue("about_me"))
+	req.Email = utils.CleanText(r.FormValue("email"))
+	req.FirstName = utils.CleanText(r.FormValue("first_name"))
+	req.LastName = utils.CleanText(r.FormValue("last_name"))
+	req.DateOfBirth = utils.CleanText(r.FormValue("date_of_birth"))
+	req.Gender = utils.CleanText(r.FormValue("gender"))
+	req.Nickname = utils.CleanText(r.FormValue("nickname"))
+	req.AboutMe = utils.CleanText(r.FormValue("about_me"))
 
 	req.Password = r.FormValue("password")
 
-	val := strings.TrimSpace(r.FormValue("is_public"))
+	val := utils.CleanText(r.FormValue("is_public"))
 	req.IsPublic = val == "on" || val == "true" || val == "1"
 
 	avatar, avatarHeader, err := r.FormFile("myImage")
@@ -103,7 +102,6 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 // Login handles GET /api/auth/login.
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
-	
 	if r.Method != http.MethodPost {
 		httputil.Error(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
@@ -116,7 +114,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if strings.TrimSpace(req.Identifier) == "" {
+	if utils.CleanText(req.Identifier) == "" {
 		httputil.Error(w, http.StatusBadRequest, "identifier is required")
 		return
 	}
@@ -149,7 +147,6 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 // Logout handles GET /api/auth/logout.
 func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
-	
 	if r.Method != http.MethodPost {
 		httputil.Error(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
@@ -177,7 +174,6 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 
 // Me handles GET /api/auth/me.
 func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
-	
 	user, err := h.svc.GetAuthenticatedUser(r.Context())
 	if err != nil {
 		status, msg := ErrorNormalizer(err)
@@ -301,7 +297,6 @@ func (h *Handler) CancelRequest(w http.ResponseWriter, r *http.Request) {
 
 // GetProfile handles GET /api/users/{id}.
 func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
-	
 	pathVal := r.PathValue("id")
 
 	profileID, err := strconv.Atoi(pathVal)
@@ -330,17 +325,17 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	var updateReq RegisterUpdateRequest
 
-	updateReq.Email = strings.TrimSpace(r.FormValue("email"))
-	updateReq.FirstName = strings.TrimSpace(r.FormValue("first_name"))
-	updateReq.LastName = strings.TrimSpace(r.FormValue("last_name"))
-	updateReq.DateOfBirth = strings.TrimSpace(r.FormValue("date_of_birth"))
-	updateReq.Gender = strings.TrimSpace(r.FormValue("gender"))
-	updateReq.Nickname = strings.TrimSpace(r.FormValue("nickname"))
-	updateReq.AboutMe = strings.TrimSpace(r.FormValue("about_me"))
+	updateReq.Email = utils.CleanText(r.FormValue("email"))
+	updateReq.FirstName = utils.CleanText(r.FormValue("first_name"))
+	updateReq.LastName = utils.CleanText(r.FormValue("last_name"))
+	updateReq.DateOfBirth = utils.CleanText(r.FormValue("date_of_birth"))
+	updateReq.Gender = utils.CleanText(r.FormValue("gender"))
+	updateReq.Nickname = utils.CleanText(r.FormValue("nickname"))
+	updateReq.AboutMe = utils.CleanText(r.FormValue("about_me"))
 
 	updateReq.Password = r.FormValue("password")
 
-	val := strings.TrimSpace(r.FormValue("is_public"))
+	val := utils.CleanText(r.FormValue("is_public"))
 	updateReq.IsPublic = val == "on" || val == "true" || val == "1"
 
 	avatar, avatarHeader, err := r.FormFile("myImage")
@@ -374,7 +369,7 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ListUsers(w http.ResponseWriter, r *http.Request) {
 	queryParams := r.URL.Query()
 
-	rawQuery := strings.TrimSpace(queryParams.Get("q"))
+	rawQuery := utils.CleanText(queryParams.Get("q"))
 
 	page := 1
 	var err error
@@ -411,7 +406,7 @@ func (h *Handler) ListFollowers(w http.ResponseWriter, r *http.Request) {
 
 	// Check for query params
 	queryParams := r.URL.Query()
-	rawQuery := strings.TrimSpace(queryParams.Get("q"))
+	rawQuery := utils.CleanText(queryParams.Get("q"))
 	page := 1
 
 	if rawPage := queryParams.Get("page"); rawPage != "" {
@@ -447,7 +442,7 @@ func (h *Handler) ListFollowings(w http.ResponseWriter, r *http.Request) {
 
 	// Check for query params
 	queryParams := r.URL.Query()
-	rawQuery := strings.TrimSpace(queryParams.Get("q"))
+	rawQuery := utils.CleanText(queryParams.Get("q"))
 	page := 1
 
 	if rawPage := queryParams.Get("page"); rawPage != "" {

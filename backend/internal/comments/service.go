@@ -1,15 +1,14 @@
-
 package comments
 
 import (
 	"context"
 	"errors"
 	"mime/multipart"
+
 	"social/internal/posts"
 	"social/internal/users"
 	"social/pkg/storage"
 	"social/pkg/utils"
-	"strings"
 )
 
 type CommentService struct {
@@ -27,7 +26,7 @@ func NewCommentService(repo *CommentsRepository, postRepo *posts.PostRepository,
 }
 
 func (c *CommentService) ValidateInputCreateComment(ctx context.Context, data CommentRequest, file multipart.File, header *multipart.FileHeader) (string, error) {
-	data.Content = strings.TrimSpace(data.Content)
+	data.Content = utils.CleanText(data.Content)
 
 	if len(data.Content) > 1500 {
 		return "", errors.New("The content must not exceed 1,500 characters")

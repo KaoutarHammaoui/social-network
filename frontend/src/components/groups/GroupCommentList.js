@@ -21,7 +21,7 @@ export default function CommentList({ groupId, postId }) {
 
             const data = await response.json()
 
-            setComments(data.slice(0, 9))
+            setComments(data?.slice(0, 9))
             setHasNext(data.length > 9)
         }
 

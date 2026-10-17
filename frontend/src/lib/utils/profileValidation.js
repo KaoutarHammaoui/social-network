@@ -1,14 +1,16 @@
+import { removeWhiteSpace } from "./helpers";
+
 export function validateProfileForm(formData,type="register") {
     const errors = {}
     
-    const firstName = formData.get("first_name")?.trim();
-    const lastName = formData.get("last_name")?.trim();
-    const gender = formData.get("gender")?.trim().toLowerCase();
-    const nickname = formData.get("nickname")?.trim();
-    const dob = formData.get("date_of_birth")?.trim();
-    const email = formData.get("email")?.trim();
+    const firstName = removeWhiteSpace(formData.get("first_name"));
+    const lastName = removeWhiteSpace(formData.get("last_name"));
+    const gender = removeWhiteSpace(formData.get("gender"))?.toLowerCase();
+    const nickname = removeWhiteSpace(formData.get("nickname"));
+    const dob = removeWhiteSpace(formData.get("date_of_birth"));
+    const email = removeWhiteSpace(formData.get("email"));
     const password = formData.get("password") || "";
-    const aboutMe = formData.get("about_me")?.trim();
+    const aboutMe = removeWhiteSpace(formData.get("about_me"));
     const avatar = formData.get("myImage");
     
 

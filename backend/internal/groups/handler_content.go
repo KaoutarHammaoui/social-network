@@ -2,9 +2,9 @@ package groups
 
 import (
 	"net/http"
-	"strings"
 
 	"social/pkg/httputil"
+	"social/pkg/utils"
 )
 
 // CreateGroupPost handles POST /api/groups/{id}/posts.
@@ -15,8 +15,8 @@ func (h *Handler) CreateGroupPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req CreateGroupPostRequest
-	req.Title = strings.TrimSpace(r.FormValue("title"))
-	req.Content = strings.TrimSpace(r.FormValue("content"))
+	req.Title = utils.CleanText(r.FormValue("title"))
+	req.Content = utils.CleanText(r.FormValue("content"))
 	image, imageHeader, err := r.FormFile("myImage")
 
 	if err != nil && err != http.ErrMissingFile {
@@ -84,7 +84,7 @@ func (h *Handler) CreateComment(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req CreateCommentRequest
-	req.Content = strings.TrimSpace(r.FormValue("content"))
+	req.Content = utils.CleanText(r.FormValue("content"))
 
 	image, imageHeader, err := r.FormFile("myImage")
 

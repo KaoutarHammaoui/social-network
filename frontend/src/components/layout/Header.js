@@ -55,7 +55,7 @@ export default function Header() {
         setNotificationState((current) => {
           const items = current.userId === user.id ? current.items : [];
           if (items.some((item) => item.id === notification.id)) return current;
-          return { userId: user.id, items: [notification, ...items].slice(0, 5) };
+          return { userId: user.id, items: [notification, ...items]?.slice(0, 5) };
         });
       }
     };

@@ -1,3 +1,4 @@
+import { removeWhiteSpace } from "@/lib/utils/helpers";
 import { apiFetch } from "./api";
 
 export async function getProfile(userId) {
@@ -70,9 +71,9 @@ export async function editProfile(formData) {
 
 export async function searchUsers(query="", page=1, signal) {
     const params = new URLSearchParams();
-
-    if (query.trim()) {
-        params.set("q", query.trim());
+    const q = removeWhiteSpace(query);
+    if (q) {
+        params.set("q", q);
     }
 
     params.set("page",page)
@@ -85,9 +86,10 @@ export async function searchUsers(query="", page=1, signal) {
 
 export async function searchFollowList(userId,type, query="", page=1, signal) {
     const params = new URLSearchParams();
+    const q = removeWhiteSpace(query);
 
-    if (query.trim()) {
-        params.set("q", query.trim());
+    if (q) {
+        params.set("q", q);
     }
 
     params.set("page", page);

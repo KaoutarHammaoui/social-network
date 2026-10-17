@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import UserCard from "../user/UserCard";
 import { searchFollowList} from "@/lib/api/client/users";
-import { capitalize } from "@/lib/utils/helpers";
+import { capitalize, removeWhiteSpace } from "@/lib/utils/helpers";
 
 export default function FollowList({profileId,type}) {
 
@@ -16,7 +16,7 @@ export default function FollowList({profileId,type}) {
     const controllerRef = useRef(null);
 
     useEffect(() => {
-        const trimmedQuery = query.trim();
+        const trimmedQuery = removeWhiteSpace(query);
 
         const timer = setTimeout(() => {
             fetchFollowList(trimmedQuery, 1);
@@ -90,7 +90,7 @@ export default function FollowList({profileId,type}) {
         const nextPage = page + 1;
 
         await fetchFollowList(
-            query.trim(),
+            removeWhiteSpace(query),
             nextPage,
             true
         );
@@ -113,12 +113,12 @@ export default function FollowList({profileId,type}) {
                 {loading && <p className="follow-list-status">Searching...</p>}
                 {error && <p className="follow-list-error">{error}</p>}
                 
-                {!loading && !error && query.trim() && followList.length === 0 && (
+                {!loading && !error && removeWhiteSpace(query) && followList.length === 0 && (
                     <p className="follow-list-empty">No users found.</p>
                 )}
             </div>
             <div className="follow-list-results">
-            {followList.length === 0 && !query.trim()? (
+            {followList.length === 0 && !removeWhiteSpace(query)? (
                 <p className="follow-list-empty">No {type} yet.</p>
             ) : (
                     followList.map((user) => (
