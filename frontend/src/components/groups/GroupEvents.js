@@ -21,7 +21,7 @@ export default function GroupEvents({ groupId, refresh = 0 }) {
 
             const data = await response.json();
 
-            setEvents(data.slice(0, 9));
+            setEvents(data?.slice(0, 9));
             setHasNext(data.length > 9);
         }
 

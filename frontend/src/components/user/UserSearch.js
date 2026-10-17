@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { searchUsers } from '@/lib/api/client/users';
 import UserCard from './UserCard';
+import { removeWhiteSpace } from '@/lib/utils/helpers';
 
 export default function UserSearch() {
     const [query, setQuery] = useState("");
@@ -15,7 +16,7 @@ export default function UserSearch() {
     const controllerRef = useRef(null);
 
     useEffect(() => {
-        const trimedQuery=query.trim()
+        const trimedQuery=removeWhiteSpace(query)
 
         if (!trimedQuery) {
             return;
@@ -36,7 +37,7 @@ export default function UserSearch() {
 
         setQuery(nextQuery);
 
-        if (!nextQuery.trim()) {
+        if (!removeWhiteSpace(nextQuery)) {
             controllerRef.current?.abort();
             setUsers([]);
             setError("");
@@ -103,14 +104,14 @@ export default function UserSearch() {
         const nextPage = page + 1;
 
         await handleSearch(
-            query.trim(),
+            removeWhiteSpace(query),
             nextPage,
             true
         );
     }
 
 
-    const showDropdown = query.trim() || loading || error;
+    const showDropdown = removeWhiteSpace(query) || loading || error;
 
     return (
         <div className='header-center user-search'>
@@ -140,7 +141,7 @@ export default function UserSearch() {
                             <p className="user-search-message user-search-error">{error}</p>
                         )}
                         
-                        {!loading && !error && query.trim() && users.length === 0 && (
+                        {!loading && !error && removeWhiteSpace(query) && users.length === 0 && (
                             <p className="user-search-message">No users found.</p>
                         )}
                         {users.map((user) => (

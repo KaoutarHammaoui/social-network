@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"mime/multipart"
-	"strings"
 	"time"
 
 	"social/pkg/storage"
@@ -39,7 +38,7 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 		return nil, fmt.Errorf("%w: title", ErrInvalidInput)
 	}
 
-	content := strings.TrimSpace(req.Content)
+	content := utils.CleanText(req.Content)
 
 	if content == "" && req.Image == nil {
 		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)
@@ -101,7 +100,7 @@ func (s *Service) CreateComment(ctx context.Context, groupID, postID int64, req 
 		return nil, err
 	}
 
-	content := strings.TrimSpace(req.Content)
+	content := utils.CleanText(req.Content)
 
 	if content == "" && req.Image == nil {
 		return nil, fmt.Errorf("%w: content is required", ErrInvalidInput)

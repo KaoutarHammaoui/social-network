@@ -47,7 +47,7 @@ export default async function GroupsPage({ searchParams }) {
 
     const hasPrev = page > 1
     const hasNext = groups.length > 9
-    const displayedGroups = groups.slice(0, 9)
+    const displayedGroups = groups?.slice(0, 9)
 
     return (
         <main className="groups-list-page">

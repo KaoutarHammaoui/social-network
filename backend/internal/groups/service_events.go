@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"social/pkg/utils"
 )
 
 const (
@@ -78,7 +80,7 @@ func (s *Service) RespondToEvent(ctx context.Context, groupID, eventID int64, re
 		return err
 	}
 
-	response := strings.ToLower(strings.TrimSpace(req.Response))
+	response := strings.ToLower(utils.CleanText(req.Response))
 	if response != responseGoing && response != responseNotGoing {
 		return fmt.Errorf("%w: response must be %q or %q", ErrInvalidInput, responseGoing, responseNotGoing)
 	}

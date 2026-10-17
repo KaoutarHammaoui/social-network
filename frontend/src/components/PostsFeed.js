@@ -103,7 +103,7 @@ export default function PostsFeed({refresh, setRefreshP}) {
           const MAX_LIMIT = 100;
           const isLongContent = post.content && post.content.length > MAX_LIMIT;
           const isExpanded = checkDetailsPost[index] || false;
-          const displayedContent = isLongContent && !isExpanded ? `${post.content.slice(0, MAX_LIMIT)}...` : post.content;
+          const displayedContent = isLongContent && !isExpanded ? `${post.content?.slice(0, MAX_LIMIT)}...` : post.content;
 
           return (
 

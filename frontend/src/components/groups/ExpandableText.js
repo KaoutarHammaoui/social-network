@@ -12,7 +12,7 @@ export default function ExpandableText({
     const text = content || ""
     const isLong = text.length > maxLength
     const displayedText = isLong && !isExpanded
-        ? `${text.slice(0, maxLength)}...`
+        ? `${text?.slice(0, maxLength)}...`
         : text
     const classes = [className, isExpanded && expandedClassName]
         .filter(Boolean)

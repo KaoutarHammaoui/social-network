@@ -1,5 +1,6 @@
 "use client";
 
+import { removeWhiteSpace } from "@/lib/utils/helpers";
 import { useState } from "react";
 
 export default function Search({ onSearch }) {
@@ -8,7 +9,7 @@ export default function Search({ onSearch }) {
     function handleSubmit(e) {
         e.preventDefault();
 
-        const value = search.trim();
+        const value = removeWhiteSpace(search);
 
         onSearch(value);
     }
