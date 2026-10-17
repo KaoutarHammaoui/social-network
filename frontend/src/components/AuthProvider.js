@@ -8,6 +8,7 @@ import { setUnauthorizedHandler } from '@/lib/utils/auth-events';
 import { useRouter } from 'next/navigation';
 
 const AuthContext = createContext(null);
+const SESSION_CHECK_INTERVAL = 30_000;
 
 export function AuthProvider({children}) {
     const [user, setUser] = useState(null);
@@ -16,6 +17,11 @@ export function AuthProvider({children}) {
     const router = useRouter();
 
     useEffect(() => {
+        setUnauthorizedHandler(() => {
+            setUser(null);
+            chatSocket.disconnect();
+        });
+
         async function loadUser() {
             try {
                 const response = await getCurrentUser();
@@ -41,6 +47,7 @@ export function AuthProvider({children}) {
         loadUser();
         return () => {
             chatSocket.disconnect()
+            setUnauthorizedHandler(null);
         }
     }, []);
 
@@ -50,6 +57,20 @@ export function AuthProvider({children}) {
             router.replace("/login");
         })
     },[router])
+  
+  useEffect(() => {
+        if (!user) return;
+
+        const interval = setInterval(async () => {
+            try {
+                await getCurrentUser();
+            } catch (error) {
+                console.error("Session check failed:", error);
+            }
+        }, SESSION_CHECK_INTERVAL);
+
+        return () => clearInterval(interval);
+    }, [user]);
 
     async function logout() {
         try {

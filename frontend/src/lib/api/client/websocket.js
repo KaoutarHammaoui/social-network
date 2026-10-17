@@ -37,8 +37,14 @@ class ChatSocket {
 
       this.emit(parsed.type, parsed);
     };
-    socket.onclose = () => {
+    socket.onclose = (event) => {
       if (this.ws === socket) this.ws = null;
+      if (event.code === 1008) {
+        this.disconnectFlag = true;
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+        return;
+      }
       if (this.disconnectFlag) return;
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = setTimeout(() => {
