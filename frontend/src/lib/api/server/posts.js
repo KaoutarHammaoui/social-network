@@ -59,13 +59,17 @@ export async function FetchCountCommentsByPost(postId) {
     return await res.json()
 }
 
-export async function FetchFollowersByCurrentUser(idUser, value) {
-    let url = `/api/users/${idUser}/followers?q=${value}`
+export async function FetchFollowersByCurrentUser(idUser, value, page = 1) {
+    const params = new URLSearchParams({ page: String(page) });
+    if (value) {
+        params.set("q", value);
+    }
+
+    let url = `/api/users/${idUser}/followers?${params.toString()}`
     let res = await apiFetch(url, {
         method: "GET"
     })
     return await res.json()
 }
-
 
 

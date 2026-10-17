@@ -10,34 +10,64 @@ export default function ChooseUsersOfPrivatePost({ setUsers }) {
   const [hasMore, setHasMore] = useState(false)
 
   const [selectedUser, setSelectedUser] = useState([]);
-
+  const [loading, setLoading] = useState(false)
+  const [page, setPage] = useState(1)
   const RefScroll = useRef(null)
   const [show, setShow] = useState(false)
 
   const [error, setError] = useState("")
 
-
-  useEffect(() => {
-    if (hasMore) {
-      LoadingSearchFollowers(value)
-      setHasMore(false)
-    }
-  }, [hasMore])
-  const LoadingSearchFollowers = async (value) => {
-    let u = await FetchFollowersByCurrentUser(user.id, value)
-    if (u.error) {
-      setError(u.error)
+  const userId = user?.id
+  const LoadingSearchFollowers = async (searchValue, requestedPage = 1) =>{
+    if (!userId || loading) {
       return
     }
-    setSuggUsers([...u.followers])
-    if (u.has_more) {
-      setHasMore(true)
+
+    setLoading(true)
+
+    const result = await FetchFollowersByCurrentUser(userId, searchValue, requestedPage)
+    if (result.error) {
+      setError(result.error)
+      setHasMore(false)
+      setLoading(false)
+      return
     }
+
+    setError("")
+    setSuggUsers((currentUsers) => requestedPage > 1
+      ? [...currentUsers, ...result.followers]
+      : result.followers)
+    setPage(result.page ?? requestedPage)
+    setHasMore(Boolean(result.has_more))
+    setLoading(false)
   }
+
+  useEffect(() => {
+    if (!RefScroll.current || !hasMore || loading || show) {
+      return
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) {
+        setHasMore(false)
+        LoadingSearchFollowers(value, page + 1)
+      }
+    })
+
+    observer.observe(RefScroll.current)
+    return () => {
+      observer.disconnect();
+    };
+  }, [hasMore, loading, page, show, value, LoadingSearchFollowers])
+
   const SearchHandle = (e) => {
-    setValue(e.target.value)
+    const nextValue = e.target.value
+    setValue(nextValue)
     setShow(false)
-    LoadingSearchFollowers(e.target.value)
+    setSuggUsers([])
+    setPage(1)
+    setHasMore(false)
+    LoadingSearchFollowers(nextValue)
   }
 
 
