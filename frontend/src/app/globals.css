@@ -3281,6 +3281,10 @@ main {
     box-shadow var(--groups-duration) var(--groups-ease);
 }
 
+.group-chat-control {
+  position: relative;
+}
+
 .group-chat-notification-dot {
   position: absolute;
   top: 2px;
