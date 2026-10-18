@@ -69,7 +69,7 @@ func (p *PostRepository) TransactionPostAllowedUsers(ctx context.Context, post *
 			return err
 		}
 		if count == 0 {
-			return errors.New(fmt.Sprintf("User %d must follow you to access this private post", userId))
+			return errors.New(fmt.Sprintf("user %d must follow you to access this private post", userId))
 		}
 	}
 
@@ -148,20 +148,6 @@ func (p *PostRepository) GetPostsByUserId(ctx context.Context, userId, limit int
 }
 
 func (p *PostRepository) GetAllowedPostsUser(ctx context.Context, userId int, limit int, cursorCreatedAt string, cursorID int) ([]PostResponse, error) {
-	_, err := p.db.ExecContext(ctx, `
-		DELETE FROM post_allowed_users
-		WHERE NOT EXISTS (
-			SELECT 1
-			FROM posts p
-			JOIN follows f ON f.following_id = p.userId
-				AND f.follower_id = post_allowed_users.userId
-			WHERE p.id = post_allowed_users.postId
-		)
-	`)
-	if err != nil {
-		return nil, err
-	}
-
 	posts := []PostResponse{}
 	query := `
 	SELECT
