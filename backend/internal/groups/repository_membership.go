@@ -137,6 +137,22 @@ func (r *Repository) ListInvitationsForUser(ctx context.Context, userID int64) (
 	return invitations, nil
 }
 
+func (r *Repository) ResolvePendingInvitation(ctx context.Context, tx *sql.Tx, groupID, inviteeID int64) error {
+	query := `UPDATE group_invitations SET status = ?
+			WHERE group_id = ? AND invited_user_id = ? AND status = ?`
+	var err error
+	args := []any{statusAccepted, groupID, inviteeID, statusPending}
+	if tx == nil {
+		_, err = r.db.ExecContext(ctx, query, args...)
+	} else {
+		_, err = tx.ExecContext(ctx, query, args...)
+	}
+	if err != nil {
+		return fmt.Errorf("groups: resolve pending invitation: %w", err)
+	}
+	return nil
+}
+
 func (r *Repository) UpdateInvitationStatus(ctx context.Context, tx *sql.Tx, id int64, status string) error {
 	query := `UPDATE group_invitations SET status = ? WHERE id = ?`
 	var err error
@@ -245,6 +261,22 @@ func (r *Repository) ListJoinRequestsForGroup(ctx context.Context, groupID int64
 		return nil, fmt.Errorf("groups: iterate join requests: %w", err)
 	}
 	return requests, nil
+}
+
+func (r *Repository) ResolvePendingJoinRequest(ctx context.Context, tx *sql.Tx, groupID, userID int64) error {
+	query := `UPDATE group_requests SET status = ?
+			WHERE group_id = ? AND user_id = ? AND status = ?`
+	var err error
+	args := []any{statusAccepted, groupID, userID, statusPending}
+	if tx == nil {
+		_, err = r.db.ExecContext(ctx, query, args...)
+	} else {
+		_, err = tx.ExecContext(ctx, query, args...)
+	}
+	if err != nil {
+		return fmt.Errorf("groups: resolve pending join request: %w", err)
+	}
+	return nil
 }
 
 func (r *Repository) UpdateJoinRequestStatus(ctx context.Context, tx *sql.Tx, id int64, status string) error {

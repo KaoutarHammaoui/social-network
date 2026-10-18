@@ -86,6 +86,9 @@ func (s *Service) AcceptInvitation(ctx context.Context, invitationID int64) erro
 	if err := s.repo.AddMember(ctx, tx, &Member{GroupID: inv.GroupID, UserID: userID}); err != nil {
 		return err
 	}
+	if err := s.repo.ResolvePendingJoinRequest(ctx, tx, inv.GroupID, userID); err != nil {
+		return err
+	}
 
 	return tx.Commit()
 }
@@ -178,6 +181,10 @@ func (s *Service) AcceptJoinRequest(ctx context.Context, groupID, requestID int6
 		return err
 	}
 	if err := s.repo.AddMember(ctx, tx, &Member{GroupID: groupID, UserID: req.UserID}); err != nil {
+		return err
+	}
+
+	if err := s.repo.ResolvePendingInvitation(ctx, tx, groupID, req.UserID); err != nil {
 		return err
 	}
 
