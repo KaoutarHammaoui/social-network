@@ -294,8 +294,7 @@ func (r *UserRepository) CreateFollowRequest(ctx context.Context, senderId, rece
 }
 
 func (r *UserRepository) CreateFollowRequestWithID(ctx context.Context, senderId, receiverId int) (int64, error) {
-	// Implement the logic to retrieve a user by email from the database.
-	// Use r.db to execute the SQL query.
+	
 	result, err := r.db.ExecContext(ctx, `INSERT INTO follow_requests (sender_id,receiver_id)
 		VALUES (?, ?)`,
 		senderId,
@@ -308,8 +307,7 @@ func (r *UserRepository) CreateFollowRequestWithID(ctx context.Context, senderId
 }
 
 func (r *UserRepository) GetFollowRequest(ctx context.Context, senderId, receiverId int) (*FollowRequest, error) {
-	// Implement the logic to retrieve a user by email from the database.
-	// Use r.db to execute the SQL query.
+	
 	row := r.db.QueryRowContext(ctx, `
 		SELECT id, sender_id, receiver_id, created_at 
 		FROM follow_requests 
@@ -355,6 +353,42 @@ func (r *UserRepository) CreateFollowFromRequest(ctx context.Context, followerId
 
 	// Delete from follow Request
 	_, err = tx.ExecContext(ctx, `DELETE FROM follow_requests WHERE sender_id = ? AND receiver_id = ?`, followerId, followingId)
+	if err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}
+
+func (r *UserRepository) AcceptAllFollowFromRequest(ctx context.Context, followingId int) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+
+	defer tx.Rollback()
+	// 	INSERT INTO target_table (column1, column2, column3)
+	// SELECT t1.columnA, t1.columnB, t2.columnC
+	// FROM table1 t1
+	// JOIN table2 t2 ON t1.id = t2.ref_id
+	// WHERE t1.status = 'active';
+
+	// Insert into follows
+	_, err = tx.ExecContext(ctx, `
+		INSERT INTO follows 
+			(follower_id, following_id) 
+		SELECT sender_id, receiver_id
+		FROM follow_requests 
+		WHERE receiver_id = ?
+	`, followingId)
+	if err != nil {
+		return err
+	}
+
+
+
+	// Delete from follow Request
+	_, err = tx.ExecContext(ctx, `DELETE FROM follow_requests WHERE receiver_id = ?`,followingId)
 	if err != nil {
 		return err
 	}

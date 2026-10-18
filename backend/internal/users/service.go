@@ -609,6 +609,9 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 		return errors, nil
 	}
 
+	requireAcceptFollowsRequests:=!existingUser.IsPublic && user.IsPublic
+
+
 	// apply changes
 	if user.Email != "" {
 		existingUser.Email = lowerEmail
@@ -624,13 +627,13 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	}
 
 	existingUser.Gender = strings.ToLower(user.Gender)
-	log.Println("nickname : ",lowerNickname)
+	log.Println("nickname : ", lowerNickname)
 	existingUser.Nickname = &lowerNickname
 	existingUser.AboutMe = user.AboutMe
 	existingUser.IsPublic = user.IsPublic
 
 	if user.Password != "" {
-		log.Println("update Pass:",user.Password)
+		log.Println("update Pass:", user.Password)
 		passwordHash, err := HashPassword(user.Password)
 		if err != nil {
 			return nil, err
@@ -659,11 +662,21 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 		return nil, ErrDatabase
 	}
 
+	// TODO: accept follow automatically when profile becomes public
+	if requireAcceptFollowsRequests {
+		log.Println("require ACCEPT FOLLOW")
+		err=s.AcceptAllFollowRequests(ctx)
+		if err != nil {
+			log.Println("errooooor :(")
+			return nil, err
+		}
+	}
+
 	// Delete Old avatar on successfull update
 	if user.Avatar != nil && oldAvatar != "" {
 		storage.DeleteImage(oldAvatar)
 	}
-
+	
 	return nil, nil
 }
 
@@ -789,6 +802,23 @@ func (s *Service) AcceptFollowRequest(ctx context.Context, senderId int) error {
 	// add to Follows
 	err = s.repo.CreateFollowFromRequest(ctx, senderId, userId)
 	if err != nil {
+		return ErrDatabase
+	}
+
+	return nil
+}
+
+func (s *Service) AcceptAllFollowRequests(ctx context.Context) error {
+	log.Println("ACCEPT ALL REQUEST")
+	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
+	if !ok {
+		log.Println("user NOT FOUND :(")
+		return ErrUnauthorized
+	}
+
+	err := s.repo.AcceptAllFollowFromRequest(ctx, userId)
+	if err != nil {
+		log.Println("db Errrroooooor :",err)
 		return ErrDatabase
 	}
 
