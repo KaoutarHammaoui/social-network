@@ -1,4 +1,5 @@
 .conversationList {
+
   min-width: 0;
 }
 
@@ -7,6 +8,9 @@
 }
 
 .conversationItems {
+  background: var(--color-surface);
+  max-height: 90%;
+  overflow-y: auto;
   display: grid;
   gap: 0.5rem;
   list-style: none;
@@ -116,10 +120,11 @@
 }
 
 .chatPage {
+  width: 85%;
   display: grid;
   gap: 1.5rem;
   grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
-  margin: 1.5rem auto;
+  margin: 0 auto;
   max-width: 1200px;
   padding: 0 1.5rem;
 }
@@ -191,8 +196,12 @@
 
 .messageOwn {
   align-self: flex-end;
-  background:var(--color-teal) ;
-  color: var(--text-primary);
+  background: var(--color-teal);
+  color: whitesmoke;
+}
+
+.messageOwn p {
+  color: inherit;
 }
 
 .messageOther {
