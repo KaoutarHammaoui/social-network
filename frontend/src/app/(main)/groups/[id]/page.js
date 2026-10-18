@@ -19,9 +19,13 @@ export default async function GroupPage({ params }) {
     if (!response.ok) {
         const error = await response.json().catch(() => ({}));
 
-        const errMessage = error.error || `${response.status}: unable to fetch group`
-        throw new Error(errMessage)
-
+        const errMessage = error.error || `${response.status}: unable to fetch group`;
+        return (
+            <div className="groups-error-state">
+                <h2>Something went wrong.</h2>
+                <p>{errMessage}</p>
+            </div>
+        );
     }
 
     const group = await response.json();

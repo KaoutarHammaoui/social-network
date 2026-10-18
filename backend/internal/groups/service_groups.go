@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
+	"social/pkg/utils"
 )
 
 // Service holds the business logic (validation, permissions, events).
@@ -15,7 +17,7 @@ var (
 )
 
 type Service struct {
-	repo         *Repository
+	repo          *Repository
 	notifications NotificationCreator
 }
 
@@ -42,6 +44,9 @@ func (s *Service) createNotification(ctx context.Context, userID int64, notifica
 }
 
 func (s *Service) CreateGroup(ctx context.Context, groupReq CreateGroupRequest) (*Group, error) {
+	groupReq.Title = utils.CleanText(groupReq.Title)
+	groupReq.Description = utils.CleanText(groupReq.Description)
+
 	if !IsValidTitle(groupReq.Title) {
 		return nil, fmt.Errorf("%w: invalid title", ErrInvalidInput)
 	}

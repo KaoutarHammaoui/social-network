@@ -27,7 +27,7 @@ func writeServiceError(w http.ResponseWriter, err error) {
 func pathID(w http.ResponseWriter, r *http.Request, name string) (int64, bool) {
 	raw := r.PathValue(name)
 	id, err := strconv.ParseInt(raw, 10, 64)
-	if err != nil || id <= 0 {
+	if err != nil && id <= 0 {
 		httputil.Error(w, http.StatusBadRequest, "groups: invalid "+name)
 		return 0, false
 	}

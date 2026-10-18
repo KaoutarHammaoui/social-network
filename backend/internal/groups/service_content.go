@@ -34,6 +34,7 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 		return nil, err
 	}
 
+	req.Title = utils.CleanText(req.Title)
 	if !IsValidTitle(req.Title) {
 		return nil, fmt.Errorf("%w: title", ErrInvalidInput)
 	}
@@ -57,7 +58,7 @@ func (s *Service) CreateGroupPost(ctx context.Context, groupID int64, req Create
 		GroupID:   groupID,
 		AuthorID:  userIDFromContext(ctx),
 		Title:     req.Title,
-		Content:   req.Content,
+		Content:   content,
 		ImagePath: imagePath,
 		CreatedAt: time.Now().Unix(),
 	}
@@ -118,7 +119,7 @@ func (s *Service) CreateComment(ctx context.Context, groupID, postID int64, req 
 	comment := &Comment{
 		PostID:    postID,
 		AuthorID:  userIDFromContext(ctx),
-		Content:   req.Content,
+		Content:   content,
 		ImagePath: imagePath,
 		CreatedAt: time.Now().Unix(),
 	}

@@ -15,7 +15,7 @@ export default async function ProfilePage({ params }) {
 
     //Fetch profile
     const response = await getProfile(id);
-    
+
 
     if (response.status === 400 || response.status === 404) {
         notFound();
@@ -25,7 +25,12 @@ export default async function ProfilePage({ params }) {
         const error = await response.json().catch(() => ({}));
 
         const errMessage = error.error || `${response.status}: unable to fetch profile`;
-        throw new Error(errMessage);
+        return (
+            <div className="groups-error-state">
+                <h2>Something went wrong.</h2>
+                <p>{errMessage}</p>
+            </div>
+        );
     }
 
     const data = await response.json();
@@ -34,7 +39,7 @@ export default async function ProfilePage({ params }) {
     if (!user) {
         notFound();
     }
-    
+
     return (
         <main className="profile-page">
             <div className="profile-page-content">

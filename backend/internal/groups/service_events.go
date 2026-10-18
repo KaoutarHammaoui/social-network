@@ -19,6 +19,8 @@ func (s *Service) CreateEvent(ctx context.Context, groupID int64, req CreateEven
 		return nil, err
 	}
 
+	req.Title = utils.CleanText(req.Title)
+	req.Description = utils.CleanText(req.Description)
 	if !IsValidTitle(req.Title) {
 		return nil, fmt.Errorf("%w: invalid title", ErrInvalidInput)
 	}
