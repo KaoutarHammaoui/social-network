@@ -72,4 +72,3 @@ export async function FetchFollowersByCurrentUser(idUser, value, page = 1) {
     return await res.json()
 }
 
-

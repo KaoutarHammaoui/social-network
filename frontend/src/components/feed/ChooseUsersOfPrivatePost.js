@@ -5,27 +5,27 @@ import { useAuth } from "../AuthProvider";
 export default function ChooseUsersOfPrivatePost({ setUsers }) {
   const { user } = useAuth()
 
+  const RefScroll = useRef(null)
   const [value, setValue] = useState("")
   const [suggUsers, setSuggUsers] = useState([])
   const [hasMore, setHasMore] = useState(false)
-
   const [selectedUser, setSelectedUser] = useState([]);
+
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(1)
-  const RefScroll = useRef(null)
   const [show, setShow] = useState(false)
 
   const [error, setError] = useState("")
 
   const userId = user?.id
-  const LoadingSearchFollowers = async (searchValue, requestedPage = 1) =>{
+  const LoadingSearchFollowers = async (searchValue, nPage = 1) =>{
     if (!userId || loading) {
       return
     }
 
     setLoading(true)
 
-    const result = await FetchFollowersByCurrentUser(userId, searchValue, requestedPage)
+    const result = await FetchFollowersByCurrentUser(userId, searchValue, nPage)
     if (result.error) {
       setError(result.error)
       setHasMore(false)
@@ -34,22 +34,21 @@ export default function ChooseUsersOfPrivatePost({ setUsers }) {
     }
 
     setError("")
-    setSuggUsers((currentUsers) => requestedPage > 1
+    setSuggUsers((currentUsers) => nPage > 1
       ? [...currentUsers, ...result.followers]
       : result.followers)
-    setPage(result.page ?? requestedPage)
+    setPage(result.page ?? nPage)
     setHasMore(Boolean(result.has_more))
     setLoading(false)
   }
 
   useEffect(() => {
-    if (!RefScroll.current || !hasMore || loading || show) {
+    if (!hasMore || loading || show) {
       return
     }
 
     const observer = new IntersectionObserver((entries) => {
-      if (entries[0]?.isIntersecting) {
-        setHasMore(false)
+      if (entries[0]?.isIntersecting && !loading && hasMore && !show) {
         LoadingSearchFollowers(value, page + 1)
       }
     })
@@ -58,7 +57,7 @@ export default function ChooseUsersOfPrivatePost({ setUsers }) {
     return () => {
       observer.disconnect();
     };
-  }, [hasMore, loading, page, show, value, LoadingSearchFollowers])
+  }, [hasMore, loading, page, show, value])
 
   const SearchHandle = (e) => {
     const nextValue = e.target.value
@@ -115,7 +114,10 @@ export default function ChooseUsersOfPrivatePost({ setUsers }) {
           <input type="text" placeholder="Search followers..." className="followers-search-input" onChange={(e) => SearchHandle(e)} value={value} />
         </div>
         {suggUsers.length > 0 &&
-          (<div className="search-dropdown-results" style={{ display: !show ? 'block' : 'none' }}>
+          (<div
+            className="search-dropdown-results"
+            style={{ display: !show ? 'block' : 'none' }}
+          >
             {
               suggUsers.map((user, index) => {
                 return (
@@ -132,9 +134,9 @@ export default function ChooseUsersOfPrivatePost({ setUsers }) {
               })
 
             }
+            {hasMore && <div ref={RefScroll} style={{ height: 1 }} />}
           </div>
           )}
-        <div ref={RefScroll}></div>
       </div>
 
       <div className="followers-vertical-list">
