@@ -139,7 +139,6 @@ func (s *Service) RegisterUser(ctx context.Context, reg *RegisterUpdateRequest) 
 	// Password Hash
 	passwordHash, err := HashPassword(reg.Password)
 	if err != nil {
-		log.Println("err: ", err)
 		return nil, err
 	}
 	avatarUrl := ""
@@ -597,7 +596,6 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	if lowerNickname != "" && prevNickname != lowerNickname {
 		exist, err := s.repo.NicknameExists(ctx, lowerNickname)
 		if err != nil {
-			log.Println(err)
 			return nil, ErrDatabase
 		}
 		if exist {
@@ -627,13 +625,11 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	}
 
 	existingUser.Gender = strings.ToLower(user.Gender)
-	log.Println("nickname : ", lowerNickname)
 	existingUser.Nickname = &lowerNickname
 	existingUser.AboutMe = user.AboutMe
 	existingUser.IsPublic = user.IsPublic
 
 	if user.Password != "" {
-		log.Println("update Pass:", user.Password)
 		passwordHash, err := HashPassword(user.Password)
 		if err != nil {
 			return nil, err
@@ -662,12 +658,11 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 		return nil, ErrDatabase
 	}
 
-	// TODO: accept follow automatically when profile becomes public
+	// Accept follow requests automatically when profile becomes public
 	if requireAcceptFollowsRequests {
-		log.Println("require ACCEPT FOLLOW")
+
 		err=s.AcceptAllFollowRequests(ctx)
 		if err != nil {
-			log.Println("errooooor :(")
 			return nil, err
 		}
 	}
@@ -809,16 +804,13 @@ func (s *Service) AcceptFollowRequest(ctx context.Context, senderId int) error {
 }
 
 func (s *Service) AcceptAllFollowRequests(ctx context.Context) error {
-	log.Println("ACCEPT ALL REQUEST")
 	userId, ok := ctx.Value(utils.UserIdContextKey).(int)
 	if !ok {
-		log.Println("user NOT FOUND :(")
 		return ErrUnauthorized
 	}
 
 	err := s.repo.AcceptAllFollowFromRequest(ctx, userId)
 	if err != nil {
-		log.Println("db Errrroooooor :",err)
 		return ErrDatabase
 	}
 

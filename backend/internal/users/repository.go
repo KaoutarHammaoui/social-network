@@ -220,7 +220,6 @@ func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int, user
 		userId,
 	)
 	if err != nil {
-		log.Println("db error: ",err)
 		return fmt.Errorf("failed to update user profile: %w", err)
 	}
 	return nil
@@ -367,11 +366,7 @@ func (r *UserRepository) AcceptAllFollowFromRequest(ctx context.Context, followi
 	}
 
 	defer tx.Rollback()
-	// 	INSERT INTO target_table (column1, column2, column3)
-	// SELECT t1.columnA, t1.columnB, t2.columnC
-	// FROM table1 t1
-	// JOIN table2 t2 ON t1.id = t2.ref_id
-	// WHERE t1.status = 'active';
+	
 
 	// Insert into follows
 	_, err = tx.ExecContext(ctx, `
@@ -489,9 +484,8 @@ func (r *UserRepository) GetFollowers(ctx context.Context, userId, offset int) (
 	return followers, nil
 }
 
+// Implement the logic to retrieve a user's following from the database.
 func (r *UserRepository) GetFollowings(ctx context.Context, userId, offset int) ([]UserBasic, error) {
-	// Implement the logic to retrieve a user's following from the database.
-	// Use r.db to execute the SQL query.
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT u.id, u.first_name, u.last_name, COALESCE(u.avatar_path, '') AS avatar_path, COALESCE(u.nickname, '') AS nickname
 		FROM users u
@@ -544,6 +538,7 @@ func (r *UserRepository) GetFollowersCount(ctx context.Context, userId int) (int
 	}
 	return count, nil
 }
+
 func (r *UserRepository) GetFollowingsCount(ctx context.Context, userId int) (int, error) {
 	row := r.db.QueryRowContext(ctx, `
 		SELECT COUNT(*) 
@@ -780,12 +775,6 @@ func (r *UserRepository) SearchUsers(ctx context.Context, searchQuery []string, 
 	}
 
 	defer rows.Close()
-	// 3. Execute query with multiple rows expected
-	// rows, err := r.db.QueryContext(ctx, query, nicknamePattern, namePattern1, namePattern2, namePattern2, namePattern1,  limit, offset)
-	// if err != nil {
-	// 	return nil, fmt.Errorf("failed to query users: %w", err)
-	// }
-	// defer rows.Close()
 
 	users := make([]UserBasic, 0)
 
