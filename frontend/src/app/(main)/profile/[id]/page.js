@@ -9,29 +9,31 @@ import { notFound } from "next/navigation";
 export default async function ProfilePage({ params }) {
     const { id } = await params;
 
+    if (!/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
+        notFound();
+    }
+
     //Fetch profile
     const response = await getProfile(id);
     
 
-        if (response.status==404) {
-            notFound("Profile");
-        }
+    if (response.status === 400 || response.status === 404) {
+        notFound();
+    }
 
-        if (!response.ok) {
-            const error = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
 
-            const errMessage= error.error || `${response.status}: unable to fetch profile`
-            throw new Error(errMessage)
-            
-        }
+        const errMessage = error.error || `${response.status}: unable to fetch profile`;
+        throw new Error(errMessage);
+    }
 
-        const data = await response.json();
-        const user = data.profile;
-        
+    const data = await response.json();
+    const user = data.profile;
 
-        if (!user) {
-            notFound("Profile");
-        }
+    if (!user) {
+        notFound();
+    }
     
     return (
         <main className="profile-page">

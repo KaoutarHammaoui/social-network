@@ -1,14 +1,18 @@
 import GroupHeader from "@/components/groups/GroupHeader";
 import GroupContent from "@/components/groups/GroupDetailsContent";
 import { getGroupDetails } from "@/lib/api/server/groups"
-import { notFound, redirect } from "next/navigation"
+import { notFound } from "next/navigation"
 
 export default async function GroupPage({ params }) {
     const { id } = await params
 
+    if (!/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
+        notFound()
+    }
+
     const response = await getGroupDetails(id)
 
-    if (response.status === 404) {
+    if (response.status === 400 || response.status === 404) {
         notFound()
     }
 
