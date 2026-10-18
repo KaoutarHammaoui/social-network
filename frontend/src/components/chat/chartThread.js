@@ -7,6 +7,7 @@ import {
 import { getProfile } from "@/lib/api/client/users";
 import { chatSocket } from "@/lib/api/client/websocket";
 import { useAuth } from "@/components/AuthProvider";
+import EmojiPicker from "@/components/chat/EmojiPicker";
 import styles from "./Chat.module.css";
 
 const PAGE_SIZE = 20;
@@ -333,6 +334,7 @@ export default function ChatThread({ otherUserId }) {
 
       {chatError && <p className={styles.error} role="alert">{chatError}</p>}
       <form className={styles.threadInput} onSubmit={handleSend}>
+        <EmojiPicker onSelect={(emoji) => setInput((current) => current + emoji)} />
         <input
           type="text"
           value={input}

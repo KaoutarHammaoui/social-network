@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import EmojiPicker from "@/components/chat/EmojiPicker";
 import { getGroupMessages } from "@/lib/api/client/chat";
 import { chatSocket } from "@/lib/api/client/websocket";
 import styles from "../chat/Chat.module.css";
@@ -222,6 +223,7 @@ export default function GroupChat({ groupId }) {
 
       {error && <p className={styles.error} role="alert">{error}</p>}
       <form className={styles.threadInput} onSubmit={handleSend}>
+        <EmojiPicker onSelect={(emoji) => setInput((current) => current + emoji)} />
         <input
           type="text"
           value={input}

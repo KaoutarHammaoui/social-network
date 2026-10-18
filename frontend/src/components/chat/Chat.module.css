@@ -221,6 +221,7 @@
 .threadInput {
   display: flex;
   gap: 0.5rem;
+  position: relative;
   padding-top: 0.75rem;
 }
 
@@ -255,6 +256,51 @@
 
 .threadInput button:hover {
   background: var(--color-teal-dark);
+}
+
+.emojiPickerContainer {
+  flex: 0 0 auto;
+}
+
+.threadInput .emojiToggle {
+  align-items: center;
+  display: flex;
+  font-size: 1.4rem;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+}
+
+.emojiPicker {
+  background: var(--color-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  bottom: calc(100% + 0.5rem);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 0.25rem;
+  grid-template-columns: repeat(5, 2.5rem);
+  padding: 0.5rem;
+  position: absolute;
+  z-index: 2;
+}
+
+.threadInput .emojiOption {
+  align-items: center;
+  background: transparent;
+  border-radius: 8px;
+  color: inherit;
+  display: flex;
+  font-size: 1.25rem;
+  height: 2.5rem;
+  justify-content: center;
+  padding: 0;
+  width: 2.5rem;
+}
+
+.threadInput .emojiOption:hover {
+  background: var(--color-surface-hover);
 }
 
 @media (max-width: 760px) {
