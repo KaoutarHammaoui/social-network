@@ -138,7 +138,6 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
                                         {
                                             avatar ? (<img src={avatar} alt="Avatar" className="avatar" />) : (<svg className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
                                         }
-                                        <span className="online-badge"></span>
                                     </div>
                                     <div className="author-details">
                                         <Link href={`/profile/${post.userId}`}><h3 className="author-name">{post.firstName} {post.lastName}</h3></Link>
@@ -167,7 +166,7 @@ export default function PostContent({ userAccount, typeContent, refresh, setRefr
                             </header>
 
                             <div className="post-body" style={{ maxHeight: isExpanded ? '300px' : 'none', overflowY: isExpanded ? 'auto' : 'none', paddingRight: isExpanded ? '6px' : '0' }}>
-                                {/* <h2 className="post-title">{post.title}</h2> */}
+                                <h2 className="post-title">{post.title}</h2>
                                 <p className="post-text">
                                     {displayedContent}
                                     {isLongContent && (

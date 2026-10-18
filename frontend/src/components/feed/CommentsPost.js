@@ -132,7 +132,10 @@ export default function CommentsPost({ idPost, setPosts }) {
 
           return (
             <div className="comment-item" key={index}>
-              {comment.avatar ? (<img src={`http://${window.location.hostname}:8080${comment.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)}
+              <div className="avatar-wrapper">
+
+                {comment.avatar ? (<img src={`http://${window.location.hostname}:8080${comment.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg className="user-avatar-img" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)}
+              </div>
               <div className="comment-bubble">
                 <div className="comment-meta">
                   <span className="comment-author">
@@ -156,8 +159,10 @@ export default function CommentsPost({ idPost, setPosts }) {
       </div>
 
       <div className="comments-popover-footer">
-        {user.avatar ? (<img src={`http://${window.location.hostname}:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
-        }
+        <div className="avatar-wrapper">
+
+          {user.avatar ? (<img src={`http://${window.location.hostname}:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="comment-avatar-small" />) : (<svg className="user-avatar-img" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
+          }</div>
         <div className="comment-input-box">
 
           <label htmlFor={`comment-file-${idPost}`} className="comment-attach-btn" title="Ajouter une image">
@@ -180,7 +185,10 @@ export default function CommentsPost({ idPost, setPosts }) {
           </button>
         </div>
       </div>
-      <p style={{ color: "red" }}>{error}</p>
+      {
+        error && <p className="error-form" style= {{width: "80%" , padding:"2px", margin:"0 auto"}} >{error}</p>
+
+      }
     </div>
   );
 } 
