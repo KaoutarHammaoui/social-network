@@ -149,7 +149,6 @@ export default function ChooseUsersOfPrivatePost({ setUsers }) {
                     {
                       user.avatar ? (<img src={`http://${window.location.hostname}:8080${user.avatar.replaceAll("\\", "/")}`} alt="Avatar" className="avatar" />) : (<svg className="user-avatar-img" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
                     }
-                    <span className="online-status"></span>
                   </div>
                   <div className="follower-text">
                     <span className="follower-name">{user.first_name} {user.last_name}</span>
