@@ -297,7 +297,7 @@ func (p *PostRepository) GetPostsAccount(ctx context.Context, userId, currentUse
 				SELECT 1
 				FROM follows f
 				WHERE f.follower_id = ?
-				AND f.following_id = pau.userId
+				AND f.following_id = p.userId
 			)
 			) 
 		)
