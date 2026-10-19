@@ -293,13 +293,18 @@ func (p *PostRepository) GetPostsAccount(ctx context.Context, userId, currentUse
 				SELECT 1
 				FROM post_allowed_users pau
 				WHERE pau.postId = p.id
-				AND pau.userId = ?
+				AND pau.userId = ? AND  EXISTS (
+				SELECT 1
+				FROM follows f
+				WHERE f.follower_id = ?
+				AND f.following_id = pau.userId
 			)
+			) 
 		)
 	)
 	`
 
-	args := []interface{}{userId, currentUserId, currentUserId, currentUserId}
+	args := []interface{}{userId, currentUserId, currentUserId, currentUserId, currentUserId}
 	if cursorCreatedAt != "" {
 		query += `
 		AND (
