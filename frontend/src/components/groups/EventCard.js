@@ -65,7 +65,7 @@ export default function EventCard({ groupId, event: initialEvent }) {
                     className={`groups-secondary-btn event-card-btn ${myResponse === "going" ? "active" : ""}`}
                     type="button"
                     onClick={() => handleRespond("going")}
-                    disabled={loading}
+                    disabled={loading || myResponse === "going"}
                 >
                     {myResponse === "going" ? "✓ Going" : "Going"}
                 </button>
@@ -74,7 +74,7 @@ export default function EventCard({ groupId, event: initialEvent }) {
                     className={`groups-secondary-btn event-card-btn ${myResponse === "not_going" ? "active" : ""}`}
                     type="button"
                     onClick={() => handleRespond("not_going")}
-                    disabled={loading}
+                    disabled={loading || myResponse === "not_going"}
                 >
                     {myResponse === "not_going" ? "✓ Not going" : "Not going"}
                 </button>
