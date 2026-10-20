@@ -332,6 +332,43 @@ func (r *UserRepository) DeleteFollowRequest(ctx context.Context, senderId, rece
 	return err
 }
 
+func (r *UserRepository) CancelFollowRequest(ctx context.Context, requestID int, senderID, receiverID int) (bool, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback()
+
+	result, err := tx.ExecContext(ctx, `
+		DELETE FROM follow_requests
+		WHERE id = ? AND sender_id = ? AND receiver_id = ?`,
+		requestID, senderID, receiverID,
+	)
+	if err != nil {
+		return false, err
+	}
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	if rowsAffected == 0 {
+		return false, nil
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM notifications
+		WHERE user_id = ? AND type = 'follow_request' AND reference_id = ?`,
+		receiverID, requestID,
+	); err != nil {
+		return false, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
 // FOLLOW MANAGEMENT
 
 // CreateFollow uses Transactions to create the follow row and delete the request.
@@ -366,7 +403,6 @@ func (r *UserRepository) AcceptAllFollowFromRequest(ctx context.Context, followi
 	}
 
 	defer tx.Rollback()
-	
 
 	// Insert into follows
 	_, err = tx.ExecContext(ctx, `
@@ -379,8 +415,6 @@ func (r *UserRepository) AcceptAllFollowFromRequest(ctx context.Context, followi
 	if err != nil {
 		return err
 	}
-
-
 
 	// Delete from follow Request
 	_, err = tx.ExecContext(ctx, `DELETE FROM follow_requests WHERE receiver_id = ?`,followingId)
@@ -411,6 +445,43 @@ func (r *UserRepository) DeleteFollow(ctx context.Context, followerId, following
 		return false, err
 	}
 	return rows > 0, nil
+}
+
+func (r *UserRepository) CancelFollow(ctx context.Context, followerID, followingID int) (bool, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback()
+
+	result, err := tx.ExecContext(ctx, `
+		DELETE FROM follows
+		WHERE follower_id = ? AND following_id = ?`,
+		followerID, followingID,
+	)
+	if err != nil {
+		return false, err
+	}
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	if rowsAffected == 0 {
+		return false, nil
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM notifications
+		WHERE user_id = ? AND type = 'new_follower' AND reference_id = ?`,
+		followingID, followerID,
+	); err != nil {
+		return false, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 func (r *UserRepository) IsFollowing(ctx context.Context, followerId, followingId int) (bool, error) {

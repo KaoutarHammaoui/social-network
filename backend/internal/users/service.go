@@ -23,6 +23,10 @@ type NotificationCreator interface {
 	CreateNotification(ctx context.Context, userID int, notificationType string, referenceID int64) error
 }
 
+type NotificationDeletionPublisher interface {
+	PublishNotificationDeleted(userID int, notificationType string, referenceID int64)
+}
+
 type SessionConnectionCloser interface {
 	CloseUserConnections(userID int)
 }
@@ -671,7 +675,7 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	if user.Avatar != nil && oldAvatar != "" {
 		storage.DeleteImage(oldAvatar)
 	}
-	
+
 	return nil, nil
 }
 
@@ -756,13 +760,15 @@ func (s *Service) UnfollowUser(ctx context.Context, followingId int) error {
 		return ErrSelfFollowNotAllowed
 	}
 
-	// Delete from follows table
-	exist, err := s.repo.DeleteFollow(ctx, userId, followingId)
+	deleted, err := s.repo.CancelFollow(ctx, userId, followingId)
 	if err != nil {
 		return ErrDatabase
 	}
-	if !exist {
+	if !deleted {
 		return ErrUserNotFollowed
+	}
+	if publisher, ok := s.notifications.(NotificationDeletionPublisher); ok {
+		publisher.PublishNotificationDeleted(followingId, "new_follower", int64(userId))
 	}
 
 	return nil
@@ -862,10 +868,15 @@ func (s *Service) CancelFollowRequest(ctx context.Context, receiverId int) error
 		return ErrFollowRequestNotFound
 	}
 
-	// delete from req
-	err = s.repo.DeleteFollowRequest(ctx, userId, receiverId)
+	deleted, err := s.repo.CancelFollowRequest(ctx, request.ID, userId, receiverId)
 	if err != nil {
 		return ErrDatabase
+	}
+	if !deleted {
+		return ErrFollowRequestNotFound
+	}
+	if publisher, ok := s.notifications.(NotificationDeletionPublisher); ok {
+		publisher.PublishNotificationDeleted(receiverId, "follow_request", int64(request.ID))
 	}
 
 	return nil

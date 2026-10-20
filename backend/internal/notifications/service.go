@@ -65,6 +65,22 @@ func (s *Service) CreateNotification(ctx context.Context, userID int, nType stri
 	return err
 }
 
+func (s *Service) PublishNotificationDeleted(userID int, notificationType string, referenceID int64) {
+	if s.realtime == nil {
+		return
+	}
+	message, err := json.Marshal(map[string]any{
+		"type":              "notification_deleted",
+		"user_id":           userID,
+		"notification_type": notificationType,
+		"reference_id":      referenceID,
+	})
+	if err != nil {
+		return
+	}
+	s.realtime.SendToUser(userID, message)
+}
+
 func (s *Service) GetForUser(ctx context.Context, userID, limit, offset int) ([]Notification, error) {
 	if userID <= 0 || limit <= 0 || limit > MaxPageSize || offset < 0 {
 		return nil, ErrInvalidPagination

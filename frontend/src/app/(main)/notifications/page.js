@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import NotificationItem from "@/components/NotificationItem";
+import { chatSocket } from "@/lib/api/client/websocket";
 import {
   getNotifications,
   getUnreadNotificationCount,
@@ -75,6 +76,24 @@ export default function NotificationsPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const handleNotificationDeleted = (event) => {
+      setNotifications((current) =>
+        current.filter(
+          (item) =>
+            item.type !== event.notification_type ||
+            item.reference_id !== event.reference_id,
+        ),
+      );
+      refreshUnreadCount().catch((countError) => {
+        console.error("Unable to refresh notification count:", countError);
+      });
+    };
+
+    chatSocket.on("notification_deleted", handleNotificationDeleted);
+    return () => chatSocket.off("notification_deleted", handleNotificationDeleted);
+  }, [refreshUnreadCount]);
 
   async function handleLoadMore() {
     setLoadingMore(true);
