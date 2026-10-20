@@ -33,12 +33,12 @@
 
 .conversation:hover,
 .selected {
-  border-color: var(--color-teal);
+  border-color: var(--color-pink);
 }
 
 .avatar {
   align-items: center;
-  background: var(--color-teal);
+  background: var(--color-pink);
   border-radius: 50%;
   color: var(--text-on-dark);
   display: flex;
@@ -196,7 +196,7 @@
 
 .messageOwn {
   align-self: flex-end;
-  background: var(--color-teal);
+  background: var(--color-pink);
   color: whitesmoke;
 }
 
@@ -236,8 +236,8 @@
 }
 
 .threadInput input:focus-visible {
-  border-color: var(--color-teal);
-  outline-color: var(--color-teal);
+  border-color: var(--color-pink);
+  outline-color: var(--color-pink);
 }
 
 .threadInput input::placeholder {
@@ -245,7 +245,7 @@
 }
 
 .threadInput button {
-  background: var(--color-teal);
+  background: var(--color-pink);
   border: 0;
   border-radius: 999px;
   color: var(--text-on-dark);
@@ -255,7 +255,7 @@
 }
 
 .threadInput button:hover {
-  background: var(--color-teal-dark);
+  background: var(--color-pink-dark);
 }
 
 .emojiPickerContainer {
