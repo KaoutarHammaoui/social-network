@@ -321,6 +321,11 @@ a {
     border: 1px solid rgba(212, 90, 99, 0.18);
     border-radius: var(--radius-md);
 }
+.auth-required {
+    color: var(--color-pink);
+    font-size: 12px;
+    font-weight: 700;
+}
 
 .auth-submit {
     display: inline-flex;

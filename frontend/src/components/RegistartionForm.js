@@ -72,7 +72,7 @@ export default function RegistrationForm() {
     return (
         <form className="auth-form auth-form-grid" onSubmit={handleSubmit}>
             <div className="auth-field">
-                <label className="auth-label" htmlFor="firstName">First name</label>
+                <label className="auth-label" htmlFor="firstName">First name <span className="auth-required">*</span></label>
                 <input className="auth-input" type="text" id="firstName" name="first_name" required />
                 {errors.first_name && (
                     <p className="auth-error">{errors.first_name}</p>
@@ -80,7 +80,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="auth-field">
-                <label className="auth-label" htmlFor="lastName">Last name</label>
+                <label className="auth-label" htmlFor="lastName">Last name <span className="auth-required">*</span></label>
                 <input className="auth-input" type="text" id="lastName" name="last_name" required />
                 {errors.last_name && (
                     <p className="auth-error">{errors.last_name}</p>
@@ -88,7 +88,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="auth-field">
-                <label className="auth-label" htmlFor="email">Email</label>
+                <label className="auth-label" htmlFor="email">Email <span className="auth-required">*</span></label>
                 <input className="auth-input" type="email" id="email" name="email" required/>
                 {errors.email && (
                     <p className="auth-error">{errors.email}</p>
@@ -96,7 +96,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="auth-field">
-                <label className="auth-label" htmlFor="password">Password</label>
+                <label className="auth-label" htmlFor="password">Password <span className="auth-required">*</span></label>
                 <input className="auth-input" type="password" id="password" name="password" required/>
                 {errors.password && (
                     <p className="auth-error">{errors.password}</p>
@@ -104,7 +104,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="auth-field">
-                <label className="auth-label" htmlFor="dob">Date of birth</label>
+                <label className="auth-label" htmlFor="dob">Date of birth <span className="auth-required">*</span></label>
                 <input className="auth-input" type="date" id="dob" name="date_of_birth" required/>
                 {errors.date_of_birth && (
                     <p className="auth-error">{errors.date_of_birth}</p>
