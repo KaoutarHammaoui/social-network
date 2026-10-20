@@ -74,6 +74,28 @@ export default function Header() {
     setUnreadState({ userId: user.id, count: data.unread_count });
   }, [user]);
 
+  useEffect(() => {
+    if (!user) return undefined;
+
+    const handleNotificationDeleted = (event) => {
+      if (event.user_id !== user.id) return;
+      setNotificationState((current) => ({
+        userId: user.id,
+        items: (current.userId === user.id ? current.items : []).filter(
+          (item) =>
+            item.type !== event.notification_type ||
+            item.reference_id !== event.reference_id,
+        ),
+      }));
+      refreshUnreadCount().catch((error) => {
+        console.error("Unable to refresh notification count:", error);
+      });
+    };
+
+    chatSocket.on("notification_deleted", handleNotificationDeleted);
+    return () => chatSocket.off("notification_deleted", handleNotificationDeleted);
+  }, [user, refreshUnreadCount]);
+
   const loadNotifications = useCallback(async () => {
     setNotificationLoading(true);
     setNotificationError("");
