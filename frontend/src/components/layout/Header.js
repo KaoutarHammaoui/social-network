@@ -236,16 +236,18 @@ export default function Header() {
 
   return (
     <header className="app-header">
-      <div className="header-brand">
-        <div className="brand-logo-wrapper">
-          <div className="brand-logo-icon">S</div>
+      <Link href="/">
+        <div className="header-brand">
+          <div className="brand-logo-wrapper">
+            <div className="brand-logo-icon">S</div>
+          </div>
+          <div className="brand-text">
+            <span className="brand-title">
+              Social<span className="brand-highlight">Network</span>
+            </span>
+          </div>
         </div>
-        <div className="brand-text">
-          <span className="brand-title">
-            Social<span className="brand-highlight">Network</span>
-          </span>
-        </div>
-      </div>
+      </Link>
 
       <UserSearch/>
 

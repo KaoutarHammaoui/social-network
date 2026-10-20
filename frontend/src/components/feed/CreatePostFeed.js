@@ -51,7 +51,6 @@ export default function CreatePostFeed({ setRefreshP }) {
         }
 
         if (users && state == 2) {
-            console.log(users)
             users.forEach((id) => {
                 data.append("users", id)
             })

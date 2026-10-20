@@ -34,3 +34,31 @@ export default function UpdateDate(createdAt) {
 
     return `Il y a ${seconds} sec`;
 }
+
+export function birthDateFormat(dob) {
+    if (!dob) return "";
+
+    let date;
+
+    if (typeof dob === "string") {
+        const cleanedDob = dob.replace(" ", "T");
+        date = new Date(cleanedDob);
+    } else {
+        date = new Date(dob);
+    }
+
+    if (isNaN(date.getTime())) {
+        return ""; 
+    }
+
+    return date.toLocaleDateString("en-US", { 
+        year: "numeric", 
+        month: "long", 
+        day: "numeric",
+        timeZone: "UTC"
+    });
+}
+
+export function timeIsZero(date) {
+    return (!date || date === "0001-01-01T00:00:00Z" || date.startsWith("0001-01-01"))
+}

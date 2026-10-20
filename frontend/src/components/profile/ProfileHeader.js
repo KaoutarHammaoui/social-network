@@ -3,9 +3,6 @@ import { getAvatar } from "@/lib/utils/helpers";
 
 export default function ProfileHeader({ profile }) {
     const avatar = getAvatar(profile.avatar);
-    console.log(profile.avatar);
-    
-    console.log(avatar);
     
     return (
         <section className="profile-header">

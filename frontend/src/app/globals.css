@@ -10,9 +10,9 @@
   --color-navy: #142B3A;
   --color-navy-dark: #0D1F2A;
 
-  --color-teal: #C4457A;
-  --color-teal-dark: #A83264;
-  --color-teal-soft: #FDF5F5;
+  --color-pink: #C4457A;
+  --color-pink-dark: #A83264;
+  --color-pink-soft: #FDF5F5;
 
   --text-primary: #142B3A;
   --text-secondary: #52656D;
@@ -123,7 +123,7 @@ a {
 }
 
 ::selection {
-  background: var(--color-teal);
+  background: var(--color-pink);
   color: var(--text-on-dark);
 }
 
@@ -173,7 +173,7 @@ a {
 }
 
 .auth-link{
-    color: var(--color-teal);
+    color: var(--color-pink);
 }
 .auth-link:hover{
     text-decoration: underline;
@@ -246,7 +246,7 @@ a {
 .auth-input:focus,
 .auth-file:focus {
     background: var(--color-surface);
-    border-color: var(--color-teal);
+    border-color: var(--color-pink);
     box-shadow: 0 0 0 3px rgba(196, 69, 122, 0.12);
 }
 
@@ -276,7 +276,7 @@ a {
     width: 16px;
     height: 16px;
     margin: 0;
-    accent-color: var(--color-teal);
+    accent-color: var(--color-pink);
 }
 
 .auth-file {
@@ -288,9 +288,9 @@ a {
     min-height: 30px;
     margin-right: 12px;
     padding: 0 13px;
-    border: 1px solid var(--color-teal);
+    border: 1px solid var(--color-pink);
     border-radius: var(--radius-sm);
-    background: var(--color-teal);
+    background: var(--color-pink);
     color: var(--text-on-dark);
     font: inherit;
     font-size: 12px;
@@ -303,8 +303,8 @@ a {
 }
 
 .auth-file::file-selector-button:hover {
-    background: var(--color-teal-dark);
-    border-color: var(--color-teal-dark);
+    background: var(--color-pink-dark);
+    border-color: var(--color-pink-dark);
     box-shadow: var(--shadow-sm);
 }
 
@@ -328,9 +328,9 @@ a {
     justify-content: center;
     min-height: 42px;
     padding: 0 18px;
-    border: 1px solid var(--color-teal);
+    border: 1px solid var(--color-pink);
     border-radius: var(--radius-md);
-    background: var(--color-teal);
+    background: var(--color-pink);
     color: var(--text-on-dark);
     font-size: 13px;
     font-weight: 700;
@@ -343,8 +343,8 @@ a {
 }
 
 .auth-submit:hover:not(:disabled) {
-    background: var(--color-teal-dark);
-    border-color: var(--color-teal-dark);
+    background: var(--color-pink-dark);
+    border-color: var(--color-pink-dark);
     box-shadow: var(--shadow-sm);
 }
 
@@ -455,7 +455,7 @@ a {
 }
 
 .brand-highlight {
-  color: var(--color-teal);
+  color: var(--color-pink);
 }
 
 .header-center {
@@ -502,7 +502,7 @@ a {
 .search-container:focus-within {
   background: var(--color-surface);
 
-  border-color: var(--color-teal);
+  border-color: var(--color-pink);
 
   box-shadow:
     0 0 0 3px rgba(196, 69, 122, 0.12);
@@ -521,7 +521,7 @@ a {
 }
 
 .search-container:focus-within .search-icon {
-  color: var(--color-teal);
+  color: var(--color-pink);
 }
 
 .search-input {
@@ -638,9 +638,9 @@ a {
 }
 
 .user-search-load-more:hover {
-    background: var(--color-teal-soft);
+    background: var(--color-pink-soft);
     border-color: rgba(196, 69, 122, 0.25);
-    color: var(--color-teal-dark);
+    color: var(--color-pink-dark);
     transform: translateY(-1px);
 }
 
@@ -753,7 +753,7 @@ a {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -797,8 +797,8 @@ a {
   width: 40px;
   height: 40px;
   border-radius: 13px;
-  background: var(--color-teal-soft);
-  color: var(--color-teal-dark);
+  background: var(--color-pink-soft);
+  color: var(--color-pink-dark);
   font-size: 21px;
   font-weight: 700;
 }
@@ -839,8 +839,8 @@ a {
   flex: 0 0 auto;
   padding: 3px 7px;
   border-radius: var(--radius-pill);
-  background: var(--color-teal-soft);
-  color: var(--color-teal-dark);
+  background: var(--color-pink-soft);
+  color: var(--color-pink-dark);
   font-size: 10px;
   font-weight: 700;
 }
@@ -907,7 +907,7 @@ a {
   display: block;
   padding: 13px 18px;
   border-top: 1px solid var(--border-soft);
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   font-size: 13px;
   font-weight: 700;
   text-align: center;
@@ -938,7 +938,7 @@ a {
 
 .notifications-eyebrow {
   margin-bottom: 7px;
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -963,7 +963,7 @@ a {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -973,8 +973,8 @@ a {
 
 .notifications-mark-all:hover,
 .notifications-load-more:hover {
-  border-color: var(--color-teal-light);
-  background: var(--color-teal-soft);
+  border-color: var(--color-pink-light);
+  background: var(--color-pink-soft);
 }
 
 .notifications-mark-all:disabled,
@@ -1005,8 +1005,8 @@ a {
   height: 56px;
   margin-bottom: 14px;
   border-radius: 18px;
-  background: var(--color-teal-soft);
-  color: var(--color-teal-dark);
+  background: var(--color-pink-soft);
+  color: var(--color-pink-dark);
   font-size: 29px;
 }
 
@@ -1368,8 +1368,8 @@ a {
 }
 
 .dock-item.active {
-  background: var(--color-teal);
-  border-color: var(--color-teal);
+  background: var(--color-pink);
+  border-color: var(--color-pink);
 
   color: var(--text-on-dark);
 
@@ -1658,7 +1658,7 @@ main {
 }
 
 .follow-btn {
-  background: var(--color-teal);
+  background: var(--color-pink);
   color: var(--text-on-dark);
   border: none;
   padding: 6px 14px;
@@ -1672,7 +1672,7 @@ main {
 }
 
 .follow-btn:hover {
-  background: var(--color-teal-dark);
+  background: var(--color-pink-dark);
   transform: scale(1.04);
 }
 
@@ -1746,8 +1746,8 @@ main {
 }
 
 .create-post-btn-toggle {
-  background-color: var(--color-teal);
-  border: 1px solid var(--color-teal);
+  background-color: var(--color-pink);
+  border: 1px solid var(--color-pink);
   color: var(--text-on-dark);
   border-radius: 10px;
   padding: 8px 16px;
@@ -1762,8 +1762,8 @@ main {
 }
 
 .create-post-trigger:hover .create-post-btn-toggle {
-    background: var(--color-teal-dark);
-    border-color: var(--color-teal-dark);
+    background: var(--color-pink-dark);
+    border-color: var(--color-pink-dark);
 }
 
 .create-post-trigger:active .create-post-btn-toggle {
@@ -1852,7 +1852,7 @@ main {
 .form-textarea:focus,
 .form-select:focus {
   background: var(--color-surface);
-  border-color: var(--color-teal);
+  border-color: var(--color-pink);
   box-shadow: 0 0 0 3px rgba(196, 69, 122, 0.12);
 }
 
@@ -1885,9 +1885,9 @@ main {
 }
 
 .file-upload-btn:hover {
-  background: var(--color-teal-soft);
-  border-color: var(--color-teal);
-  color: var(--color-teal-dark);
+  background: var(--color-pink-soft);
+  border-color: var(--color-pink);
+  color: var(--color-pink-dark);
 }
 
 .form-select {
@@ -1902,9 +1902,9 @@ main {
 }
 
 .submit-post-btn {
-  background: var(--color-teal);
+  background: var(--color-pink);
   color: var(--text-on-dark);
-  border: 1px solid var(--color-teal);
+  border: 1px solid var(--color-pink);
   padding: 9px 26px;
   border-radius: 99px;
   font-family: inherit;
@@ -1916,8 +1916,8 @@ main {
 }
 
 .submit-post-btn:hover {
-  background: var(--color-teal-dark);
-  border-color: var(--color-teal-dark);
+  background: var(--color-pink-dark);
+  border-color: var(--color-pink-dark);
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 8px 20px rgba(196, 69, 122, 0.35);
 }
@@ -2003,14 +2003,14 @@ main {
 }
 
 .followers-panel-title svg {
-  color: var(--color-teal);
+  color: var(--color-pink);
 }
 
 .followers-badge {
   font-size: 11px;
   font-weight: 700;
   color: var(--text-on-dark);
-  background: var(--color-teal);
+  background: var(--color-pink);
   padding: 3px 9px;
   border-radius: 99px;
   box-shadow: 0 6px 14px rgba(196, 69, 122, 0.22);
@@ -2029,7 +2029,7 @@ main {
 
 .followers-search-box:focus-within {
   background: var(--color-surface);
-  border-color: var(--color-teal);
+  border-color: var(--color-pink);
   box-shadow: 0 0 0 3px rgba(196, 69, 122, 0.12);
 }
 
@@ -2074,7 +2074,7 @@ main {
 }
 
 .followers-vertical-list::-webkit-scrollbar-thumb:hover {
-  background: var(--color-teal);
+  background: var(--color-pink);
 }
 
 .follower-card-row {
@@ -2097,7 +2097,7 @@ main {
 }
 
 .follower-card-row.selected {
-  background: var(--color-teal-soft);
+  background: var(--color-pink-soft);
   border-color: rgba(196, 69, 122, 0.25);
 }
 
@@ -2157,7 +2157,7 @@ main {
 }
 
 .follower-card-row.selected .check-btn {
-  background: var(--color-teal);
+  background: var(--color-pink);
   border-color: transparent;
   color: var(--text-on-dark);
   box-shadow: 0 6px 14px rgba(196, 69, 122, 0.22);
@@ -2219,7 +2219,7 @@ main {
 }
 
 .dropdown-user-item:hover {
-  background: var(--color-teal-soft);
+  background: var(--color-pink-soft);
 }
 
 .dropdown-avatar {
@@ -2255,15 +2255,15 @@ main {
 .add-action-text {
   font-size: 11px;
   font-weight: 700;
-  color: var(--color-teal-dark);
-  background: var(--color-teal-soft);
+  color: var(--color-pink-dark);
+  background: var(--color-pink-soft);
   padding: 3px 8px;
   border-radius: 6px;
   transition: all 0.2s ease;
 }
 
 .dropdown-user-item:hover .add-action-text {
-  background: var(--color-teal);
+  background: var(--color-pink);
   color: var(--text-on-dark);
 }
 
@@ -2283,13 +2283,13 @@ main {
 }
 
 .check-btn:hover {
-  border-color: var(--color-teal);
+  border-color: var(--color-pink);
   color: rgba(196, 69, 122, 0.4);
   transform: scale(1.06);
 }
 
 .check-btn.checked {
-  background: var(--color-teal);
+  background: var(--color-pink);
   border-color: transparent;
   color: var(--text-on-dark);
   box-shadow: 0 6px 14px rgba(196, 69, 122, 0.22);
@@ -2445,7 +2445,7 @@ main {
   border: 0;
   background: transparent;
 
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
 
   font-size: 13px;
   font-weight: 700;
@@ -2455,7 +2455,7 @@ main {
 }
 
 .see-more-btn:hover {
-  color: var(--color-teal);
+  color: var(--color-pink);
 
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -2560,17 +2560,17 @@ main {
 }
 
 .share-btn:hover {
-  background: var(--color-teal-soft);
-  color: var(--color-teal-dark);
+  background: var(--color-pink-soft);
+  color: var(--color-pink-dark);
 }
 
 .share-btn:hover .action-icon {
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   transform: scale(1.15);
 }
 
 .bookmark-btn:hover {
-  color: var(--color-teal);
+  color: var(--color-pink);
 }
 
 .bookmark-btn:hover svg {
@@ -2701,9 +2701,9 @@ main {
 }
 
 .comments-details[open] > .comment-btn {
-    background: var(--color-teal-soft);
+    background: var(--color-pink-soft);
     border-color: rgba(196, 69, 122, 0.18);
-    color: var(--color-teal-dark);
+    color: var(--color-pink-dark);
 }
 
 .comments-popover-header {
@@ -2886,7 +2886,7 @@ main {
 
 .comment-input-box:focus-within {
     background: var(--color-surface);
-    border-color: var(--color-teal);
+    border-color: var(--color-pink);
 
     box-shadow: 0 0 0 3px rgba(196, 69, 122, 0.10);
 }
@@ -2913,8 +2913,8 @@ main {
 }
 
 .comment-attach-btn:hover {
-    background: var(--color-teal-soft);
-    color: var(--color-teal-dark);
+    background: var(--color-pink-soft);
+    color: var(--color-pink-dark);
 }
 
 .comment-input {
@@ -2953,7 +2953,7 @@ main {
     border: 0;
     border-radius: 50%;
 
-    background: var(--color-teal);
+    background: var(--color-pink);
     color: var(--text-on-dark);
 
     cursor: pointer;
@@ -2964,7 +2964,7 @@ main {
 }
 
 .comment-send-btn:hover {
-    background: var(--color-teal-dark);
+    background: var(--color-pink-dark);
 }
 
 .comment-send-btn:active {
@@ -3070,7 +3070,7 @@ main {
     width: 30px;
     height: 30px;
     margin-bottom: 12px;
-    color: var(--color-teal);
+    color: var(--color-pink);
     stroke: currentColor;
 }
 
@@ -3103,9 +3103,9 @@ main {
 }
 
 .empty-state-btn:hover {
-  background: var(--color-teal-soft);
+  background: var(--color-pink-soft);
   border-color: rgba(196, 69, 122, 0.25);
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   transform: translateY(-2px) scale(1.03);
 }
 
@@ -3199,8 +3199,8 @@ main {
 }
 
 .group-nav-link:hover {
-  background: var(--color-teal-soft);
-  color: var(--color-teal-dark);
+  background: var(--color-pink-soft);
+  color: var(--color-pink-dark);
   box-shadow: 0 2px 10px rgba(196, 69, 122, 0.1);
 }
 
@@ -3215,7 +3215,7 @@ main {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--color-teal);
+  background: var(--color-pink);
   color: var(--text-on-dark);
   border: none;
   padding: 9px 20px;
@@ -3237,7 +3237,7 @@ main {
 }
 
 .groups-primary-btn:hover:not(:disabled) {
-  background: var(--color-teal-dark);
+  background: var(--color-pink-dark);
   box-shadow: 0 12px 28px rgba(196, 69, 122, 0.32);
   filter: saturate(1.08);
 }
@@ -3297,9 +3297,9 @@ main {
 }
 
 .groups-secondary-btn:hover:not(:disabled) {
-  background: var(--color-teal-soft);
+  background: var(--color-pink-soft);
   border-color: rgba(196, 69, 122, 0.25);
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   box-shadow: 0 8px 20px rgba(196, 69, 122, 0.12);
 }
 
@@ -3351,8 +3351,8 @@ main {
 }
 
 .group-page-btn:hover {
-  background: var(--color-teal-soft);
-  color: var(--color-teal-dark);
+  background: var(--color-pink-soft);
+  color: var(--color-pink-dark);
   border-color: rgba(196, 69, 122, 0.18);
 }
 
@@ -3429,7 +3429,7 @@ main {
 
 .groups-search-input:focus {
   background: var(--color-surface);
-  border-color: var(--color-teal);
+  border-color: var(--color-pink);
   box-shadow: 0 0 0 3px rgba(196, 69, 122, 0.12);
 }
 
@@ -3463,9 +3463,9 @@ main {
 }
 
 .group-file-input:hover {
-  background: var(--color-teal-soft);
-  border-color: var(--color-teal);
-  color: var(--color-teal-dark);
+  background: var(--color-pink-soft);
+  border-color: var(--color-pink);
+  color: var(--color-pink-dark);
 }
 
 .group-file-input::file-selector-button {
@@ -3473,7 +3473,7 @@ main {
   font-size: 12.5px;
   font-weight: 700;
   color: var(--text-on-dark);
-  background: var(--color-teal);
+  background: var(--color-pink);
   border: none;
   border-radius: 99px;
   padding: 6px 14px;
@@ -3657,7 +3657,7 @@ main {
 }
 
 .group-card:hover .group-card-title {
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
 }
 
 .group-card-desc {
@@ -3712,29 +3712,29 @@ main {
 .group-card__view-btn {
   background: var(--color-surface-soft);
   border: 1px solid var(--border-soft);
-  color: var(--color-teal);
+  color: var(--color-pink);
   box-shadow: none;
 }
 
 .group-card__view-btn:hover {
-  background: var(--color-teal-soft);
+  background: var(--color-pink-soft);
   border-color: rgba(196, 69, 122, 0.25);
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   box-shadow: 0 4px 12px rgba(196, 69, 122, 0.12);
 }
 
 .group-card__send-request-btn {
   background: var(--color-surface);
   border: 1px solid rgba(196, 69, 122, 0.4);
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   cursor: pointer;
   box-shadow: none;
 }
 
 .group-card__send-request-btn:hover {
-  background: var(--color-teal-soft);
-  border-color: var(--color-teal);
-  color: var(--color-teal-dark);
+  background: var(--color-pink-soft);
+  border-color: var(--color-pink);
+  color: var(--color-pink-dark);
   box-shadow: 0 3px 10px rgba(196, 69, 122, 0.12);
 }
 
@@ -3808,7 +3808,7 @@ main {
   position: absolute;
   inset: 0 0 auto 0;
   height: 84px;
-  background: var(--color-teal);
+  background: var(--color-pink);
   opacity: 0.14;
   pointer-events: none;
   transition: opacity 0.5s var(--groups-ease), height 0.5s var(--groups-ease);
@@ -3855,11 +3855,11 @@ main {
   gap: 6px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
   text-decoration: none;
   padding: 6px 12px;
   border-radius: 99px;
-  background: var(--color-teal-soft);
+  background: var(--color-pink-soft);
   transition:
     background var(--groups-duration) var(--groups-ease),
     color var(--groups-duration) var(--groups-ease),
@@ -3868,7 +3868,7 @@ main {
 }
 
 .groups-back-link:hover {
-  background: var(--color-teal);
+  background: var(--color-pink);
   color: var(--text-on-dark);
   box-shadow: 0 5px 16px rgba(196, 69, 122, 0.28);
 }
@@ -3916,7 +3916,7 @@ main {
 
 .group-tab.active {
   color: var(--text-on-dark);
-  background: var(--color-teal);
+  background: var(--color-pink);
   box-shadow: 0 6px 14px rgba(196, 69, 122, 0.22);
 }
 
@@ -3989,7 +3989,7 @@ main {
   margin: 0;
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-teal);
+  color: var(--color-pink);
 }
 
 .post-comment-header__created-at {
@@ -4105,7 +4105,7 @@ main {
 }
 
 .event-card:hover .event-card-title {
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
 }
 
 .event-card-desc {
@@ -4128,7 +4128,7 @@ main {
   padding: 9px 12px;
   border: 1px solid rgba(196, 69, 122, 0.18);
   border-radius: 12px;
-  background: var(--color-teal-soft);
+  background: var(--color-pink-soft);
   color: var(--text-primary);
   font-size: 14px;
   font-weight: 700;
@@ -4161,7 +4161,7 @@ main {
 
 .event-card-btn.active,
 .event-card-btn.active:hover {
-  background: var(--color-teal);
+  background: var(--color-pink);
   border-color: transparent;
   color: var(--text-on-dark);
   box-shadow: 0 6px 14px rgba(196, 69, 122, 0.22);
@@ -4276,7 +4276,7 @@ main {
 
 .group-members a:hover p,
 .invite-people a:hover p {
-  color: var(--color-teal-dark);
+  color: var(--color-pink-dark);
 }
 
 .group-members a span,
@@ -4320,7 +4320,7 @@ main {
 }
 
 .modal-dialog::-webkit-scrollbar-thumb:hover {
-  background: var(--color-teal);
+  background: var(--color-pink);
 }
 
 @keyframes modalIn {
@@ -4548,7 +4548,7 @@ main {
     width: 92px;
     height: 92px;
     padding: 4px;
-    background: var(--color-teal-soft);
+    background: var(--color-pink-soft);
     border: 1px solid rgba(196, 69, 122, 0.18);
     border-radius: var(--radius-pill);
 }
@@ -4640,14 +4640,14 @@ main {
 }
 
 .profile-action-btn-primary {
-    background: var(--color-teal);
-    border-color: var(--color-teal);
+    background: var(--color-pink);
+    border-color: var(--color-pink);
     color: var(--text-on-dark);
 }
 
 .profile-action-btn-primary:hover {
-    background: var(--color-teal-dark);
-    border-color: var(--color-teal-dark);
+    background: var(--color-pink-dark);
+    border-color: var(--color-pink-dark);
 }
 
 .profile-action-btn-secondary {
@@ -4657,9 +4657,9 @@ main {
 }
 
 .profile-action-btn-secondary:hover {
-    background: var(--color-teal-soft);
+    background: var(--color-pink-soft);
     border-color: rgba(196, 69, 122, 0.25);
-    color: var(--color-teal-dark);
+    color: var(--color-pink-dark);
 }
 
 .profile-info,
@@ -4738,7 +4738,7 @@ main {
 }
 
 .profile-stat-button:hover {
-    background: var(--color-teal-soft);
+    background: var(--color-pink-soft);
     border-color: rgba(196, 69, 122, 0.22);
     transform: translateY(-1px);
 }
@@ -4856,7 +4856,7 @@ main {
 .profile-editor-input:focus,
 .profile-editor-file:focus {
     background: var(--color-surface);
-    border-color: var(--color-teal);
+    border-color: var(--color-pink);
     box-shadow: 0 0 0 3px rgba(196, 69, 122, 0.14);
     outline: none;
 }
@@ -4865,9 +4865,9 @@ main {
     min-height: 30px;
     margin-right: 12px;
     padding: 0 13px;
-    border: 1px solid var(--color-teal);
+    border: 1px solid var(--color-pink);
     border-radius: var(--radius-sm);
-    background: var(--color-teal);
+    background: var(--color-pink);
     color: var(--text-on-dark);
     font: inherit;
     font-size: 12px;
@@ -4880,8 +4880,8 @@ main {
 }
 
 .profile-editor-file::file-selector-button:hover {
-    background: var(--color-teal-dark);
-    border-color: var(--color-teal-dark);
+    background: var(--color-pink-dark);
+    border-color: var(--color-pink-dark);
     box-shadow: var(--shadow-sm);
 }
 
@@ -4933,9 +4933,9 @@ main {
 }
 
 .follow-list-load-more:hover {
-    background: var(--color-teal-soft);
+    background: var(--color-pink-soft);
     border-color: rgba(196, 69, 122, 0.25);
-    color: var(--color-teal-dark);
+    color: var(--color-pink-dark);
     transform: translateY(-1px);
 }
 
@@ -5038,7 +5038,7 @@ main {
 .profile-editor-checkbox input {
     width: 16px;
     height: 16px;
-    accent-color: var(--color-teal);
+    accent-color: var(--color-pink);
 }
 
 .profile-editor-file {
@@ -5183,8 +5183,8 @@ main {
 }
 
 .profile-visibility.is-public {
-    color: var(--color-teal-dark);
-    background: var(--color-teal-soft);
+    color: var(--color-pink-dark);
+    background: var(--color-pink-soft);
 }
 
 .profile-visibility.is-private {
@@ -5233,8 +5233,8 @@ main {
 
     border-radius: 50%;
 
-    color: var(--color-teal-dark);
-    background: var(--color-teal-soft);
+    color: var(--color-pink-dark);
+    background: var(--color-pink-soft);
 }
 
 .profile-error-state .profile-state-icon {
@@ -5275,10 +5275,10 @@ main {
     margin-top: 20px;
     padding: 0 18px;
 
-    border: 1px solid var(--color-teal);
+    border: 1px solid var(--color-pink);
     border-radius: var(--radius-md);
 
-    background: var(--color-teal);
+    background: var(--color-pink);
     color: var(--text-on-dark);
 
     font-size: 12.5px;
@@ -5294,8 +5294,8 @@ main {
 }
 
 .profile-state-btn:hover {
-    background: var(--color-teal-dark);
-    border-color: var(--color-teal-dark);
+    background: var(--color-pink-dark);
+    border-color: var(--color-pink-dark);
     box-shadow: var(--shadow-sm);
 }
 
@@ -5309,8 +5309,8 @@ main {
 
     margin-bottom: 12px;
 
-    border: 3px solid var(--color-teal-soft);
-    border-top-color: var(--color-teal);
+    border: 3px solid var(--color-pink-soft);
+    border-top-color: var(--color-pink);
 
     border-radius: 50%;
 
@@ -5368,8 +5368,8 @@ main {
 
     margin-bottom: 10px;
 
-    border: 3px solid var(--color-teal-soft);
-    border-top-color: var(--color-teal);
+    border: 3px solid var(--color-pink-soft);
+    border-top-color: var(--color-pink);
 
     border-radius: 50%;
 
@@ -5443,10 +5443,10 @@ main {
     margin-top: 22px;
     padding: 0 18px;
 
-    border: 1px solid var(--color-teal);
+    border: 1px solid var(--color-pink);
     border-radius: var(--radius-md);
 
-    background: var(--color-teal);
+    background: var(--color-pink);
     color: var(--text-on-dark);
 
     font-size: 12.5px;
@@ -5460,8 +5460,8 @@ main {
 }
 
 .not-found a:hover {
-    background: var(--color-teal-dark);
-    border-color: var(--color-teal-dark);
+    background: var(--color-pink-dark);
+    border-color: var(--color-pink-dark);
     box-shadow: var(--shadow-sm);
 }
 

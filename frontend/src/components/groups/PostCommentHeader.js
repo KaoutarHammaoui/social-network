@@ -4,7 +4,6 @@ import Link from "next/link";
 export default function PostCommentHeader({ item }) {
     const fullName = `${item.firstName} ${item.lastName}`.trim()
     const createdAt = new Date(item.createdAt * 1000)
-    console.log(item);
     
     return (
         <Link href={`/profile/${item.authorId}`}>
