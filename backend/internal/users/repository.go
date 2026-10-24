@@ -228,11 +228,13 @@ func (r *UserRepository) UpdateUserProfile(ctx context.Context, userId int, user
 // SESSION MANAGEMENT
 func (r *UserRepository) CreateSession(ctx context.Context, session *Session) error {
 	_, err := r.db.ExecContext(ctx, `
-		INSERT INTO sessions (id, user_id, expires_at) 
-		VALUES (?, ?, ?)`,
+		INSERT INTO sessions (id,
+			user_id
+			-- expires_at
+			) 
+		VALUES (?, ?)`,
 		session.ID,
-		session.UserID,
-		session.ExpiresAt)
+		session.UserID)
 
 	return err
 }
@@ -240,7 +242,7 @@ func (r *UserRepository) CreateSession(ctx context.Context, session *Session) er
 func (r *UserRepository) UserHasSession(ctx context.Context, userId int) (bool, error) {
 	row := r.db.QueryRowContext(ctx, `
 		SELECT EXISTS(
-			SELECT id, user_id, expires_at 
+			SELECT id, user_id
 			FROM sessions 
 			WHERE user_id = ?)`, userId)
 
@@ -260,7 +262,7 @@ func (r *UserRepository) UserHasSession(ctx context.Context, userId int) (bool, 
 
 func (r *UserRepository) GetSessionById(ctx context.Context, sessionId string) (*Session, error) {
 	row := r.db.QueryRowContext(ctx, `
-		SELECT id, user_id, expires_at 
+		SELECT id, user_id
 		FROM sessions 
 		WHERE id = ?`, sessionId)
 
@@ -269,7 +271,6 @@ func (r *UserRepository) GetSessionById(ctx context.Context, sessionId string) (
 	err := row.Scan(
 		&session.ID,
 		&session.UserID,
-		&session.ExpiresAt,
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {

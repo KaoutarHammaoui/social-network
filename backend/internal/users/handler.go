@@ -135,7 +135,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		Name:     "session_id",
 		Value:    session.ID,
 		Path:     "/",
-		Expires:  session.ExpiresAt,
+		// Expires:  session.ExpiresAt,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 	})

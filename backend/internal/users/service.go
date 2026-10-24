@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -611,8 +610,7 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 		return errors, nil
 	}
 
-	requireAcceptFollowsRequests:=!existingUser.IsPublic && user.IsPublic
-
+	requireAcceptFollowsRequests := !existingUser.IsPublic && user.IsPublic
 
 	// apply changes
 	if user.Email != "" {
@@ -665,7 +663,7 @@ func (s *Service) UpdateUserProfile(ctx context.Context, user *RegisterUpdateReq
 	// Accept follow requests automatically when profile becomes public
 	if requireAcceptFollowsRequests {
 
-		err=s.AcceptAllFollowRequests(ctx)
+		err = s.AcceptAllFollowRequests(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -899,9 +897,9 @@ func (s *Service) CreateSession(ctx context.Context, userId int) (*Session, erro
 	}
 
 	session := &Session{
-		ID:        sessionId,
-		UserID:    userId,
-		ExpiresAt: time.Now().Add(7 * 24 * time.Hour), // Session expires in 7 days
+		ID:     sessionId,
+		UserID: userId,
+		// ExpiresAt: time.Now().Add(7 * 24 * time.Hour), // Session expires in 7 days
 	}
 
 	err = s.repo.CreateSession(ctx, session)
@@ -927,14 +925,14 @@ func (s *Service) ValidateSession(ctx context.Context, sessionId string) (int, e
 		return 0, ErrInvalidSession
 	}
 
-	if time.Now().After(session.ExpiresAt) {
-		// Delete expired session from the database
-		err := s.deleteSession(ctx, session.UserID)
-		if err != nil {
-			log.Printf("Error deleting expired session: %v", err)
-		}
-		return 0, ErrInvalidSession
-	}
+	// if time.Now().After(session.ExpiresAt) {
+	// 	// Delete expired session from the database
+	// 	err := s.deleteSession(ctx, session.UserID)
+	// 	if err != nil {
+	// 		log.Printf("Error deleting expired session: %v", err)
+	// 	}
+	// 	return 0, ErrInvalidSession
+	// }
 
 	return session.UserID, nil
 }
